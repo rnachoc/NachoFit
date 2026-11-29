@@ -41,8 +41,22 @@ export const AiPlanItemSchema = z.object({
   per100g: z.object({ calories: Macro, protein: Macro, carbs: Macro, fat: Macro, fiber: Macro.optional() }),
 });
 
+/** Acepta la franja en inglés o español; lo irreconocible queda como '' y se asigna después. */
+export function normalizeSlot(raw: unknown): PlanSlot | '' {
+  const v = String(raw ?? '')
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .trim();
+  if (/breakfast|desayuno/.test(v)) return 'breakfast';
+  if (/snack|merienda|tentempie|media manana|almuerzo de media/.test(v)) return 'snack';
+  if (/dinner|cena|supper/.test(v)) return 'dinner';
+  if (/lunch|comida|almuerzo|mediodia|plato principal/.test(v)) return 'lunch';
+  return '';
+}
+
 export const AiPlanMealSchema = z.object({
-  slot: z.enum(['breakfast', 'lunch', 'snack', 'dinner']),
+  slot: z.preprocess(normalizeSlot, z.enum(['breakfast', 'lunch', 'snack', 'dinner', ''])),
   title: z.string().trim().min(1),
   summary: z.string().optional(),
   prepMinutes: z.preprocess((v) => (typeof v === 'number' && v >= 0 ? v : undefined), z.number().optional()),
@@ -54,7 +68,26 @@ export const AiPlanResponseSchema = z.object({
   days: z.array(z.object({ date: z.string(), meals: z.array(AiPlanMealSchema) })).min(1),
 });
 
-export type AiPlanMeal = z.infer<typeof AiPlanMealSchema>;
+export type AiPlanMeal = Omit<z.infer<typeof AiPlanMealSchema>, 'slot'> & { slot: PlanSlot };
+
+/**
+ * Asigna una comida por franja pedida: primero las que vienen bien etiquetadas
+ * y las que no se reconocen ocupan, en orden, las franjas que queden libres.
+ */
+export function assignSlots(meals: Array<z.infer<typeof AiPlanMealSchema>>, wanted: PlanSlot[]): AiPlanMeal[] {
+  const out = new Map<PlanSlot, AiPlanMeal>();
+  const leftovers: Array<z.infer<typeof AiPlanMealSchema>> = [];
+  for (const m of meals) {
+    if (m.slot && wanted.includes(m.slot) && !out.has(m.slot)) out.set(m.slot, { ...m, slot: m.slot });
+    else leftovers.push(m);
+  }
+  for (const s of wanted) {
+    if (out.has(s)) continue;
+    const next = leftovers.shift();
+    if (next) out.set(s, { ...next, slot: s });
+  }
+  return wanted.filter((s) => out.has(s)).map((s) => out.get(s)!);
+}
 export type AiPlanResponse = z.infer<typeof AiPlanResponseSchema>;
 
 export function sanitizePlanDays(raw: unknown): PlanDayRequest[] {
@@ -107,7 +140,7 @@ export function buildMealPlanPrompt(input: {
   if (pref) lines.push(`User notes: "${pref.replace(/"/g, "'").slice(0, 300)}".`);
   lines.push(
     'Write titles, summaries, steps and ingredient names in Spanish (Spain).',
-    'Each meal: slot, title, summary (1 short sentence), prepMinutes, steps (2-5 short steps), items[] with name, grams (cooked/edible weight as eaten) and per100g {calories, protein, carbs, fat, fiber}.',
+    'Each meal: slot (EXACTLY one of: breakfast, lunch, snack, dinner — in English), title, summary (1 short sentence), prepMinutes, steps (2-5 short steps), items[] with name, grams (cooked/edible weight as eaten) and per100g {calories, protein, carbs, fat, fiber}.',
     'Return ONLY compact JSON: {"days":[{"date":"YYYY-MM-DD","meals":[{"slot":"breakfast","title":"Tostadas con tomate, jamón y huevo","summary":"Desayuno completo y saciante.","prepMinutes":10,"steps":["Tuesta el pan.","Ralla el tomate por encima.","Añade el jamón y el huevo a la plancha."],"items":[{"name":"Pan integral","grams":80,"per100g":{"calories":247,"protein":13,"carbs":41,"fat":3.4,"fiber":7}}]}]}]}'
   );
   return lines.join('\n');

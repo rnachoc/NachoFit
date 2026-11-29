@@ -4,6 +4,7 @@ import { parseAiJsonResponse } from '@/lib/ai/schemas';
 import { sanitizeProfile } from '@/lib/ai/meal-ideas-prompt';
 import {
   AiPlanResponseSchema,
+  assignSlots,
   buildMealPlanPrompt,
   sanitizePlanDays,
   scaleDayToTarget,
@@ -62,9 +63,8 @@ export async function POST(request: Request) {
       .filter((d) => requested.has(d.date))
       .map((d) => {
         const req = requested.get(d.date)!;
-        // Solo las franjas pedidas, una comida por franja.
-        const seen = new Set<string>();
-        const meals = d.meals.filter((m) => req.slots.includes(m.slot) && !seen.has(m.slot) && seen.add(m.slot));
+        // Una comida por franja pedida (tolerante con etiquetas en español o raras).
+        const meals = assignSlots(d.meals, req.slots);
         // `calories` es el objetivo de las franjas pedidas (el día entero o una comida).
         return { date: d.date, meals: scaleDayToTarget(meals, req.calories) };
       });

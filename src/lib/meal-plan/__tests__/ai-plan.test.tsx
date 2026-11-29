@@ -3,7 +3,7 @@ import 'fake-indexeddb/auto';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { db } from '@/lib/db/opencalory-db';
-import { buildMealPlanPrompt, sanitizePlanDays, scaleDayToTarget, slotsForMealsPerDay, type AiPlanMeal } from '@/lib/ai/meal-plan-prompt';
+import { AiPlanResponseSchema, assignSlots, buildMealPlanPrompt, normalizeSlot, sanitizePlanDays, scaleDayToTarget, slotsForMealsPerDay, type AiPlanMeal } from '@/lib/ai/meal-plan-prompt';
 import { planWeekWithAi, regenerateMeal } from '../ai-plan';
 import { addRecipeToPlan, entriesForWeek, logPlanEntry, plannedTotalsForWeekday } from '../plan';
 import { addDaysIso, startOfWeekIso } from '@/lib/training/weekdays';
@@ -86,6 +86,23 @@ describe('Planificación con IA', () => {
     expect(prompt).toContain('NEVER include: Lactosa');
     expect(prompt).toContain('Arroz');
     expect(prompt).toContain('Do not repeat these dishes: Lentejas');
+  });
+
+  it('acepta franjas en español o mal escritas sin perder el día', () => {
+    expect(['Desayuno', 'comida', 'Almuerzo', 'MERIENDA', 'cena', 'Dinner', 'plato'].map(normalizeSlot)).toEqual([
+      'breakfast', 'lunch', 'lunch', 'snack', 'dinner', 'dinner', '',
+    ]);
+    const item = { name: 'Arroz', grams: 100, per100g: { calories: 130, protein: 3, carbs: 28, fat: 0.3, fiber: 0.4 } };
+    const parsed = AiPlanResponseSchema.parse({
+      days: [{ date: '2026-12-03', meals: [
+        { slot: 'breakfast', title: 'A', items: [item] },
+        { slot: 'comida', title: 'B', items: [item] },
+        { slot: 'merienda', title: 'C', items: [item] },
+        { slot: '¿?', title: 'D', items: [item] },
+      ] }],
+    });
+    const meals = assignSlots(parsed.days[0].meals, ['breakfast', 'lunch', 'snack', 'dinner']);
+    expect(meals.map((m) => [m.slot, m.title])).toEqual([['breakfast', 'A'], ['lunch', 'B'], ['snack', 'C'], ['dinner', 'D']]);
   });
 
   it('reajusta las cantidades para clavar las calorías del día (con límites)', () => {
