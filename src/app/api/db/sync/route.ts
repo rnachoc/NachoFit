@@ -28,6 +28,7 @@ export async function GET(request?: Request) {
     );
   } catch (err: unknown) {
     const message = err instanceof Error ? err.message : String(err);
+    console.error(`[sync] GET 500: ${err instanceof Error ? err.name : ''} ${message.slice(0, 500)}`);
     return NextResponse.json(
       { ok: false, error: message },
       { status: 500, headers: NO_STORE_HEADERS }
@@ -90,6 +91,8 @@ export async function POST(request: Request) {
     const statusCode =
       err instanceof ZodError || err instanceof SyntaxError ? 400 : 500;
     const message = err instanceof Error ? err.message : String(err);
+    // Diagnóstico en los logs del servidor (los errores de libSQL no incluyen el token).
+    console.error(`[sync] POST ${statusCode}: ${err instanceof Error ? err.name : ''} ${message.slice(0, 500)}`);
     return NextResponse.json(
       { ok: false, error: message },
       { status: statusCode, headers: NO_STORE_HEADERS }
