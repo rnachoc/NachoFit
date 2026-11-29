@@ -29,6 +29,7 @@ import {
 import { WEEKDAY_ORDER, WEEKDAY_SHORT_ES, addDaysIso, formatShortDateEs, startOfWeekIso } from "@/lib/training/weekdays";
 import { normalizeText } from "@/lib/training/catalog";
 import { planWeekWithAi, regenerateMeal } from "@/lib/meal-plan/ai-plan";
+import { isAiEnabled } from "@/lib/app-mode";
 import { getWeekdayKey } from "@/lib/nutrition/goals";
 import { getTodayIsoDate } from "@/stores/logger-store";
 import { triggerHaptic } from "@/lib/motion";
@@ -282,7 +283,7 @@ export default function MealPlanPage() {
           </div>
         </StaggerItem>
 
-        <StaggerItem>
+        {isAiEnabled() && <StaggerItem>
           <section className="rounded-2xl border border-brand/40 bg-brand-soft p-4 space-y-3" aria-label="Planificar con IA">
             <div className="flex items-center gap-2">
               <Sparkles className="w-5 h-5 text-brand" aria-hidden="true" />
@@ -327,7 +328,7 @@ export default function MealPlanPage() {
             {aiBusy && <p className="text-[11px] text-muted-foreground">Puede tardar hasta un minuto. No cierres la app.</p>}
             {aiError && <p className="text-xs text-[var(--neutral-over)]">{aiError}</p>}
           </section>
-        </StaggerItem>
+        </StaggerItem>}
 
         <StaggerItem className="space-y-3">
           <section className={card} aria-label="Resumen del día">
@@ -412,7 +413,7 @@ export default function MealPlanPage() {
                               <Plus className="w-3.5 h-3.5" aria-hidden="true" />
                             </button>
                           </div>
-                          {e.kind === "ai" && (
+                          {e.kind === "ai" && isAiEnabled() && (
                             <button
                               type="button"
                               disabled={regenerating === e.id}

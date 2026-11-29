@@ -9,6 +9,7 @@ import { GoalsCalculatorForm } from "@/components/settings/goals-calculator-form
 import { ProfileSummaryCard } from "@/components/settings/profile-summary-card";
 import { AiHealthStatusCard } from "@/components/settings/ai-health-status-card";
 import { CentralDbStatusCard } from "@/components/settings/central-db-status-card";
+import { LOCAL_ONLY_AI_NOTE, isLocalOnly } from "@/lib/app-mode";
 import { FoodCatalogCard } from "@/components/settings/food-catalog-card";
 import { AppleHealthShortcutCard } from "@/components/settings/apple-health-shortcut-card";
 import { SegmentedControl } from "@/components/ui/segmented-control";
@@ -151,15 +152,29 @@ export default function SettingsPage() {
               </div>
             </section>
 
-            {/* Central Database Sync */}
-            <div className={activeTab === "integrations" ? "block" : "hidden lg:block"}>
-              <CentralDbStatusCard />
-            </div>
+            {isLocalOnly() ? (
+              <div className={activeTab === "integrations" ? "block" : "hidden lg:block"}>
+                <section aria-label="Datos en este móvil" className="bg-card border border-border/50 rounded-2xl p-4 sm:p-5 space-y-1.5">
+                  <h2 className="text-base font-bold text-foreground tracking-tight">Datos en este móvil</h2>
+                  <p className="text-xs text-muted-foreground">
+                    {LOCAL_ONLY_AI_NOTE} Nada se envía a ningún servidor. Para no perderlos si cambias de móvil o borras
+                    los datos del navegador, usa «Exportar copia» de vez en cuando y guarda el archivo.
+                  </p>
+                </section>
+              </div>
+            ) : (
+              <>
+                {/* Central Database Sync */}
+                <div className={activeTab === "integrations" ? "block" : "hidden lg:block"}>
+                  <CentralDbStatusCard />
+                </div>
 
-            {/* AI Vision & OCR Service */}
-            <div className={activeTab === "integrations" ? "block" : "hidden lg:block"}>
-              <AiHealthStatusCard />
-            </div>
+                {/* AI Vision & OCR Service */}
+                <div className={activeTab === "integrations" ? "block" : "hidden lg:block"}>
+                  <AiHealthStatusCard />
+                </div>
+              </>
+            )}
 
             {/* Apple Health iOS Shortcut Bridge */}
             <div

@@ -25,6 +25,7 @@ import {
   triggerHaptic,
 } from "@/lib/motion";
 import type { QuickActionType } from "./quick-action-dock";
+import { isAiEnabled } from "@/lib/app-mode";
 
 export interface BottomNavProps {
   onOpenQuickActions: () => void;
@@ -126,7 +127,7 @@ export function BottomNav({ onOpenQuickActions, onDirectAction }: BottomNavProps
                     Código
                   </span>
                 </button>
-                <button
+                {isAiEnabled() && <button
                   type="button"
                   onClick={() => {
                     triggerHaptic(8);
@@ -139,7 +140,7 @@ export function BottomNav({ onOpenQuickActions, onDirectAction }: BottomNavProps
                   <span className="hidden sm:inline text-[11px] font-semibold">
                     Foto IA
                   </span>
-                </button>
+                </button>}
               </div>
             </div>
             </div>

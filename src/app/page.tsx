@@ -35,6 +35,7 @@ import {
   triggerHaptic,
 } from '@/lib/motion';
 import type { FoodLogEntry, UserGoals } from '@/types/nutrition';
+import { isAiEnabled } from '@/lib/app-mode';
 import {
   Calendar,
   ChevronDown,
@@ -579,9 +580,9 @@ export default function HomePage() {
               {/* Contextual Coaching & Body Strip: AI Meal Ideas + Weight Trend */}
               <div
                 data-testid="dashboard-quick-tools"
-                className="grid grid-cols-2 gap-2.5 sm:gap-4"
+                className={`grid ${isAiEnabled() ? "grid-cols-2" : "grid-cols-1"} gap-2.5 sm:gap-4`}
               >
-                <button
+                {isAiEnabled() && <button
                   type="button"
                   onClick={() => {
                     triggerHaptic(8);
@@ -602,7 +603,7 @@ export default function HomePage() {
                         : 'Completa tus macros'}
                     </span>
                   </span>
-                </button>
+                </button>}
 
                 <div className="macro-card-interactive bg-card border border-border rounded-2xl p-2.5 sm:p-4 flex items-center justify-between gap-1.5 sm:gap-2 min-w-0">
                   <Link

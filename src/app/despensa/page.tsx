@@ -25,6 +25,7 @@ import { getTodayIsoDate, useLoggerStore } from "@/stores/logger-store";
 import { triggerHaptic } from "@/lib/motion";
 import type { AiMealIdea } from "@/lib/ai/schemas";
 import type { PantryLocation } from "@/types/training";
+import { isAiEnabled } from "@/lib/app-mode";
 
 type MealType = "any" | "breakfast" | "lunch" | "dinner" | "snack";
 
@@ -225,7 +226,7 @@ export default function PantryPage() {
           );
         })}
 
-        <StaggerItem className="rounded-2xl border border-brand/40 bg-brand-soft p-4 space-y-3">
+        {isAiEnabled() && <StaggerItem className="rounded-2xl border border-brand/40 bg-brand-soft p-4 space-y-3">
           <div className="flex items-center gap-2">
             <ChefHat className="w-5 h-5 text-brand" aria-hidden="true" />
             <h2 className="text-base font-bold">¿Qué me hago?</h2>
@@ -273,7 +274,7 @@ export default function PantryPage() {
             {loading ? "Pensando recetas…" : total === 0 ? "Añade ingredientes primero" : "Dame ideas"}
           </button>
           {error && <p className="text-xs text-[var(--neutral-over)]">{error}</p>}
-        </StaggerItem>
+        </StaggerItem>}
 
         {ideas.map((idea, idx) => {
           const t = ideaTotals(idea);

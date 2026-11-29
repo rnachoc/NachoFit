@@ -1,5 +1,6 @@
 "use client";
 
+import { isAiEnabled } from '@/lib/app-mode';
 import React, { useState, useRef, useEffect } from 'react';
 import { X, Sparkles, Loader2, Save, AlertCircle } from 'lucide-react';
 import { db, generateId } from '@/lib/db/opencalory-db';
@@ -293,7 +294,7 @@ export function AddBarcodeProductModal({
             className="hidden"
             onChange={handleOcrFile}
           />
-          <button
+          {isAiEnabled() && <button
             type="button"
             disabled={isOcrLoading}
             onClick={() => fileInputRef.current?.click()}
@@ -315,7 +316,7 @@ export function AddBarcodeProductModal({
                 ? 'Leyendo etiqueta con IA…'
                 : 'Escanear etiqueta nutricional (IA)'}
             </span>
-          </button>
+          </button>}
 
           {syncAuthLocked && (
             <SyncUnlockCard

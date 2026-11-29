@@ -1,5 +1,6 @@
 "use client";
 
+import { isAiEnabled } from '@/lib/app-mode';
 import React, { useState, useRef, useEffect } from 'react';
 import {
   X,
@@ -772,7 +773,7 @@ export function CustomFoodModal({
             className="hidden"
             onChange={handleOcrFile}
           />
-          <button
+          {isAiEnabled() && <button
             type="button"
             disabled={isOcrLoading}
             onClick={() => fileInputRef.current?.click()}
@@ -794,7 +795,7 @@ export function CustomFoodModal({
                 ? 'Leyendo etiqueta con IA…'
                 : 'Escanear etiqueta nutricional (IA)'}
             </span>
-          </button>
+          </button>}
 
           {syncAuthLocked && (
             <SyncUnlockCard

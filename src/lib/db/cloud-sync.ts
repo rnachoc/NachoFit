@@ -6,6 +6,7 @@ import Dexie, {
   type Middleware,
 } from 'dexie';
 import type { OpenCaloryDB } from './opencalory-db';
+import { isLocalOnly } from '@/lib/app-mode';
 import type {
   CustomRecipe,
   FoodItem,
@@ -122,7 +123,7 @@ export function setCloudSyncEnabledForTests(enabled: boolean): void {
 export function isCloudSyncEnabled(): boolean {
   return (
     forceEnableInTests ||
-    (typeof window !== 'undefined' && process.env.NODE_ENV !== 'test')
+    (!isLocalOnly() && typeof window !== 'undefined' && process.env.NODE_ENV !== 'test')
   );
 }
 

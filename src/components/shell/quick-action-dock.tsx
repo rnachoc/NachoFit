@@ -19,6 +19,7 @@ import {
 } from "@/lib/motion";
 import { MotionModalOverlay } from "@/components/motion/motion-primitives";
 import { useFocusTrap } from "@/hooks/use-focus-trap";
+import { isAiEnabled } from "@/lib/app-mode";
 
 export type QuickActionType =
   | "ai-scan"
@@ -41,7 +42,7 @@ interface ActionItem {
   accentColor: string;
 }
 
-const ACTION_ITEMS: ActionItem[] = [
+const ALL_ACTION_ITEMS: ActionItem[] = [
   {
     id: "ai-scan",
     label: "Foto de comida con IA",
@@ -71,6 +72,8 @@ const ACTION_ITEMS: ActionItem[] = [
     accentColor: "text-foreground liquid-pill-glass",
   },
 ];
+
+const ACTION_ITEMS = isAiEnabled() ? ALL_ACTION_ITEMS : ALL_ACTION_ITEMS.filter((a) => a.id !== "ai-scan");
 
 export function QuickActionDock({
   open = true,

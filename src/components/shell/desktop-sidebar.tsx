@@ -21,6 +21,7 @@ import {
 import { useLoggerStore } from "@/stores/logger-store";
 import { SPRING_PILL, SPRING_SNAPPY, triggerHaptic } from "@/lib/motion";
 import type { QuickActionType } from "./quick-action-dock";
+import { isAiEnabled } from "@/lib/app-mode";
 
 export interface DesktopSidebarProps {
   onOpenQuickActions: () => void;
@@ -165,7 +166,7 @@ export function DesktopSidebar({
               <ScanBarcode className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
               <span>Código</span>
             </motion.button>
-            <motion.button
+            {isAiEnabled() && <motion.button
               type="button"
               onClick={() => {
                 triggerHaptic(8);
@@ -179,7 +180,7 @@ export function DesktopSidebar({
             >
               <Sparkles className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
               <span>Foto IA</span>
-            </motion.button>
+            </motion.button>}
           </div>
         </div>
 

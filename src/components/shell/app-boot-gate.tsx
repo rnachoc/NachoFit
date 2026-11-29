@@ -5,6 +5,7 @@ import { BootSplashOverlay, type BootOverlayMode } from "./boot-splash-overlay";
 import { useLoggerStore } from "@/stores/logger-store";
 import { db } from "@/lib/db/opencalory-db";
 import { isCloudSyncEnabled, syncWithCentralDb } from "@/lib/db/cloud-sync";
+import { isLocalOnly } from "@/lib/app-mode";
 
 type BootPhase = "checking" | "locked" | "confirmed" | "revealing" | "ready";
 
@@ -92,6 +93,14 @@ export function AppBootGate({ children, forceGate = false }: AppBootGateProps) {
           });
         }
       };
+
+      // Solo local: no hay servidor que verificar.
+      if (isLocalOnly()) {
+        await waitMinHold();
+        if (!isMountedRef.current) return;
+        revealApp("Listo · Datos en este móvil");
+        return;
+      }
 
       // If browser is offline, allow local-first offline access after prominent intro beat
       if (typeof navigator !== "undefined" && navigator.onLine === false) {

@@ -38,6 +38,7 @@ import {
   triggerHaptic,
 } from "@/lib/motion";
 import type { FoodItem } from "@/types/nutrition";
+import { isAiEnabled } from "@/lib/app-mode";
 
 function getTodayIsoDate(): string {
   const d = new Date();
@@ -357,15 +358,19 @@ function CommandPaletteDialog() {
       "nav-recipes",
     ]);
 
+    const availableActions = isAiEnabled()
+      ? staticActions
+      : staticActions.filter((a) => a.id !== "action-ai-scan" && a.id !== "action-meal-ideas");
+
     const q = query.trim().toLowerCase();
     const filteredStatic = q
-      ? staticActions.filter(
+      ? availableActions.filter(
           (a) =>
             a.label.toLowerCase().includes(q) ||
             a.hint.toLowerCase().includes(q) ||
             a.section.toLowerCase().includes(q)
         )
-      : staticActions.filter((a) => PRIMARY_UNFILTERED_IDS.has(a.id));
+      : availableActions.filter((a) => PRIMARY_UNFILTERED_IDS.has(a.id));
 
     const foodActions: CommandAction[] = foodMatches.map((food) => ({
       id: `food-${food.id}`,
