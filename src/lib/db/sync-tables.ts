@@ -21,6 +21,7 @@ export const EXTENDED_SYNC_TABLES = [
   'workoutSessions',
   'workoutSets',
   'mealPlanEntries',
+  'pantryItems',
 ] as const satisfies readonly SyncTableName[];
 
 export type LegacySyncTableName = (typeof LEGACY_SYNC_TABLES)[number];

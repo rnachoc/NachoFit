@@ -4,6 +4,7 @@ import {
   CustomExerciseSchema,
   CustomRecipeSchema,
   MealPlanEntrySchema,
+  PantryItemSchema,
   WorkoutRoutineSchema,
   WorkoutSessionSchema,
   WorkoutSetSchema,
@@ -27,6 +28,7 @@ import type {
 import type {
   CustomExercise,
   MealPlanEntry,
+  PantryItem,
   WorkoutRoutine,
   WorkoutSession,
   WorkoutSet,
@@ -67,6 +69,7 @@ export interface CentralTablesPayload {
   workoutSessions: WorkoutSession[];
   workoutSets: WorkoutSet[];
   mealPlanEntries: MealPlanEntry[];
+  pantryItems: PantryItem[];
   tombstones: SyncTombstone[];
 }
 
@@ -82,6 +85,7 @@ export interface CentralTableCounts {
   workoutSessions?: number;
   workoutSets?: number;
   mealPlanEntries?: number;
+  pantryItems?: number;
   tombstones?: number;
 }
 
@@ -110,6 +114,7 @@ const SQL_TABLE_MAP: Record<CentralTableName, string> = {
   workoutSessions: 'workout_sessions',
   workoutSets: 'workout_sets',
   mealPlanEntries: 'meal_plan_entries',
+  pantryItems: 'pantry_items',
 };
 
 /** Esquemas de las tablas genéricas (id, updated_at, data) de Nacho Fit. */
@@ -122,6 +127,7 @@ const EXTENDED_TABLE_SCHEMAS: Record<
   workoutSessions: WorkoutSessionSchema,
   workoutSets: WorkoutSetSchema,
   mealPlanEntries: MealPlanEntrySchema,
+  pantryItems: PantryItemSchema,
 };
 
 const DATA_TABLE_NAMES: CentralTableName[] = [
@@ -321,6 +327,12 @@ export async function ensureServerSchema(): Promise<void> {
         );
 
         CREATE TABLE IF NOT EXISTS meal_plan_entries (
+          id TEXT PRIMARY KEY,
+          updated_at INTEGER NOT NULL,
+          data TEXT NOT NULL
+        );
+
+        CREATE TABLE IF NOT EXISTS pantry_items (
           id TEXT PRIMARY KEY,
           updated_at INTEGER NOT NULL,
           data TEXT NOT NULL
@@ -588,6 +600,7 @@ export async function getAllCentralTables(): Promise<AllCentralTablesResult> {
       workoutSessions: extended.workoutSessions.length,
       workoutSets: extended.workoutSets.length,
       mealPlanEntries: extended.mealPlanEntries.length,
+      pantryItems: extended.pantryItems.length,
       tombstones: tombstones.length,
     },
   };
@@ -852,6 +865,7 @@ export async function syncCentralTables(
       workoutSessions: new Map(),
       workoutSets: new Map(),
       mealPlanEntries: new Map(),
+      pantryItems: new Map(),
     };
 
     for (const tableName of DATA_TABLE_NAMES) {

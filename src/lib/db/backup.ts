@@ -12,6 +12,7 @@ import type {
 import type {
   CustomExercise,
   MealPlanEntry,
+  PantryItem,
   WorkoutRoutine,
   WorkoutSession,
   WorkoutSet,
@@ -322,6 +323,15 @@ export const MealPlanEntrySchema = z.object({
   updatedAt: z.number(),
 });
 
+export const PantryItemSchema = z.object({
+  id: z.string().min(1),
+  name: z.string().min(1),
+  location: z.enum(['fridge', 'freezer', 'pantry']),
+  quantity: z.string().optional(),
+  createdAt: z.number(),
+  updatedAt: z.number(),
+});
+
 export const SyncTableNameSchema = z.enum([
   'foodLogs',
   'foodsCache',
@@ -334,6 +344,7 @@ export const SyncTableNameSchema = z.enum([
   'workoutSessions',
   'workoutSets',
   'mealPlanEntries',
+  'pantryItems',
 ]);
 
 export const SyncTombstoneSchema = z.object({
@@ -355,6 +366,7 @@ export const CentralTablesSyncSchema = z.object({
   workoutSessions: z.array(WorkoutSessionSchema).default([]),
   workoutSets: z.array(WorkoutSetSchema).default([]),
   mealPlanEntries: z.array(MealPlanEntrySchema).default([]),
+  pantryItems: z.array(PantryItemSchema).default([]),
   tombstones: z.array(SyncTombstoneSchema).default([]),
 });
 
@@ -399,6 +411,7 @@ export const OpenCaloryBackupV3Schema = z.object({
     workoutSessions: z.array(WorkoutSessionSchema).default([]),
     workoutSets: z.array(WorkoutSetSchema).default([]),
     mealPlanEntries: z.array(MealPlanEntrySchema).default([]),
+    pantryItems: z.array(PantryItemSchema).default([]),
   }),
 });
 
@@ -443,6 +456,7 @@ export async function exportBackupJson(): Promise<string> {
     workoutSessions,
     workoutSets,
     mealPlanEntries,
+    pantryItems,
   ] = await Promise.all([
     db.foodLogs.toArray(),
     db.foodsCache.toArray(),
@@ -455,6 +469,7 @@ export async function exportBackupJson(): Promise<string> {
     db.workoutSessions.toArray(),
     db.workoutSets.toArray(),
     db.mealPlanEntries.toArray(),
+    db.pantryItems.toArray(),
   ]);
 
   const backupData: OpenCaloryBackupV3 = {
@@ -473,6 +488,7 @@ export async function exportBackupJson(): Promise<string> {
       workoutSessions,
       workoutSets,
       mealPlanEntries,
+      pantryItems,
     },
   };
 
@@ -516,6 +532,7 @@ export async function importBackupJson(
   const workoutSessions = (v3?.tables.workoutSessions ?? []) as WorkoutSession[];
   const workoutSets = (v3?.tables.workoutSets ?? []) as WorkoutSet[];
   const mealPlanEntries = (v3?.tables.mealPlanEntries ?? []) as MealPlanEntry[];
+  const pantryItems = (v3?.tables.pantryItems ?? []) as PantryItem[];
 
   const importedCounts = {
     foodLogs: 0,
@@ -529,6 +546,7 @@ export async function importBackupJson(
     workoutSessions: 0,
     workoutSets: 0,
     mealPlanEntries: 0,
+    pantryItems: 0,
   };
 
   const updatedAtTables = [
@@ -537,6 +555,7 @@ export async function importBackupJson(
     { table: db.workoutSessions, rows: workoutSessions, key: 'workoutSessions' },
     { table: db.workoutSets, rows: workoutSets, key: 'workoutSets' },
     { table: db.mealPlanEntries, rows: mealPlanEntries, key: 'mealPlanEntries' },
+    { table: db.pantryItems, rows: pantryItems, key: 'pantryItems' },
   ] as const;
 
   // 3. Una única transacción atómica de lectura/escritura sobre todas las tablas
@@ -555,6 +574,7 @@ export async function importBackupJson(
       db.workoutSessions,
       db.workoutSets,
       db.mealPlanEntries,
+      db.pantryItems,
     ],
     async () => {
       if (mode === 'replace') {

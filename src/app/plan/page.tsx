@@ -3,7 +3,7 @@
 import React, { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useLiveQuery } from "dexie-react-hooks";
-import { CalendarRange, Check, ChefHat, Copy, Minus, NotebookPen, Plus, Search, Target, Trash2 } from "lucide-react";
+import { CalendarRange, Check, ChefHat, ChevronRight, Copy, Minus, NotebookPen, Plus, Search, Target, Trash2 } from "lucide-react";
 import { AppShell } from "@/components/shell/app-shell";
 import { SettingsHeaderLink } from "@/components/shell/settings-header-link";
 import { PageStagger, StaggerItem } from "@/components/motion/motion-primitives";
@@ -110,6 +110,23 @@ export default function MealPlanPage() {
             </div>
             <SettingsHeaderLink />
           </header>
+        </StaggerItem>
+
+        <StaggerItem>
+          <Link
+            href="/despensa"
+            className="flex items-center gap-3 rounded-2xl border border-brand/40 bg-brand-soft p-4"
+            data-testid="pantry-link"
+          >
+            <span className="w-11 h-11 rounded-xl bg-brand text-brand-foreground flex items-center justify-center shrink-0">
+              <ChefHat className="w-5 h-5" aria-hidden="true" />
+            </span>
+            <span className="flex-1 min-w-0">
+              <span className="block text-base font-bold text-foreground">Nevera y despensa</span>
+              <span className="block text-xs text-muted-foreground">Dime qué tienes y te digo qué cocinar</span>
+            </span>
+            <ChevronRight className="w-5 h-5 text-muted-foreground shrink-0" aria-hidden="true" />
+          </Link>
         </StaggerItem>
 
         <StaggerItem>

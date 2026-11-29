@@ -68,6 +68,7 @@ interface SyncApiResponse {
     workoutSessions?: unknown[];
     workoutSets?: unknown[];
     mealPlanEntries?: unknown[];
+    pantryItems?: unknown[];
     tombstones?: SyncTombstone[];
   };
   counts?: CentralTableCounts;

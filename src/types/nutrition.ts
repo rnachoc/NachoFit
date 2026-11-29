@@ -153,7 +153,8 @@ export type SyncTableName =
   | 'workoutRoutines'
   | 'workoutSessions'
   | 'workoutSets'
-  | 'mealPlanEntries';
+  | 'mealPlanEntries'
+  | 'pantryItems';
 
 export interface SyncTombstone {
   id: string;

@@ -7,6 +7,7 @@ const PRECACHE_ASSETS = [
   '/trends',
   '/recipes',
   '/plan',
+  '/despensa',
   '/bienvenida',
   '/entreno',
   '/entreno/sesion',

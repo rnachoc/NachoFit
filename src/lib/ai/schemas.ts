@@ -168,6 +168,14 @@ export const AiMealIdeaSchema = z.object({
   title: z.string().trim().min(1),
   prepMinutes: optionalNonNegativeNumber,
   summary: optionalTrimmedString,
+  /** Pasos de la receta (ideas a partir de la despensa). */
+  steps: z
+    .preprocess((v) => (Array.isArray(v) ? v.filter((x) => typeof x === 'string' && x.trim()) : undefined), z.array(z.string()).max(10))
+    .optional(),
+  /** Ingredientes que habría que comprar (vacío si se hace con lo que hay). */
+  missingIngredients: z
+    .preprocess((v) => (Array.isArray(v) ? v.filter((x) => typeof x === 'string' && x.trim()) : undefined), z.array(z.string()).max(6))
+    .optional(),
   items: z.array(AiMealItemSchema).min(1),
 });
 

@@ -12,6 +12,7 @@ import {
   UtensilsCrossed,
 } from 'lucide-react';
 import { db, generateId } from '@/lib/db/opencalory-db';
+import { profileForAi } from '@/lib/ai/idea-draft';
 import { useLoggerStore, formatHumanDate, type AiDraftItem } from '@/stores/logger-store';
 import { DEFAULT_RDA_MICROS, resolveGoalsForDate } from '@/lib/nutrition/goals';
 import { aggregateDailySummary } from '@/lib/nutrition/daily-summary';
@@ -156,6 +157,7 @@ export function AiMealIdeasDrawer({ open, date, onClose }: AiMealIdeasDrawerProp
         body: JSON.stringify({
           remaining: remainingPayload,
           preferencePrompt: preferencePrompt.trim() || undefined,
+          profile: profileForAi(userGoals),
         }),
       });
 
@@ -246,7 +248,7 @@ export function AiMealIdeasDrawer({ open, date, onClose }: AiMealIdeasDrawerProp
                 Ideas de comidas con IA
               </h2>
               <p className="text-[11px] text-muted-foreground">
-                Fill remaining macros for {formatHumanDate(effectiveDate)}
+                Para completar tus macros del {formatHumanDate(effectiveDate)}
               </p>
             </div>
           </div>

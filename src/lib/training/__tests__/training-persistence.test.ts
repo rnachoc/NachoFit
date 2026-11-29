@@ -40,7 +40,7 @@ describe('Entreno: cada acción queda guardada en IndexedDB', () => {
     vi.restoreAllMocks();
   });
 
-  it('migra una base v2 existente a v3 sin perder comidas, peso ni fijados', async () => {
+  it('migra una base v2 existente a la última versión sin perder comidas, peso ni fijados', async () => {
     db.close();
     await Dexie.delete('openCaloryDB');
 
@@ -82,7 +82,8 @@ describe('Entreno: cada acción queda guardada en IndexedDB', () => {
     v2.close();
 
     await db.open();
-    expect(db.verno).toBe(3);
+    expect(db.verno).toBe(4);
+    expect(await db.pantryItems.count()).toBe(0);
     expect((await db.foodLogs.get('old-log'))?.name).toBe('Arroz');
     expect((await db.weightLogs.get('old-w'))?.weightKg).toBe(80);
     expect(await db.pinnedFoods.count()).toBe(1);

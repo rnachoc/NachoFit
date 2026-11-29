@@ -11,6 +11,7 @@ import type {
 import type {
   CustomExercise,
   MealPlanEntry,
+  PantryItem,
   WorkoutRoutine,
   WorkoutSession,
   WorkoutSet,
@@ -34,6 +35,7 @@ export class OpenCaloryDB extends Dexie {
   workoutSessions!: Table<WorkoutSession, string>;
   workoutSets!: Table<WorkoutSet, string>;
   mealPlanEntries!: Table<MealPlanEntry, string>;
+  pantryItems!: Table<PantryItem, string>;
 
   constructor(name = 'openCaloryDB') {
     super(name);
@@ -56,6 +58,10 @@ export class OpenCaloryDB extends Dexie {
       workoutSessions: 'id, date, routineId, status, startedAt, updatedAt',
       workoutSets: 'id, sessionId, exerciseId, date, updatedAt, [exerciseId+date]',
       mealPlanEntries: 'id, weekday, mealSlot, updatedAt',
+    });
+    // v4 (Nacho Fit): nevera y despensa. Solo añade una tabla.
+    this.version(4).stores({
+      pantryItems: 'id, name, location, updatedAt',
     });
     this.use(createCentralSyncMiddleware(() => this));
   }

@@ -11,6 +11,7 @@ import {
 } from '@/lib/ai/schemas';
 import { enrichMealItemsWithStaples } from '@/lib/foods/staples-search';
 import { NO_STORE_HEADERS, requireSyncAuth } from '@/lib/auth/sync-auth';
+import { buildMealIdeasPrompt, sanitizePantry, sanitizeProfile } from '@/lib/ai/meal-ideas-prompt';
 
 export const maxDuration = 60;
 
@@ -39,10 +40,12 @@ export async function POST(request: Request) {
     );
   }
 
-  const { remaining, preferencePrompt, preference } = body as {
+  const { remaining, preferencePrompt, preference, pantry, profile } = body as {
     remaining?: unknown;
     preferencePrompt?: unknown;
     preference?: unknown;
+    pantry?: unknown;
+    profile?: unknown;
   };
 
   if (!remaining || typeof remaining !== 'object' || Array.isArray(remaining)) {
@@ -93,21 +96,12 @@ export async function POST(request: Request) {
     );
   }
 
-  const promptText = [
-    'Output JSON immediately without extended thinking.',
-    `Generate 3 to 4 practical, delicious whole-food meal ideas in Spanish-style home cooking (cocina casera española / mediterránea) tailored to fit this remaining daily macro budget: ${safeRemaining.calories} kcal, ${safeRemaining.protein}g protein, ${safeRemaining.carbs}g carbs, ${safeRemaining.fat}g fat, ${safeRemaining.fiber}g fiber.`,
-    trimmedPreference
-      ? `USER PREFERENCE / PANTRY NOTES (honor closely): "${trimmedPreference}".`
-      : 'Include a practical mix of high-protein Spanish/Mediterranean home-cooking staples and quick whole-food meals.',
-    'Write all meal titles, descriptions and ingredient names in Spanish (Spain).',
-    'Decompose each meal idea into non-overlapping whole-food/ingredient components with realistic gram weights so the summed items closely fit the remaining macro budget.',
-    'For each idea provide: title (non-empty string), prepMinutes (number >= 0), summary (short 1-sentence description), and items[] where each item MUST have name, grams (>0), per100g (calories, protein, carbs, fat, fiber in g), and microsPer100g (sodiumMg, potassiumMg, calciumMg, ironMg, magnesiumMg, zincMg, vitaminAMcg, vitaminCMg, vitaminDMcg, vitaminB6Mg, vitaminB12Mcg, folateMcg, sugarG, addedSugarG, saturatedFatG, cholesterolMg, caffeineMg, alcoholG per 100g).',
-    'Always estimate non-zero vitamins, minerals, and extended nutrients (sugarG, addedSugarG, saturatedFatG, cholesterolMg, caffeineMg, alcoholG) in microsPer100g; only omit keys equal to 0.',
-    'Return ONLY compact JSON matching this schema:',
-    '{"ideas":[{"title":"Chicken Adobo & Garlic Rice Bowl","prepMinutes":15,"summary":"Savory high-protein chicken breast adobo with steamed rice.","items":[{"name":"Chicken Breast, Cooked","grams":180,"per100g":{"calories":165,"protein":31,"carbs":0,"fat":3.6,"fiber":0},"microsPer100g":{"sodiumMg":74,"potassiumMg":256,"ironMg":1,"vitaminB6Mg":0.6,"saturatedFatG":1,"cholesterolMg":85}}]}]}',
-  ]
-    .filter(Boolean)
-    .join('\n');
+  const promptText = buildMealIdeasPrompt({
+    remaining: safeRemaining,
+    preference: trimmedPreference,
+    pantry: sanitizePantry(pantry),
+    profile: sanitizeProfile(profile),
+  });
 
   try {
     const rawAiOutput = await callVisionChatCompletion(

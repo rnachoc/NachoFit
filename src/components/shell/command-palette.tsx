@@ -272,6 +272,15 @@ function CommandPaletteDialog() {
         onSelect: closeAnd(() => {}),
       },
       {
+        id: "nav-pantry",
+        section: "Ir a",
+        label: "Ir a Nevera y despensa",
+        hint: "/despensa",
+        href: "/despensa",
+        icon: UtensilsCrossed,
+        onSelect: closeAnd(() => {}),
+      },
+      {
         id: "nav-settings",
         section: "Ir a",
         label: "Ir a Ajustes",

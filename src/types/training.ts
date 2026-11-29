@@ -109,3 +109,15 @@ export interface MealPlanEntry {
   createdAt: number;
   updatedAt: number;
 }
+
+export type PantryLocation = 'fridge' | 'freezer' | 'pantry';
+
+/** Algo que tienes en casa (nevera, congelador o despensa). */
+export interface PantryItem {
+  id: string;
+  name: string;
+  location: PantryLocation;
+  quantity?: string;
+  createdAt: number;
+  updatedAt: number;
+}
