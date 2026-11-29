@@ -11,6 +11,7 @@ import {
   UtensilsCrossed,
   TrendingUp,
   Dumbbell,
+  CalendarRange,
   Search,
   ScanBarcode,
   Sparkles,
@@ -43,6 +44,7 @@ const NAV_ITEMS_LEFT: NavItem[] = [
 ];
 
 const NAV_ITEMS_RIGHT: NavItem[] = [
+  { label: "Plan", href: "/plan", icon: CalendarRange },
   { label: "Entreno", href: "/entreno", icon: Dumbbell },
   { label: "Trends", href: "/trends", icon: TrendingUp },
 ];

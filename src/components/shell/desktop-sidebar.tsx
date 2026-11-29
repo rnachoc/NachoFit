@@ -11,6 +11,7 @@ import {
   UtensilsCrossed,
   Settings,
   Dumbbell,
+  CalendarRange,
   Plus,
   Search,
   ScanBarcode,
@@ -34,6 +35,7 @@ interface SidebarNavItem {
 const SIDEBAR_ITEMS: SidebarNavItem[] = [
   { label: "Dashboard", href: "/", icon: LayoutGrid },
   { label: "Food Log", href: "/log", icon: Apple },
+  { label: "Plan", href: "/plan", icon: CalendarRange },
   { label: "Entreno", href: "/entreno", icon: Dumbbell },
   { label: "Trends", href: "/trends", icon: TrendingUp },
   { label: "Recipes", href: "/recipes", icon: UtensilsCrossed },
