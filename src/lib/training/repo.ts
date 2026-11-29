@@ -568,3 +568,32 @@ export async function deleteSession(sessionId: string): Promise<void> {
     await db.workoutSessions.delete(sessionId);
   });
 }
+
+/** Todas las series (de cualquier sesión) de un ejercicio. */
+export function getExerciseSets(exerciseId: string): Promise<WorkoutSet[]> {
+  return db.workoutSets.where('exerciseId').equals(exerciseId).toArray();
+}
+
+/**
+ * Aplica la sugerencia de doble progresión a las series AÚN NO hechas de un
+ * ejercicio de la sesión (peso y reps objetivo). Las ya marcadas no se tocan.
+ */
+export async function applyProgressionToSession(
+  sessionId: string,
+  sessionExerciseId: string,
+  suggestion: { weightKg: number | null; targetReps: number[] }
+): Promise<void> {
+  const sets = (await getSessionSets(sessionId)).filter(
+    (s) => s.sessionExerciseId === sessionExerciseId
+  );
+  let pendingIdx = 0;
+  for (const s of sets) {
+    if (s.completed) continue;
+    const reps = suggestion.targetReps[pendingIdx] ?? suggestion.targetReps[suggestion.targetReps.length - 1];
+    pendingIdx++;
+    await updateSet(s.id, {
+      reps: reps ?? s.reps,
+      ...(suggestion.weightKg !== null ? { weightKg: suggestion.weightKg } : {}),
+    });
+  }
+}

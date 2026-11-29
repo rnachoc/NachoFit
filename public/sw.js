@@ -8,6 +8,7 @@ const PRECACHE_ASSETS = [
   '/recipes',
   '/entreno',
   '/entreno/sesion',
+  '/entreno/ejercicio',
   '/settings',
   '/manifest.webmanifest',
   '/icons/icon-192.png',

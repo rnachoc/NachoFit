@@ -1,16 +1,17 @@
 "use client";
 
-import React, { useMemo, useState } from "react";
+import React, { Suspense, useMemo, useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useLiveQuery } from "dexie-react-hooks";
-import { CalendarDays, ChevronDown, Dumbbell, Play, Plus, Trash2 } from "lucide-react";
+import { CalendarDays, ChevronDown, ChevronRight, Dumbbell, Play, Plus, Trash2 } from "lucide-react";
 import { AppShell } from "@/components/shell/app-shell";
 import { SettingsHeaderLink } from "@/components/shell/settings-header-link";
 import { SegmentedControl } from "@/components/ui/segmented-control";
 import { PageStagger, StaggerItem } from "@/components/motion/motion-primitives";
 import { RoutineEditorSheet } from "@/components/training/routine-editor-sheet";
-import { formatSetShort } from "@/components/training/session-exercise-card";
+import { formatKg, formatSetShort } from "@/components/training/session-exercise-card";
+import { computeExerciseRecords } from "@/lib/training/records";
 import { db } from "@/lib/db/opencalory-db";
 import { computeVolumeKg, createRoutine, deleteSession, startSession } from "@/lib/training/repo";
 import { WEEKDAY_ORDER, WEEKDAY_SHORT_ES, formatShortDateEs } from "@/lib/training/weekdays";
@@ -19,13 +20,24 @@ import { getTodayIsoDate } from "@/stores/logger-store";
 import { triggerHaptic } from "@/lib/motion";
 import type { WorkoutRoutine, WorkoutSession, WorkoutSet } from "@/types/training";
 
-type Tab = "today" | "routines" | "history";
+type Tab = "today" | "routines" | "history" | "progress";
+const TABS: Tab[] = ["today", "routines", "history", "progress"];
 
 const cardClass = "bg-card border border-border/50 rounded-2xl p-4";
 
 export default function TrainingPage() {
+  return (
+    <Suspense fallback={null}>
+      <TrainingPageInner />
+    </Suspense>
+  );
+}
+
+function TrainingPageInner() {
   const router = useRouter();
-  const [tab, setTab] = useState<Tab>("today");
+  const params = useSearchParams();
+  const initialTab = params?.get("tab");
+  const [tab, setTab] = useState<Tab>(TABS.includes(initialTab as Tab) ? (initialTab as Tab) : "today");
   const [editingRoutineId, setEditingRoutineId] = useState<string | null>(null);
   const today = getTodayIsoDate();
   const todayKey = getWeekdayKey(today);
@@ -93,6 +105,7 @@ export default function TrainingPage() {
               { value: "today", label: "Hoy" },
               { value: "routines", label: "Rutinas" },
               { value: "history", label: "Historial" },
+              { value: "progress", label: "Progreso" },
             ]}
           />
         </StaggerItem>
@@ -226,6 +239,11 @@ export default function TrainingPage() {
             ))}
           </StaggerItem>
         )}
+        {tab === "progress" && (
+          <StaggerItem>
+            <ProgressList />
+          </StaggerItem>
+        )}
       </PageStagger>
 
       <RoutineEditorSheet routineId={editingRoutineId} onClose={() => setEditingRoutineId(null)} />
@@ -345,5 +363,58 @@ function HistoryCard({ session }: { session: WorkoutSession }) {
         </div>
       )}
     </article>
+  );
+}
+
+function ProgressList() {
+  const rows = useLiveQuery(async () => {
+    const [sets, sessions] = await Promise.all([db.workoutSets.toArray(), db.workoutSessions.toArray()]);
+    const names = new Map<string, string>();
+    for (const s of sessions) for (const e of s.exercises) names.set(e.exerciseId, e.exerciseName);
+    const byExercise = new Map<string, WorkoutSet[]>();
+    for (const set of sets) {
+      if (!set.completed) continue;
+      const list = byExercise.get(set.exerciseId) ?? [];
+      list.push(set);
+      byExercise.set(set.exerciseId, list);
+    }
+    return [...byExercise.entries()]
+      .map(([exerciseId, list]) => ({
+        exerciseId,
+        name: names.get(exerciseId) ?? exerciseId,
+        records: computeExerciseRecords(list),
+        lastDate: list.reduce((max, s) => (s.date > max ? s.date : max), ""),
+      }))
+      .sort((a, b) => b.lastDate.localeCompare(a.lastDate) || a.name.localeCompare(b.name, "es"));
+  }, []);
+
+  if (!rows) return null;
+  if (rows.length === 0) {
+    return (
+      <p className="text-sm text-muted-foreground text-center py-6">
+        Cuando completes series verás aquí tus récords y la evolución de cada ejercicio.
+      </p>
+    );
+  }
+  return (
+    <ul className="space-y-2" aria-label="Ejercicios">
+      {rows.map((r) => (
+        <li key={r.exerciseId}>
+          <Link
+            href={`/entreno/ejercicio?id=${encodeURIComponent(r.exerciseId)}`}
+            className="bg-card border border-border/50 rounded-2xl px-4 py-3 flex items-center justify-between gap-3"
+          >
+            <span className="min-w-0">
+              <span className="block text-sm font-semibold text-foreground truncate">{r.name}</span>
+              <span className="block text-[11px] text-muted-foreground tabular-nums">
+                1RM est. {r.records.bestE1rm ? `${formatKg(r.records.bestE1rm.value)} kg` : "—"} · máx{" "}
+                {r.records.heaviest ? `${formatKg(r.records.heaviest.value)} kg` : "—"} · {r.records.totalSessions} {r.records.totalSessions === 1 ? "sesión" : "sesiones"}
+              </span>
+            </span>
+            <ChevronRight className="w-4 h-4 text-muted-foreground shrink-0" aria-hidden="true" />
+          </Link>
+        </li>
+      ))}
+    </ul>
   );
 }

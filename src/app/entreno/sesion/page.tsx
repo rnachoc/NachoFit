@@ -4,7 +4,7 @@ import React, { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useLiveQuery } from "dexie-react-hooks";
-import { ArrowLeft, CheckCircle2, Dumbbell, Plus, Trash2 } from "lucide-react";
+import { ArrowLeft, CheckCircle2, Dumbbell, Plus, Trash2, TrendingUp, Trophy } from "lucide-react";
 import { AppShell } from "@/components/shell/app-shell";
 import { BottomSheet } from "@/components/ui/bottom-sheet";
 import { ExercisePickerSheet } from "@/components/training/exercise-picker-sheet";
@@ -13,6 +13,7 @@ import { DraftTextarea } from "@/components/training/draft-input";
 import { db } from "@/lib/db/opencalory-db";
 import {
   addExerciseToSession,
+  applyProgressionToSession,
   computeVolumeKg,
   deleteSession,
   finishSession,
@@ -22,9 +23,63 @@ import {
   type SessionSummary,
 } from "@/lib/training/repo";
 import { formatShortDateEs } from "@/lib/training/weekdays";
+import { suggestNextSession } from "@/lib/training/progression";
+import { RECORD_LABELS, detectRecords, type RecordKind } from "@/lib/training/records";
 import { useRestTimerStore } from "@/stores/rest-timer-store";
 import { triggerHaptic } from "@/lib/motion";
-import type { WorkoutSet } from "@/types/training";
+import type { SessionExercise, WorkoutSet } from "@/types/training";
+
+interface SessionRecord {
+  exerciseName: string;
+  set: WorkoutSet;
+  kinds: RecordKind[];
+}
+
+function ProgressionHint({
+  sessionId,
+  exercise,
+  previousSets,
+  sets,
+}: {
+  sessionId: string;
+  exercise: SessionExercise;
+  previousSets: WorkoutSet[];
+  sets: WorkoutSet[];
+}) {
+  const suggestion = useMemo(
+    () => suggestNextSession({ ...exercise, targetSets: Math.max(exercise.targetSets, previousSets.length) }, previousSets),
+    [exercise, previousSets]
+  );
+  const pending = sets.filter((s) => !s.completed);
+  const alreadyApplied =
+    pending.length > 0 &&
+    pending.every(
+      (s, i) =>
+        (suggestion.weightKg === null || s.weightKg === suggestion.weightKg) &&
+        s.reps === (suggestion.targetReps[i] ?? suggestion.targetReps[suggestion.targetReps.length - 1])
+    );
+  const canApply = suggestion.kind !== "start" && pending.length > 0 && !alreadyApplied;
+  return (
+    <div
+      className={`rounded-xl px-3 py-2 text-xs flex items-start gap-2 ${
+        suggestion.kind === "increase" ? "bg-foreground/[0.09] text-foreground" : "bg-surface-sub text-muted-foreground"
+      }`}
+      data-testid="progression-hint"
+    >
+      <TrendingUp className="w-3.5 h-3.5 mt-0.5 shrink-0" aria-hidden="true" />
+      <span className="flex-1">{suggestion.message}</span>
+      {canApply && (
+        <button
+          type="button"
+          onClick={() => void applyProgressionToSession(sessionId, exercise.id, suggestion)}
+          className="shrink-0 px-2.5 h-7 rounded-full bg-foreground text-background text-[11px] font-semibold"
+        >
+          Aplicar
+        </button>
+      )}
+    </div>
+  );
+}
 
 function useElapsed(startedAt: number | undefined): string {
   const [now, setNow] = useState(() => Date.now());
@@ -55,7 +110,17 @@ export default function LiveSessionPage() {
     return Object.fromEntries(entries) as Record<string, WorkoutSet[]>;
   }, [session?.id, exerciseIdsKey]);
 
+  const historyByExercise = useLiveQuery(async () => {
+    if (!session) return {} as Record<string, WorkoutSet[]>;
+    const ids = [...new Set(session.exercises.map((e) => e.exerciseId))];
+    const all = ids.length ? await db.workoutSets.where("exerciseId").anyOf(ids).toArray() : [];
+    const map: Record<string, WorkoutSet[]> = {};
+    for (const s of all) (map[s.exerciseId] ??= []).push(s);
+    return map;
+  }, [session?.id, exerciseIdsKey, sets]);
+
   const [pickerOpen, setPickerOpen] = useState(false);
+  const [sessionRecords, setSessionRecords] = useState<SessionRecord[]>([]);
   const [finishOpen, setFinishOpen] = useState(false);
   const [discardOpen, setDiscardOpen] = useState(false);
   const [summary, setSummary] = useState<SessionSummary | null>(null);
@@ -75,6 +140,16 @@ export default function LiveSessionPage() {
     }
     return map;
   }, [sets]);
+
+  const recordsBySet = useMemo(() => {
+    const map = new Map<string, RecordKind[]>();
+    for (const s of sets ?? []) {
+      if (!s.completed) continue;
+      const kinds = detectRecords(s, historyByExercise?.[s.exerciseId] ?? []);
+      if (kinds.length > 0) map.set(s.id, kinds);
+    }
+    return map;
+  }, [sets, historyByExercise]);
 
   const completed = (sets ?? []).filter((s) => s.completed);
   const pending = (sets ?? []).length - completed.length;
@@ -100,6 +175,19 @@ export default function LiveSessionPage() {
                 <dd className="text-xl font-bold tabular-nums">{summary.durationMin} min</dd>
               </div>
             </dl>
+            {sessionRecords.length > 0 && (
+              <div className="text-left bg-foreground/[0.07] rounded-2xl p-3 space-y-1.5" data-testid="session-records">
+                <p className="text-xs font-semibold flex items-center gap-1.5">
+                  <Trophy className="w-3.5 h-3.5" aria-hidden="true" /> Récords personales
+                </p>
+                {sessionRecords.map((r) => (
+                  <p key={r.set.id} className="text-xs text-muted-foreground">
+                    <span className="text-foreground font-medium">{r.exerciseName}</span>:{" "}
+                    {r.kinds.map((k) => RECORD_LABELS[k]).join(", ")} ({String(r.set.weightKg ?? 0).replace(".", ",")} kg × {r.set.reps})
+                  </p>
+                ))}
+              </div>
+            )}
             {summary.discardedSets > 0 && (
               <p className="text-xs text-muted-foreground">
                 {summary.discardedSets} series sin marcar se descartaron.
@@ -178,6 +266,23 @@ export default function LiveSessionPage() {
             previousSets={previousByExercise?.[ex.exerciseId] ?? []}
             isFirst={idx === 0}
             isLast={idx === orderedExercises.length - 1}
+            extra={
+              <ProgressionHint
+                sessionId={session.id}
+                exercise={ex}
+                previousSets={previousByExercise?.[ex.exerciseId] ?? []}
+                sets={setsByExercise.get(ex.id) ?? []}
+              />
+            }
+            setBadge={(set) => {
+              const kinds = recordsBySet.get(set.id);
+              if (!kinds) return null;
+              return (
+                <p className="ml-7 text-[11px] font-semibold text-foreground flex items-center gap-1" data-testid="pr-badge">
+                  <Trophy className="w-3 h-3" aria-hidden="true" /> Récord: {kinds.map((k) => RECORD_LABELS[k]).join(" · ")}
+                </p>
+              );
+            }}
           />
         ))}
 
@@ -231,6 +336,16 @@ export default function LiveSessionPage() {
             onClick={async () => {
               triggerHaptic(20);
               stopRest();
+              const names = new Map(session.exercises.map((e) => [e.id, e.exerciseName]));
+              setSessionRecords(
+                completed
+                  .filter((s) => recordsBySet.has(s.id))
+                  .map((s) => ({
+                    exerciseName: names.get(s.sessionExerciseId) ?? "",
+                    set: s,
+                    kinds: recordsBySet.get(s.id)!,
+                  }))
+              );
               const result = await finishSession(session.id);
               setFinishOpen(false);
               setSummary(result);
