@@ -176,6 +176,14 @@ export interface CallVisionOptions {
   temperature?: number;
   maxTokens?: number;
   signal?: AbortSignal;
+  /** Sin reintentos automáticos (p. ej. la prueba de conexión). */
+  noRetry?: boolean;
+}
+
+/** Gemini (endpoint compatible con OpenAI): pedir el mínimo razonamiento para responder rápido. */
+const reasoningUnsupported = new Set<string>();
+function wantsLowReasoning(endpoint: string, model: string): boolean {
+  return /generativelanguage\.googleapis\.com/.test(endpoint) && !reasoningUnsupported.has(`${endpoint}|${model}`);
 }
 
 export interface VisionCompletionResult {
@@ -457,12 +465,16 @@ async function executeCandidateCompletion(
   };
 
   const modelFormatKey = `${endpoint}|${candidate.model}`;
+  if (options?.noRetry) allowTransientRetry = false;
 
   const executeFetch = async (useJsonFormat: boolean) => {
     const payload: Record<string, unknown> = {
       model: candidate.model,
       messages,
     };
+    if (wantsLowReasoning(endpoint, candidate.model)) {
+      payload.reasoning_effort = 'low';
+    }
     if (options?.temperature !== undefined) {
       payload.temperature = options.temperature;
     }
@@ -473,12 +485,21 @@ async function executeCandidateCompletion(
       payload.response_format = { type: 'json_object' };
     }
 
-    return fetch(endpoint, {
-      method: 'POST',
-      headers,
-      body: JSON.stringify(payload),
-      signal: buildAbortSignal(timeoutMs, options?.signal),
-    });
+    const startedAt = Date.now();
+    try {
+      const response = await fetch(endpoint, {
+        method: 'POST',
+        headers,
+        body: JSON.stringify(payload),
+        signal: buildAbortSignal(timeoutMs, options?.signal),
+      });
+      // Diagnóstico en los logs del servidor (nunca incluye la clave).
+      console.info(`[ai] ${candidate.model} -> ${response.status} en ${Date.now() - startedAt} ms`);
+      return response;
+    } catch (err) {
+      console.info(`[ai] ${candidate.model} -> fallo tras ${Date.now() - startedAt} ms: ${err instanceof Error ? err.name : 'error'}`);
+      throw err;
+    }
   };
 
   const fetchWithRetry = async (useJsonFormat: boolean): Promise<Response> => {
@@ -527,6 +548,15 @@ async function executeCandidateCompletion(
   const wantsJsonFormat =
     options?.responseFormat !== false && !unsupportedJsonFormatModels.has(modelFormatKey);
   let res = await fetchWithRetry(wantsJsonFormat);
+
+  // Si el modelo no acepta reasoning_effort, se repite sin él (y se recuerda).
+  if (!res.ok && res.status === 400 && wantsLowReasoning(endpoint, candidate.model)) {
+    const body = await res.clone().text().catch(() => '');
+    if (/reasoning/i.test(body)) {
+      reasoningUnsupported.add(modelFormatKey);
+      res = await fetchWithRetry(wantsJsonFormat);
+    }
+  }
 
   // Some providers/models reject response_format with a 400 Bad Request.
   // Fall back to calling without response_format and cache model incompatibility.
