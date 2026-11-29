@@ -38,7 +38,7 @@ export const DURATION_UI = 0.28;
 export const DURATION_PAGE = 0.24;
 export const DURATION_EXIT = 0.16;
 
-export const ROUTE_ORDER = ["/", "/log", "/trends", "/recipes", "/settings"] as const;
+export const ROUTE_ORDER = ["/", "/log", "/recipes", "/plan", "/entreno", "/trends", "/settings"] as const;
 
 export function getRouteIndex(pathname: string): number {
   if (pathname === "/") return 0;

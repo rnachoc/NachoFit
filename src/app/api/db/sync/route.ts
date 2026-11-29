@@ -8,17 +8,11 @@ import {
   type CentralTableName,
 } from '@/lib/db/server-db';
 import { NO_STORE_HEADERS, requireSyncAuth } from '@/lib/auth/sync-auth';
+import { ALL_SYNC_TABLES } from '@/lib/db/sync-tables';
 
 export const dynamic = 'force-dynamic';
 
-const VALID_TABLES = new Set<CentralTableName>([
-  'foodLogs',
-  'foodsCache',
-  'customRecipes',
-  'userGoals',
-  'weightLogs',
-  'pinnedFoods',
-]);
+const VALID_TABLES = new Set<CentralTableName>(ALL_SYNC_TABLES);
 const VALID_OPS = new Set(['put', 'delete', 'clear']);
 
 export async function GET(request?: Request) {

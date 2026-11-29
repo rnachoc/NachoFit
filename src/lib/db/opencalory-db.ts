@@ -8,8 +8,19 @@ import type {
   PinnedFood,
   SyncTombstone,
 } from '@/types/nutrition';
+import type {
+  CustomExercise,
+  MealPlanEntry,
+  WorkoutRoutine,
+  WorkoutSession,
+  WorkoutSet,
+} from '@/types/training';
 import { createCentralSyncMiddleware } from './cloud-sync';
 
+/**
+ * Base de datos local (IndexedDB). El nombre interno 'openCaloryDB' se mantiene
+ * a propósito: cambiarlo crearía una base vacía y "perdería" los datos actuales.
+ */
 export class OpenCaloryDB extends Dexie {
   foodLogs!: Table<FoodLogEntry, string>;
   foodsCache!: Table<FoodItem, string>;
@@ -18,9 +29,14 @@ export class OpenCaloryDB extends Dexie {
   weightLogs!: Table<WeightLogEntry, string>;
   pinnedFoods!: Table<PinnedFood, string>;
   tombstones!: Table<SyncTombstone, string>;
+  customExercises!: Table<CustomExercise, string>;
+  workoutRoutines!: Table<WorkoutRoutine, string>;
+  workoutSessions!: Table<WorkoutSession, string>;
+  workoutSets!: Table<WorkoutSet, string>;
+  mealPlanEntries!: Table<MealPlanEntry, string>;
 
-  constructor() {
-    super('openCaloryDB');
+  constructor(name = 'openCaloryDB') {
+    super(name);
     this.version(1).stores({
       foodLogs: 'id, date, mealSlot, foodId, createdAt',
       foodsCache: 'id, barcode, source, name, updatedAt',
@@ -31,6 +47,15 @@ export class OpenCaloryDB extends Dexie {
       weightLogs: 'id, date, createdAt, updatedAt',
       pinnedFoods: 'id, kind, pinnedAt',
       tombstones: 'id, tableName, deletedAt',
+    });
+    // v3 (Nacho Fit): solo AÑADE tablas nuevas. Las tablas v1/v2 no se tocan,
+    // así que los datos existentes se conservan intactos al actualizar.
+    this.version(3).stores({
+      customExercises: 'id, name, updatedAt',
+      workoutRoutines: 'id, name, updatedAt',
+      workoutSessions: 'id, date, routineId, status, startedAt, updatedAt',
+      workoutSets: 'id, sessionId, exerciseId, date, updatedAt, [exerciseId+date]',
+      mealPlanEntries: 'id, weekday, mealSlot, updatedAt',
     });
     this.use(createCentralSyncMiddleware(() => this));
   }

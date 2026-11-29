@@ -10,6 +10,7 @@ import {
   Plus,
   UtensilsCrossed,
   TrendingUp,
+  Dumbbell,
   Search,
   ScanBarcode,
   Sparkles,
@@ -38,11 +39,12 @@ interface NavItem {
 const NAV_ITEMS_LEFT: NavItem[] = [
   { label: "Dashboard", href: "/", icon: LayoutGrid },
   { label: "Food Log", href: "/log", icon: Apple },
+  { label: "Recipes", href: "/recipes", icon: UtensilsCrossed },
 ];
 
 const NAV_ITEMS_RIGHT: NavItem[] = [
+  { label: "Entreno", href: "/entreno", icon: Dumbbell },
   { label: "Trends", href: "/trends", icon: TrendingUp },
-  { label: "Recipes", href: "/recipes", icon: UtensilsCrossed },
 ];
 
 export function BottomNav({ onOpenQuickActions, onDirectAction }: BottomNavProps) {
@@ -150,7 +152,7 @@ export function BottomNav({ onOpenQuickActions, onDirectAction }: BottomNavProps
           aria-label="Bottom Navigation"
           className="pointer-events-auto max-w-2xl mx-auto bg-surface-card border border-border surface-floating-bar rounded-full"
         >
-          <div className="h-[62px] px-2.5 sm:px-4 flex items-center justify-between gap-1">
+          <div className="h-[62px] px-1.5 sm:px-4 flex items-center justify-between gap-0.5 sm:gap-1">
           {/* Left Nav items */}
           <div className="flex items-center gap-0.5 flex-1 justify-around min-w-0">
             {NAV_ITEMS_LEFT.map((item) => {
@@ -168,7 +170,7 @@ export function BottomNav({ onOpenQuickActions, onDirectAction }: BottomNavProps
                   }`}
                   aria-current={active ? "page" : undefined}
                 >
-                  <span className="relative flex items-center justify-center w-12 h-7 rounded-full mb-0.5">
+                  <span className="relative flex items-center justify-center w-10 sm:w-12 h-7 rounded-full mb-0.5">
                     {active && (
                       <motion.span
                         layoutId="bottom-nav-active-pill"
@@ -193,7 +195,7 @@ export function BottomNav({ onOpenQuickActions, onDirectAction }: BottomNavProps
           </div>
 
           {/* Volumetric Neutral Liquid Glass Center '+' Action Pill */}
-          <div className="px-2 sm:px-4 shrink-0">
+          <div className="px-1 sm:px-4 shrink-0">
             <motion.button
               type="button"
               onClick={onOpenQuickActions}
@@ -227,7 +229,7 @@ export function BottomNav({ onOpenQuickActions, onDirectAction }: BottomNavProps
                   }`}
                   aria-current={active ? "page" : undefined}
                 >
-                  <span className="relative flex items-center justify-center w-12 h-7 rounded-full mb-0.5">
+                  <span className="relative flex items-center justify-center w-10 sm:w-12 h-7 rounded-full mb-0.5">
                     {active && (
                       <motion.span
                         layoutId="bottom-nav-active-pill"

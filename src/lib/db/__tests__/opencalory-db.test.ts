@@ -239,7 +239,7 @@ describe('openCaloryDB & Nutrition Scaling Helpers', () => {
       expect((await db.tombstones.get('foodLogs:log-1'))?.deletedAt).toBe(200);
     });
 
-    it('upgrades an existing v1 openCaloryDB database to v2 without losing v1 records', async () => {
+    it('upgrades an existing v1 openCaloryDB database to the latest schema without losing v1 records', async () => {
       db.close();
       await Dexie.delete('openCaloryDB');
 
@@ -273,7 +273,7 @@ describe('openCaloryDB & Nutrition Scaling Helpers', () => {
       v1Db.close();
 
       await db.open();
-      expect(db.verno).toBe(2);
+      expect(db.verno).toBe(3);
       const preserved = await db.foodLogs.get('v1-log-1');
       expect(preserved?.name).toBe('Steamed Rice');
 

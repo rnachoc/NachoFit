@@ -1,7 +1,12 @@
 import { createClient, type Client, type InStatement } from '@libsql/client';
 import {
   CentralTablesSyncSchema,
+  CustomExerciseSchema,
   CustomRecipeSchema,
+  MealPlanEntrySchema,
+  WorkoutRoutineSchema,
+  WorkoutSessionSchema,
+  WorkoutSetSchema,
   FoodItemSchema,
   FoodLogEntrySchema,
   PinnedFoodSchema,
@@ -19,6 +24,18 @@ import type {
   UserGoals,
   WeightLogEntry,
 } from '@/types/nutrition';
+import type {
+  CustomExercise,
+  MealPlanEntry,
+  WorkoutRoutine,
+  WorkoutSession,
+  WorkoutSet,
+} from '@/types/training';
+import {
+  EXTENDED_SYNC_TABLES,
+  isExtendedSyncTable,
+  type ExtendedSyncTableName,
+} from './sync-tables';
 
 export type CentralTableName = SyncTableName;
 export type ServerDbMode = 'turso-cloud' | 'local-sqlite' | 'vercel-ephemeral';
@@ -45,6 +62,11 @@ export interface CentralTablesPayload {
   userGoals: UserGoals[];
   weightLogs: WeightLogEntry[];
   pinnedFoods: PinnedFood[];
+  customExercises: CustomExercise[];
+  workoutRoutines: WorkoutRoutine[];
+  workoutSessions: WorkoutSession[];
+  workoutSets: WorkoutSet[];
+  mealPlanEntries: MealPlanEntry[];
   tombstones: SyncTombstone[];
 }
 
@@ -55,6 +77,11 @@ export interface CentralTableCounts {
   userGoals: number;
   weightLogs: number;
   pinnedFoods: number;
+  customExercises?: number;
+  workoutRoutines?: number;
+  workoutSessions?: number;
+  workoutSets?: number;
+  mealPlanEntries?: number;
   tombstones?: number;
 }
 
@@ -78,6 +105,23 @@ const SQL_TABLE_MAP: Record<CentralTableName, string> = {
   userGoals: 'user_goals',
   weightLogs: 'weight_logs',
   pinnedFoods: 'pinned_foods',
+  customExercises: 'custom_exercises',
+  workoutRoutines: 'workout_routines',
+  workoutSessions: 'workout_sessions',
+  workoutSets: 'workout_sets',
+  mealPlanEntries: 'meal_plan_entries',
+};
+
+/** Esquemas de las tablas genéricas (id, updated_at, data) de Nacho Fit. */
+const EXTENDED_TABLE_SCHEMAS: Record<
+  ExtendedSyncTableName,
+  { parse: (v: unknown) => { id: string; updatedAt: number } }
+> = {
+  customExercises: CustomExerciseSchema,
+  workoutRoutines: WorkoutRoutineSchema,
+  workoutSessions: WorkoutSessionSchema,
+  workoutSets: WorkoutSetSchema,
+  mealPlanEntries: MealPlanEntrySchema,
 };
 
 const DATA_TABLE_NAMES: CentralTableName[] = [
@@ -87,6 +131,7 @@ const DATA_TABLE_NAMES: CentralTableName[] = [
   'userGoals',
   'weightLogs',
   'pinnedFoods',
+  ...EXTENDED_SYNC_TABLES,
 ];
 
 let cachedClient: Client | null = null;
@@ -251,6 +296,36 @@ export async function ensureServerSchema(): Promise<void> {
         CREATE INDEX IF NOT EXISTS idx_tombstones_table_record ON tombstones(table_name, record_id);
         CREATE INDEX IF NOT EXISTS idx_tombstones_deleted_at ON tombstones(deleted_at);
 
+        CREATE TABLE IF NOT EXISTS custom_exercises (
+          id TEXT PRIMARY KEY,
+          updated_at INTEGER NOT NULL,
+          data TEXT NOT NULL
+        );
+
+        CREATE TABLE IF NOT EXISTS workout_routines (
+          id TEXT PRIMARY KEY,
+          updated_at INTEGER NOT NULL,
+          data TEXT NOT NULL
+        );
+
+        CREATE TABLE IF NOT EXISTS workout_sessions (
+          id TEXT PRIMARY KEY,
+          updated_at INTEGER NOT NULL,
+          data TEXT NOT NULL
+        );
+
+        CREATE TABLE IF NOT EXISTS workout_sets (
+          id TEXT PRIMARY KEY,
+          updated_at INTEGER NOT NULL,
+          data TEXT NOT NULL
+        );
+
+        CREATE TABLE IF NOT EXISTS meal_plan_entries (
+          id TEXT PRIMARY KEY,
+          updated_at INTEGER NOT NULL,
+          data TEXT NOT NULL
+        );
+
         CREATE TABLE IF NOT EXISTS server_metadata (
           key TEXT PRIMARY KEY,
           value TEXT NOT NULL,
@@ -277,6 +352,17 @@ function buildPreparedPut(
   table: CentralTableName,
   rawItem: unknown
 ): { id: string; stmt: InStatement } {
+  if (isExtendedSyncTable(table)) {
+    const item = EXTENDED_TABLE_SCHEMAS[table].parse(rawItem);
+    return {
+      id: item.id,
+      stmt: {
+        sql: `INSERT OR REPLACE INTO ${SQL_TABLE_MAP[table]} (id, updated_at, data)
+              VALUES (?, ?, ?)`,
+        args: [item.id, item.updatedAt, JSON.stringify(item)],
+      },
+    };
+  }
   switch (table) {
     case 'foodLogs': {
       const item = FoodLogEntrySchema.parse(rawItem);
@@ -446,6 +532,21 @@ export async function getAllCentralTables(): Promise<AllCentralTablesResult> {
     PinnedFoodSchema
   ) as PinnedFood[];
 
+  const extendedResults = await Promise.all(
+    EXTENDED_SYNC_TABLES.map((name) =>
+      client.execute(`SELECT data FROM ${SQL_TABLE_MAP[name]} ORDER BY updated_at ASC`)
+    )
+  );
+  const extended = Object.fromEntries(
+    EXTENDED_SYNC_TABLES.map((name, idx) => [
+      name,
+      parseJsonRows(
+        extendedResults[idx].rows as Array<Record<string, unknown>>,
+        EXTENDED_TABLE_SCHEMAS[name]
+      ),
+    ])
+  ) as unknown as Pick<CentralTablesPayload, ExtendedSyncTableName>;
+
   const tombstones: SyncTombstone[] = [];
   for (const row of tombstonesRes.rows as Array<Record<string, unknown>>) {
     if (
@@ -472,6 +573,7 @@ export async function getAllCentralTables(): Promise<AllCentralTablesResult> {
       userGoals,
       weightLogs,
       pinnedFoods,
+      ...extended,
       tombstones,
     },
     counts: {
@@ -481,6 +583,11 @@ export async function getAllCentralTables(): Promise<AllCentralTablesResult> {
       userGoals: userGoals.length,
       weightLogs: weightLogs.length,
       pinnedFoods: pinnedFoods.length,
+      customExercises: extended.customExercises.length,
+      workoutRoutines: extended.workoutRoutines.length,
+      workoutSessions: extended.workoutSessions.length,
+      workoutSets: extended.workoutSets.length,
+      mealPlanEntries: extended.mealPlanEntries.length,
       tombstones: tombstones.length,
     },
   };
@@ -628,6 +735,29 @@ export async function applyTableMutation(
           args: [`userGoals:${prepared.id}`],
         });
       }
+    } else if (isExtendedSyncTable(input.table)) {
+      const sqlName = SQL_TABLE_MAP[input.table];
+      const existingRes = await client.execute(`SELECT id, updated_at FROM ${sqlName}`);
+      const existingMap = new Map<string, number>();
+      for (const row of existingRes.rows as Array<Record<string, unknown>>) {
+        if (typeof row.id === 'string') {
+          existingMap.set(row.id, Number(row.updated_at ?? 0));
+        }
+      }
+      for (const rawItem of values) {
+        const parsed = EXTENDED_TABLE_SCHEMAS[input.table].parse(rawItem);
+        const existingUpdatedAt = existingMap.get(parsed.id);
+        // Nunca pisar una versión más reciente que ya está en el servidor
+        if (existingUpdatedAt !== undefined && existingUpdatedAt > parsed.updatedAt) {
+          continue;
+        }
+        const prepared = buildPreparedPut(input.table, parsed);
+        stmts.push(prepared.stmt);
+        stmts.push({
+          sql: 'DELETE FROM tombstones WHERE id = ?',
+          args: [`${input.table}:${prepared.id}`],
+        });
+      }
     } else {
       for (const rawItem of values) {
         const prepared = buildPreparedPut(input.table, rawItem);
@@ -667,6 +797,7 @@ export async function syncCentralTables(
       'DELETE FROM user_goals',
       'DELETE FROM weight_logs',
       'DELETE FROM pinned_foods',
+      ...EXTENDED_SYNC_TABLES.map((name) => `DELETE FROM ${SQL_TABLE_MAP[name]}`),
       'DELETE FROM tombstones'
     );
 
@@ -710,12 +841,17 @@ export async function syncCentralTables(
     }
 
     const survivingUpdatedAt: Record<
-      'userGoals' | 'weightLogs' | 'foodsCache',
+      'userGoals' | 'weightLogs' | 'foodsCache' | ExtendedSyncTableName,
       Map<string, number>
     > = {
       userGoals: new Map(),
       weightLogs: new Map(),
       foodsCache: new Map(),
+      customExercises: new Map(),
+      workoutRoutines: new Map(),
+      workoutSessions: new Map(),
+      workoutSets: new Map(),
+      mealPlanEntries: new Map(),
     };
 
     for (const tableName of DATA_TABLE_NAMES) {
@@ -740,7 +876,8 @@ export async function syncCentralTables(
         if (
           tableName === 'userGoals' ||
           tableName === 'weightLogs' ||
-          tableName === 'foodsCache'
+          tableName === 'foodsCache' ||
+          isExtendedSyncTable(tableName)
         ) {
           survivingUpdatedAt[tableName].set(
             existingRow.id,
@@ -770,7 +907,11 @@ export async function syncCentralTables(
             continue;
           }
           survivingUpdatedAt.userGoals.set(incomingRow.id, incomingTs);
-        } else if (tableName === 'weightLogs' || tableName === 'foodsCache') {
+        } else if (
+          tableName === 'weightLogs' ||
+          tableName === 'foodsCache' ||
+          isExtendedSyncTable(tableName)
+        ) {
           const existingTs = survivingUpdatedAt[tableName].get(incomingRow.id);
           const incomingTs = (incomingRow as { updatedAt: number }).updatedAt;
           if (existingTs !== undefined && incomingTs < existingTs) {

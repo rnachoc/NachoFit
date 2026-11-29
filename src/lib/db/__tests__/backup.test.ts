@@ -203,7 +203,7 @@ describe('JSON Backup Export & Transactional Import', () => {
     const exportedJson = await exportBackupJson();
     const parsed = JSON.parse(exportedJson);
 
-    expect(parsed.version).toBe(2);
+    expect(parsed.version).toBe(3);
     expect(typeof parsed.exportedAt).toBe('number');
     expect(parsed.tables.foodLogs).toHaveLength(1);
     expect(parsed.tables.foodsCache).toHaveLength(1);
@@ -258,7 +258,7 @@ describe('JSON Backup Export & Transactional Import', () => {
     });
 
     const exported = JSON.parse(await exportBackupJson());
-    expect(exported.version).toBe(2);
+    expect(exported.version).toBe(3);
     expect(exported.tables).toHaveProperty('weightLogs');
     expect(exported.tables).toHaveProperty('pinnedFoods');
   });

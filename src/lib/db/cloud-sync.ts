@@ -21,6 +21,7 @@ import type {
   ServerDbMode,
 } from './server-db';
 import { useLoggerStore } from '@/stores/logger-store';
+import { ALL_SYNC_TABLES, EXTENDED_SYNC_TABLES } from './sync-tables';
 
 export class SyncAuthError extends Error {
   constructor(message = 'Sync authentication required') {
@@ -29,14 +30,7 @@ export class SyncAuthError extends Error {
   }
 }
 
-const SYNC_TABLES = new Set<CentralTableName>([
-  'foodLogs',
-  'foodsCache',
-  'customRecipes',
-  'userGoals',
-  'weightLogs',
-  'pinnedFoods',
-]);
+const SYNC_TABLES = new Set<CentralTableName>(ALL_SYNC_TABLES);
 
 const MIGRATED_KEY = 'opencalory_central_migrated_v1';
 const DIRTY_SYNC_KEY = 'opencalory_dirty_sync';
@@ -69,6 +63,11 @@ interface SyncApiResponse {
     userGoals?: UserGoals[];
     weightLogs?: WeightLogEntry[];
     pinnedFoods?: PinnedFood[];
+    customExercises?: unknown[];
+    workoutRoutines?: unknown[];
+    workoutSessions?: unknown[];
+    workoutSets?: unknown[];
+    mealPlanEntries?: unknown[];
     tombstones?: SyncTombstone[];
   };
   counts?: CentralTableCounts;
@@ -354,6 +353,12 @@ async function runSyncWithCentralDb(
       dbInstance.pinnedFoods.toArray(),
       dbInstance.tombstones.toArray(),
     ]);
+    const extendedEntries = await Promise.all(
+      EXTENDED_SYNC_TABLES.map(
+        async (name) => [name, await dbInstance.table(name).toArray()] as const
+      )
+    );
+    const extendedTables = Object.fromEntries(extendedEntries);
 
     const res = await fetch('/api/db/sync', {
       method: 'POST',
@@ -368,6 +373,7 @@ async function runSyncWithCentralDb(
           userGoals,
           weightLogs,
           pinnedFoods,
+          ...extendedTables,
           tombstones,
         },
       }),
@@ -428,6 +434,11 @@ async function runSyncWithCentralDb(
   const weightLogs = incoming.weightLogs ?? [];
   const pinnedFoods = incoming.pinnedFoods ?? [];
   const tombstones = incoming.tombstones ?? [];
+  // Solo se reemplazan las tablas nuevas si el servidor las devuelve: un
+  // servidor antiguo (sin estas tablas) nunca debe vaciar los datos locales.
+  const extendedIncoming = EXTENDED_SYNC_TABLES.filter((name) =>
+    Array.isArray(incoming[name])
+  ).map((name) => ({ name, rows: incoming[name] as unknown[] }));
 
   isHydratingFromServer = true;
   try {
@@ -441,9 +452,11 @@ async function runSyncWithCentralDb(
         dbInstance.weightLogs,
         dbInstance.pinnedFoods,
         dbInstance.tombstones,
+        ...EXTENDED_SYNC_TABLES.map((name) => dbInstance.table(name)),
       ],
       async () => {
         await Promise.all([
+          ...extendedIncoming.map(({ name }) => dbInstance.table(name).clear()),
           dbInstance.foodLogs.clear(),
           dbInstance.foodsCache.clear(),
           dbInstance.customRecipes.clear(),
@@ -473,6 +486,11 @@ async function runSyncWithCentralDb(
         }
         if (tombstones.length > 0) {
           await dbInstance.tombstones.bulkPut(tombstones);
+        }
+        for (const { name, rows } of extendedIncoming) {
+          if (rows.length > 0) {
+            await dbInstance.table(name).bulkPut(rows);
+          }
         }
       }
     );

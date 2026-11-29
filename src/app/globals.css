@@ -1766,3 +1766,13 @@ progress.macro-progress::-moz-progress-bar {
     transition: none;
   }
 }
+
+/* Nacho Fit: carrusel horizontal sin barra de scroll (chips de filtros) */
+@layer utilities {
+  .no-scrollbar {
+    scrollbar-width: none;
+  }
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+}

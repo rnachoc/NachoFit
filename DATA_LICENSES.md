@@ -41,3 +41,36 @@ The committed Core catalog (`public/data/food-catalog.db.gz`, 130,362 deeply ded
 ## Reproducing or Extending the Catalog
 
 - Unified built-in catalog (committed): `npm run food-db:build`
+
+## Catálogo de ejercicios — exercemus/exercises (MIT)
+
+- Fuente: https://github.com/exercemus/exercises
+- Licencia: MIT License, Copyright (c) 2022 exercemus.
+- Uso en Nacho Fit: `public/data/exercises.json`, generado con
+  `node scripts/build-exercise-catalog.mjs <exercises.json>`. Se conservan nombre,
+  categoría, equipo, músculos e instrucciones (en inglés) y se añaden nombres en
+  español para los ejercicios más habituales.
+
+```
+MIT License
+
+Copyright (c) 2022 exercemus
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+```

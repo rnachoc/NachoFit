@@ -9,6 +9,13 @@ import type {
   WeightLogEntry,
   PinnedFood,
 } from '@/types/nutrition';
+import type {
+  CustomExercise,
+  MealPlanEntry,
+  WorkoutRoutine,
+  WorkoutSession,
+  WorkoutSet,
+} from '@/types/training';
 
 export const MacroNutrientsSchema = z.object({
   calories: z.number(),
@@ -192,6 +199,106 @@ export const PinnedFoodSchema = z.object({
   pinnedAt: z.number(),
 });
 
+export const WeekdayKeySchema = z.enum(['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun']);
+
+const ExerciseDefinitionFields = {
+  id: z.string().min(1),
+  name: z.string(),
+  nameEs: z.string().optional(),
+  category: z.string(),
+  equipment: z.array(z.string()).default([]),
+  primaryMuscles: z.array(z.string()).default([]),
+  secondaryMuscles: z.array(z.string()).default([]),
+  instructions: z.array(z.string()).optional(),
+};
+
+export const CustomExerciseSchema = z.object({
+  ...ExerciseDefinitionFields,
+  custom: z.literal(true),
+  createdAt: z.number(),
+  updatedAt: z.number(),
+});
+
+export const RoutineExerciseSchema = z.object({
+  id: z.string().min(1),
+  exerciseId: z.string().min(1),
+  exerciseName: z.string(),
+  sets: z.number().int().min(1).max(20),
+  repMin: z.number().int().min(1).max(100),
+  repMax: z.number().int().min(1).max(100),
+  restSec: z.number().int().min(0).max(1800),
+  weightIncrementKg: z.number().min(0).max(50),
+  notes: z.string().optional(),
+});
+
+export const WorkoutRoutineSchema = z.object({
+  id: z.string().min(1),
+  name: z.string(),
+  weekdays: z.array(WeekdayKeySchema).default([]),
+  exercises: z.array(RoutineExerciseSchema).default([]),
+  notes: z.string().optional(),
+  archived: z.boolean().optional(),
+  createdAt: z.number(),
+  updatedAt: z.number(),
+});
+
+export const SessionExerciseSchema = z.object({
+  id: z.string().min(1),
+  exerciseId: z.string().min(1),
+  exerciseName: z.string(),
+  order: z.number(),
+  targetSets: z.number().int().min(0).max(20),
+  repMin: z.number().int().min(1).max(100),
+  repMax: z.number().int().min(1).max(100),
+  restSec: z.number().int().min(0).max(1800),
+  weightIncrementKg: z.number().min(0).max(50),
+  notes: z.string().optional(),
+});
+
+export const WorkoutSessionSchema = z.object({
+  id: z.string().min(1),
+  routineId: z.string().nullable(),
+  routineName: z.string(),
+  date: z.string(),
+  status: z.enum(['active', 'completed']),
+  startedAt: z.number(),
+  finishedAt: z.number().nullable(),
+  exercises: z.array(SessionExerciseSchema).default([]),
+  notes: z.string().optional(),
+  createdAt: z.number(),
+  updatedAt: z.number(),
+});
+
+export const WorkoutSetSchema = z.object({
+  id: z.string().min(1),
+  sessionId: z.string().min(1),
+  sessionExerciseId: z.string().min(1),
+  exerciseId: z.string().min(1),
+  date: z.string(),
+  setIndex: z.number().int().min(0),
+  reps: z.number().min(0).max(1000).nullable(),
+  weightKg: z.number().min(0).max(2000).nullable(),
+  rpe: z.number().min(1).max(10).nullable(),
+  completed: z.boolean(),
+  completedAt: z.number().nullable(),
+  note: z.string().optional(),
+  createdAt: z.number(),
+  updatedAt: z.number(),
+});
+
+export const MealPlanEntrySchema = z.object({
+  id: z.string().min(1),
+  weekday: WeekdayKeySchema,
+  mealSlot: z.string(),
+  kind: z.enum(['recipe', 'food']),
+  refId: z.string(),
+  name: z.string(),
+  servings: z.number().min(0),
+  nutritionPerServing: MacroNutrientsSchema,
+  createdAt: z.number(),
+  updatedAt: z.number(),
+});
+
 export const SyncTableNameSchema = z.enum([
   'foodLogs',
   'foodsCache',
@@ -199,6 +306,11 @@ export const SyncTableNameSchema = z.enum([
   'userGoals',
   'weightLogs',
   'pinnedFoods',
+  'customExercises',
+  'workoutRoutines',
+  'workoutSessions',
+  'workoutSets',
+  'mealPlanEntries',
 ]);
 
 export const SyncTombstoneSchema = z.object({
@@ -215,6 +327,11 @@ export const CentralTablesSyncSchema = z.object({
   userGoals: z.array(UserGoalsSchema).default([]),
   weightLogs: z.array(WeightLogEntrySchema).default([]),
   pinnedFoods: z.array(PinnedFoodSchema).default([]),
+  customExercises: z.array(CustomExerciseSchema).default([]),
+  workoutRoutines: z.array(WorkoutRoutineSchema).default([]),
+  workoutSessions: z.array(WorkoutSessionSchema).default([]),
+  workoutSets: z.array(WorkoutSetSchema).default([]),
+  mealPlanEntries: z.array(MealPlanEntrySchema).default([]),
   tombstones: z.array(SyncTombstoneSchema).default([]),
 });
 
@@ -242,13 +359,35 @@ export const OpenCaloryBackupV2Schema = z.object({
   }),
 });
 
+/** v3 (Nacho Fit): añade entrenamiento y plan de comidas. */
+export const OpenCaloryBackupV3Schema = z.object({
+  version: z.literal(3),
+  app: z.string().optional(),
+  exportedAt: z.number(),
+  tables: z.object({
+    foodLogs: z.array(FoodLogEntrySchema).default([]),
+    foodsCache: z.array(FoodItemSchema).default([]),
+    customRecipes: z.array(CustomRecipeSchema).default([]),
+    userGoals: z.array(UserGoalsSchema).default([]),
+    weightLogs: z.array(WeightLogEntrySchema).default([]),
+    pinnedFoods: z.array(PinnedFoodSchema).default([]),
+    customExercises: z.array(CustomExerciseSchema).default([]),
+    workoutRoutines: z.array(WorkoutRoutineSchema).default([]),
+    workoutSessions: z.array(WorkoutSessionSchema).default([]),
+    workoutSets: z.array(WorkoutSetSchema).default([]),
+    mealPlanEntries: z.array(MealPlanEntrySchema).default([]),
+  }),
+});
+
 export const OpenCaloryBackupSchema = z.discriminatedUnion('version', [
   OpenCaloryBackupV1Schema,
   OpenCaloryBackupV2Schema,
+  OpenCaloryBackupV3Schema,
 ]);
 
 export type OpenCaloryBackup = z.infer<typeof OpenCaloryBackupSchema>;
 export type OpenCaloryBackupV2 = z.infer<typeof OpenCaloryBackupV2Schema>;
+export type OpenCaloryBackupV3 = z.infer<typeof OpenCaloryBackupV3Schema>;
 
 export interface ImportBackupResult {
   importedCounts: {
@@ -258,28 +397,46 @@ export interface ImportBackupResult {
     userGoals: number;
     weightLogs: number;
     pinnedFoods: number;
+    /** También: customExercises, workoutRoutines, workoutSessions, workoutSets, mealPlanEntries */
     [key: string]: number;
   };
   syncPending?: boolean;
 }
 
 /**
- * Exports all IndexedDB data tables (foodLogs, foodsCache, customRecipes, userGoals,
- * weightLogs, pinnedFoods) into a formatted JSON string following the version 2 backup schema.
+ * Exporta TODAS las tablas de datos de IndexedDB (comidas, alimentos, recetas,
+ * objetivos, peso, fijados, entrenamiento y plan de comidas) a un JSON v3.
  */
 export async function exportBackupJson(): Promise<string> {
-  const [foodLogs, foodsCache, customRecipes, userGoals, weightLogs, pinnedFoods] =
-    await Promise.all([
-      db.foodLogs.toArray(),
-      db.foodsCache.toArray(),
-      db.customRecipes.toArray(),
-      db.userGoals.toArray(),
-      db.weightLogs.toArray(),
-      db.pinnedFoods.toArray(),
-    ]);
+  const [
+    foodLogs,
+    foodsCache,
+    customRecipes,
+    userGoals,
+    weightLogs,
+    pinnedFoods,
+    customExercises,
+    workoutRoutines,
+    workoutSessions,
+    workoutSets,
+    mealPlanEntries,
+  ] = await Promise.all([
+    db.foodLogs.toArray(),
+    db.foodsCache.toArray(),
+    db.customRecipes.toArray(),
+    db.userGoals.toArray(),
+    db.weightLogs.toArray(),
+    db.pinnedFoods.toArray(),
+    db.customExercises.toArray(),
+    db.workoutRoutines.toArray(),
+    db.workoutSessions.toArray(),
+    db.workoutSets.toArray(),
+    db.mealPlanEntries.toArray(),
+  ]);
 
-  const backupData: OpenCaloryBackupV2 = {
-    version: 2,
+  const backupData: OpenCaloryBackupV3 = {
+    version: 3,
+    app: 'Nacho Fit',
     exportedAt: Date.now(),
     tables: {
       foodLogs,
@@ -288,6 +445,11 @@ export async function exportBackupJson(): Promise<string> {
       userGoals,
       weightLogs,
       pinnedFoods,
+      customExercises,
+      workoutRoutines,
+      workoutSessions,
+      workoutSets,
+      mealPlanEntries,
     },
   };
 
@@ -316,14 +478,21 @@ export async function importBackupJson(
   try {
     parsed = typeof rawJson === 'string' ? JSON.parse(rawJson) : rawJson;
   } catch (err) {
-    throw new Error(`Failed to parse backup JSON: ${err instanceof Error ? err.message : String(err)}`);
+    throw new Error(`No se pudo leer el JSON de la copia: ${err instanceof Error ? err.message : String(err)}`);
   }
 
-  // 2. Validate strictly with Zod before touching IndexedDB
+  // 2. Validar estrictamente con Zod ANTES de tocar IndexedDB
   const validated = OpenCaloryBackupSchema.parse(parsed);
   const { foodLogs, foodsCache, customRecipes, userGoals } = validated.tables;
-  const weightLogs = validated.version === 2 ? validated.tables.weightLogs : [];
-  const pinnedFoods = validated.version === 2 ? validated.tables.pinnedFoods : [];
+  const v2plus = validated.version >= 2 ? (validated as OpenCaloryBackupV2 | OpenCaloryBackupV3) : null;
+  const v3 = validated.version === 3 ? validated : null;
+  const weightLogs = v2plus ? v2plus.tables.weightLogs : [];
+  const pinnedFoods = v2plus ? v2plus.tables.pinnedFoods : [];
+  const customExercises = (v3?.tables.customExercises ?? []) as CustomExercise[];
+  const workoutRoutines = (v3?.tables.workoutRoutines ?? []) as WorkoutRoutine[];
+  const workoutSessions = (v3?.tables.workoutSessions ?? []) as WorkoutSession[];
+  const workoutSets = (v3?.tables.workoutSets ?? []) as WorkoutSet[];
+  const mealPlanEntries = (v3?.tables.mealPlanEntries ?? []) as MealPlanEntry[];
 
   const importedCounts = {
     foodLogs: 0,
@@ -332,9 +501,22 @@ export async function importBackupJson(
     userGoals: 0,
     weightLogs: 0,
     pinnedFoods: 0,
+    customExercises: 0,
+    workoutRoutines: 0,
+    workoutSessions: 0,
+    workoutSets: 0,
+    mealPlanEntries: 0,
   };
 
-  // 3. Execute inside an atomic Dexie read-write transaction across all tables
+  const updatedAtTables = [
+    { table: db.customExercises, rows: customExercises, key: 'customExercises' },
+    { table: db.workoutRoutines, rows: workoutRoutines, key: 'workoutRoutines' },
+    { table: db.workoutSessions, rows: workoutSessions, key: 'workoutSessions' },
+    { table: db.workoutSets, rows: workoutSets, key: 'workoutSets' },
+    { table: db.mealPlanEntries, rows: mealPlanEntries, key: 'mealPlanEntries' },
+  ] as const;
+
+  // 3. Una única transacción atómica de lectura/escritura sobre todas las tablas
   await db.transaction(
     'rw',
     [
@@ -345,9 +527,16 @@ export async function importBackupJson(
       db.weightLogs,
       db.pinnedFoods,
       db.tombstones,
+      db.customExercises,
+      db.workoutRoutines,
+      db.workoutSessions,
+      db.workoutSets,
+      db.mealPlanEntries,
     ],
     async () => {
       if (mode === 'replace') {
+        // Una copia v1/v2 no contiene entrenamiento: en ese caso NO se borran
+        // las tablas de entrenamiento/plan, para no perder datos sin querer.
         await Promise.all([
           db.foodLogs.clear(),
           db.foodsCache.clear(),
@@ -356,6 +545,7 @@ export async function importBackupJson(
           db.weightLogs.clear(),
           db.pinnedFoods.clear(),
           db.tombstones.clear(),
+          ...(v3 ? updatedAtTables.map(({ table }) => table.clear()) : []),
         ]);
 
         if (foodLogs.length > 0) {
@@ -375,6 +565,13 @@ export async function importBackupJson(
         }
         if (pinnedFoods.length > 0) {
           await db.pinnedFoods.bulkPut(pinnedFoods as PinnedFood[]);
+        }
+        for (const { table, rows, key } of updatedAtTables) {
+          if (rows.length > 0) {
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
+            await (table as any).bulkPut(rows);
+          }
+          importedCounts[key] = rows.length;
         }
 
         importedCounts.foodLogs = foodLogs.length;
@@ -422,6 +619,24 @@ export async function importBackupJson(
           }
         }
         importedCounts.weightLogs = weightsUpdated;
+
+        // Entrenamiento y plan: gana el updatedAt más reciente (empates: local)
+        for (const { table, rows, key } of updatedAtTables) {
+          if (rows.length === 0) continue;
+          // eslint-disable-next-line @typescript-eslint/no-explicit-any
+          const anyTable = table as any;
+          const existingRows = (await anyTable.bulkGet(rows.map((r) => r.id))) as Array<
+            { updatedAt: number } | undefined
+          >;
+          const winners = rows.filter((row, idx) => {
+            const current = existingRows[idx];
+            return !current || row.updatedAt > current.updatedAt;
+          });
+          if (winners.length > 0) {
+            await anyTable.bulkPut(winners);
+          }
+          importedCounts[key] = winners.length;
+        }
       }
     }
   );

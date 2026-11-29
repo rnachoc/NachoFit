@@ -1,17 +1,20 @@
 // openCalory Vanilla PWA Service Worker (Zero-dependency, Next.js 16 Turbopack compatible)
-const CACHE_NAME = 'opencalory-v4';
+const CACHE_NAME = 'nachofit-v1';
 
 const PRECACHE_ASSETS = [
   '/',
   '/log',
   '/trends',
   '/recipes',
+  '/entreno',
+  '/entreno/sesion',
   '/settings',
   '/manifest.webmanifest',
   '/icons/icon-192.png',
   '/icons/icon-512.png',
   '/data/catalog-manifest.json',
   '/data/food-catalog.db.gz',
+  '/data/exercises.json',
 ];
 
 const CACHE_FIRST_DATA_PATHS = new Set([

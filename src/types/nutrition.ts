@@ -146,7 +146,12 @@ export type SyncTableName =
   | 'customRecipes'
   | 'userGoals'
   | 'weightLogs'
-  | 'pinnedFoods';
+  | 'pinnedFoods'
+  | 'customExercises'
+  | 'workoutRoutines'
+  | 'workoutSessions'
+  | 'workoutSets'
+  | 'mealPlanEntries';
 
 export interface SyncTombstone {
   id: string;

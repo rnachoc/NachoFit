@@ -10,6 +10,7 @@ import { DesktopSidebar } from "./desktop-sidebar";
 import { QuickActionDock, QuickActionType } from "./quick-action-dock";
 import { UndoToast } from "./undo-toast";
 import { CommandPalette } from "./command-palette";
+import { RestTimerBar } from "@/components/training/rest-timer-bar";
 import { SyncUnlockCard } from "@/components/auth/sync-unlock-modal";
 import {
   MotionModalOverlay,
@@ -323,6 +324,9 @@ export function AppShell({ children, onQuickAction }: AppShellProps) {
 
         {/* Floating Undo Toast */}
         <UndoToast />
+
+        {/* Temporizador de descanso (visible en cualquier pantalla) */}
+        <RestTimerBar />
 
         {/* Desktop Command Palette (Cmd/Ctrl + K) */}
         <CommandPalette />
