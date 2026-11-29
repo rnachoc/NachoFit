@@ -47,19 +47,19 @@ export interface MifflinStJeorInput {
 }
 
 export const ACTIVITY_LEVELS = [
-  { value: 1.2, label: 'Sedentary (desk job, minimal exercise)' },
-  { value: 1.375, label: 'Lightly Active (1-3 days/week)' },
-  { value: 1.55, label: 'Moderately Active (3-5 days/week)' },
-  { value: 1.725, label: 'Very Active (6-7 days/week hard exercise)' },
-  { value: 1.9, label: 'Extremely Active (endurance / heavy physical work)' },
+  { value: 1.2, label: 'Sedentario (trabajo de oficina, poco ejercicio)' },
+  { value: 1.375, label: 'Poco activo (1-3 días/semana)' },
+  { value: 1.55, label: 'Moderadamente activo (3-5 días/semana)' },
+  { value: 1.725, label: 'Muy activo (6-7 días/semana de ejercicio intenso)' },
+  { value: 1.9, label: 'Extremadamente activo (resistencia / trabajo físico duro)' },
 ];
 
 export const GOAL_DELTAS = [
-  { value: -500, label: 'Moderate Deficit (-500 kcal/day)' },
-  { value: -300, label: 'Mild Deficit (-300 kcal/day)' },
-  { value: 0, label: 'Maintenance (0 kcal/day)' },
-  { value: 250, label: 'Lean Gain (+250 kcal/day)' },
-  { value: 500, label: 'Surplus (+500 kcal/day)' },
+  { value: -500, label: 'Déficit moderado (-500 kcal/día)' },
+  { value: -300, label: 'Déficit ligero (-300 kcal/día)' },
+  { value: 0, label: 'Mantenimiento (0 kcal/día)' },
+  { value: 250, label: 'Volumen limpio (+250 kcal/día)' },
+  { value: 500, label: 'Superávit (+500 kcal/día)' },
 ];
 
 /**

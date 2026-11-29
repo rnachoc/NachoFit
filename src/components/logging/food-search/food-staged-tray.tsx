@@ -47,7 +47,7 @@ export const FoodStagedTray = React.memo(function FoodStagedTray({
             <button
               type="button"
               onClick={() => onRemoveItem(item.id)}
-              aria-label={`Remove staged ${item.name}`}
+              aria-label={`Quitar ${item.name}`}
               className="text-muted-foreground hover:text-foreground ml-0.5"
             >
               <X className="w-3 h-3" aria-hidden="true" />
@@ -67,10 +67,10 @@ export const FoodStagedTray = React.memo(function FoodStagedTray({
           <button
             type="button"
             onClick={onClearAll}
-            aria-label="Clear staged items"
+            aria-label="Vaciar seleccionados"
             className="tactile-press px-2.5 py-1 rounded-full text-[11px] font-medium text-muted-foreground hover:text-foreground"
           >
-            Clear
+            Vaciar
           </button>
           <button
             type="button"
@@ -78,7 +78,7 @@ export const FoodStagedTray = React.memo(function FoodStagedTray({
             disabled={isLogging}
             className="tactile-press px-3.5 py-1.5 rounded-full bg-foreground text-background text-xs font-semibold hover:opacity-90 disabled:opacity-50"
           >
-            Log All
+            Registrar todo
           </button>
         </div>
       </div>

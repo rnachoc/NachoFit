@@ -110,11 +110,11 @@ describe('Task 8: Barcode Scanner & Missing-Barcode Creator', () => {
         />
       );
 
-      fireEvent.change(screen.getByLabelText(/product name/i), { target: { value: 'Whey Isolate' } });
-      fireEvent.change(screen.getByLabelText(/serving size/i), { target: { value: '30' } });
-      fireEvent.change(screen.getByLabelText(/calories/i), { target: { value: '120' } });
-      fireEvent.change(screen.getByLabelText(/protein/i), { target: { value: '27' } });
-      fireEvent.click(screen.getByRole('button', { name: /save & log/i }));
+      fireEvent.change(screen.getByLabelText(/nombre del producto/i), { target: { value: 'Whey Isolate' } });
+      fireEvent.change(screen.getByLabelText(/tamaño de ración/i), { target: { value: '30' } });
+      fireEvent.change(screen.getByLabelText(/Calorías/i), { target: { value: '120' } });
+      fireEvent.change(screen.getByLabelText(/Proteínas/i), { target: { value: '27' } });
+      fireEvent.click(screen.getByRole('button', { name: /Guardar y registrar/i }));
 
       await waitFor(async () =>
         expect(await db.foodsCache.where('barcode').equals('0987654321').count()).toBe(1)
@@ -151,14 +151,14 @@ describe('Task 8: Barcode Scanner & Missing-Barcode Creator', () => {
         />
       );
 
-      fireEvent.change(screen.getByLabelText(/product name/i), { target: { value: 'Almond Drink' } });
-      fireEvent.change(screen.getByLabelText(/serving size/i), { target: { value: '250' } });
-      fireEvent.change(screen.getByLabelText(/serving unit/i), { target: { value: 'ml' } });
-      fireEvent.change(screen.getByLabelText(/calories/i), { target: { value: '75' } });
-      fireEvent.change(screen.getByLabelText(/protein/i), { target: { value: '2.5' } });
-      fireEvent.change(screen.getByLabelText(/carbs/i), { target: { value: '10' } });
-      fireEvent.change(screen.getByLabelText(/fat/i), { target: { value: '3' } });
-      fireEvent.click(screen.getByRole('button', { name: /save & log/i }));
+      fireEvent.change(screen.getByLabelText(/nombre del producto/i), { target: { value: 'Almond Drink' } });
+      fireEvent.change(screen.getByLabelText(/tamaño de ración/i), { target: { value: '250' } });
+      fireEvent.change(screen.getByLabelText(/unidad de ración/i), { target: { value: 'ml' } });
+      fireEvent.change(screen.getByLabelText(/Calorías/i), { target: { value: '75' } });
+      fireEvent.change(screen.getByLabelText(/Proteínas/i), { target: { value: '2.5' } });
+      fireEvent.change(screen.getByLabelText(/Hidratos/i), { target: { value: '10' } });
+      fireEvent.change(screen.getByLabelText(/Grasas/i), { target: { value: '3' } });
+      fireEvent.click(screen.getByRole('button', { name: /Guardar y registrar/i }));
 
       await waitFor(async () =>
         expect(await db.foodsCache.where('barcode').equals('111222333').count()).toBe(1)
@@ -184,12 +184,12 @@ describe('Task 8: Barcode Scanner & Missing-Barcode Creator', () => {
         />
       );
 
-      fireEvent.change(screen.getByLabelText(/product name/i), { target: { value: 'Protein Bar' } });
-      fireEvent.change(screen.getByLabelText(/serving size/i), { target: { value: '1' } });
-      fireEvent.change(screen.getByLabelText(/serving unit/i), { target: { value: 'serving' } });
-      fireEvent.change(screen.getByLabelText(/calories/i), { target: { value: '210' } });
-      fireEvent.change(screen.getByLabelText(/protein/i), { target: { value: '20' } });
-      fireEvent.click(screen.getByRole('button', { name: /save & log/i }));
+      fireEvent.change(screen.getByLabelText(/nombre del producto/i), { target: { value: 'Protein Bar' } });
+      fireEvent.change(screen.getByLabelText(/tamaño de ración/i), { target: { value: '1' } });
+      fireEvent.change(screen.getByLabelText(/unidad de ración/i), { target: { value: 'serving' } });
+      fireEvent.change(screen.getByLabelText(/Calorías/i), { target: { value: '210' } });
+      fireEvent.change(screen.getByLabelText(/Proteínas/i), { target: { value: '20' } });
+      fireEvent.click(screen.getByRole('button', { name: /Guardar y registrar/i }));
 
       await waitFor(async () =>
         expect(await db.foodsCache.where('barcode').equals('444555666').count()).toBe(1)
@@ -260,14 +260,14 @@ describe('Task 8: Barcode Scanner & Missing-Barcode Creator', () => {
       });
 
       await waitFor(() => {
-        expect(screen.getByLabelText(/product name/i)).toHaveValue('Greek Yogurt 0%');
-        expect(screen.getByLabelText(/brand/i)).toHaveValue('Fage');
-        expect(screen.getByLabelText(/serving size/i)).toHaveValue(170);
-        expect(screen.getByLabelText(/calories/i)).toHaveValue(90);
-        expect(screen.getByLabelText(/protein/i)).toHaveValue(18);
-        expect(screen.getByLabelText(/carbs/i)).toHaveValue(5);
-        expect(screen.getByLabelText(/fat/i)).toHaveValue(0);
-        expect(screen.getByLabelText(/sodium/i)).toHaveValue(65);
+        expect(screen.getByLabelText(/nombre del producto/i)).toHaveValue('Greek Yogurt 0%');
+        expect(screen.getByLabelText(/Marca/i)).toHaveValue('Fage');
+        expect(screen.getByLabelText(/tamaño de ración/i)).toHaveValue(170);
+        expect(screen.getByLabelText(/Calorías/i)).toHaveValue(90);
+        expect(screen.getByLabelText(/Proteínas/i)).toHaveValue(18);
+        expect(screen.getByLabelText(/Hidratos/i)).toHaveValue(5);
+        expect(screen.getByLabelText(/Grasas/i)).toHaveValue(0);
+        expect(screen.getByLabelText(/sodio/i)).toHaveValue(65);
       });
     });
 
@@ -311,7 +311,7 @@ describe('Task 8: Barcode Scanner & Missing-Barcode Creator', () => {
       fireEvent.change(fileInput, { target: { files: [file] } });
 
       await waitFor(() => {
-        expect(screen.getByText(/OCR service failed/i)).toBeInTheDocument();
+        expect(screen.getByText(/falló la lectura de la etiqueta/i)).toBeInTheDocument();
       });
     });
 
@@ -326,12 +326,12 @@ describe('Task 8: Barcode Scanner & Missing-Barcode Creator', () => {
         />
       );
 
-      fireEvent.change(screen.getByLabelText(/product name/i), { target: { value: 'Bad Size Food' } });
-      fireEvent.change(screen.getByLabelText(/serving size/i), { target: { value: '-10' } });
-      fireEvent.change(screen.getByLabelText(/calories/i), { target: { value: '100' } });
-      fireEvent.click(screen.getByRole('button', { name: /save & log/i }));
+      fireEvent.change(screen.getByLabelText(/nombre del producto/i), { target: { value: 'Bad Size Food' } });
+      fireEvent.change(screen.getByLabelText(/tamaño de ración/i), { target: { value: '-10' } });
+      fireEvent.change(screen.getByLabelText(/Calorías/i), { target: { value: '100' } });
+      fireEvent.click(screen.getByRole('button', { name: /Guardar y registrar/i }));
 
-      expect(await screen.findByText(/serving size must be a positive number/i)).toBeInTheDocument();
+      expect(await screen.findByText(/el tamaño de ración debe ser mayor que 0/i)).toBeInTheDocument();
       expect(await db.foodsCache.where('barcode').equals('999000111').count()).toBe(0);
       expect(await db.foodLogs.count()).toBe(0);
     });
@@ -364,12 +364,12 @@ describe('Task 8: Barcode Scanner & Missing-Barcode Creator', () => {
         />
       );
 
-      expect(screen.getByLabelText(/^barcode$/i)).toBeInTheDocument();
+      expect(screen.getByLabelText(/^Código de barras$/i)).toBeInTheDocument();
 
-      fireEvent.change(screen.getByLabelText(/^barcode$/i), {
+      fireEvent.change(screen.getByLabelText(/^Código de barras$/i), {
         target: { value: '737628064502' },
       });
-      fireEvent.click(screen.getByRole('button', { name: /look up/i }));
+      fireEvent.click(screen.getByRole('button', { name: /Buscar/i }));
 
       // Hits product card
       await waitFor(() => {
@@ -377,8 +377,8 @@ describe('Task 8: Barcode Scanner & Missing-Barcode Creator', () => {
       });
 
       // Portions adjust & log food button
-      expect(screen.getByRole('button', { name: /log food/i })).toBeInTheDocument();
-      fireEvent.click(screen.getByRole('button', { name: /log food/i }));
+      expect(screen.getByRole('button', { name: /Registrar/i })).toBeInTheDocument();
+      fireEvent.click(screen.getByRole('button', { name: /Registrar/i }));
 
       await waitFor(async () => {
         expect(await db.foodLogs.count()).toBe(1);
@@ -409,18 +409,18 @@ describe('Task 8: Barcode Scanner & Missing-Barcode Creator', () => {
         />
       );
 
-      fireEvent.change(screen.getByLabelText(/^barcode$/i), {
+      fireEvent.change(screen.getByLabelText(/^Código de barras$/i), {
         target: { value: '123456789012' },
       });
-      fireEvent.click(screen.getByRole('button', { name: /look up/i }));
+      fireEvent.click(screen.getByRole('button', { name: /Buscar/i }));
 
       await waitFor(() => {
         expect(screen.getByText('Protein Cookie')).toBeInTheDocument();
       });
 
       // Portion amount should be 1 (multiplier), unit 'cookie'
-      expect(screen.getByLabelText(/portion amount/i)).toHaveValue(1);
-      expect(screen.getByLabelText(/portion unit/i)).toHaveValue('cookie');
+      expect(screen.getByLabelText(/Cantidad/i)).toHaveValue(1);
+      expect(screen.getByLabelText(/Unidad/i)).toHaveValue('cookie');
 
       // Scaled nutrition should be 150 kcal (NOT 32 * 150 = 4800 kcal!)
       expect(screen.getByText('150 kcal')).toBeInTheDocument();
@@ -431,7 +431,7 @@ describe('Task 8: Barcode Scanner & Missing-Barcode Creator', () => {
 
       // Clicking 2x doubles nutrition to 300 kcal
       fireEvent.click(screen.getByRole('button', { name: '2x' }));
-      expect(screen.getByLabelText(/portion amount/i)).toHaveValue(2);
+      expect(screen.getByLabelText(/Cantidad/i)).toHaveValue(2);
       expect(screen.getByText('300 kcal')).toBeInTheDocument();
     });
 
@@ -458,10 +458,10 @@ describe('Task 8: Barcode Scanner & Missing-Barcode Creator', () => {
         />
       );
 
-      fireEvent.change(screen.getByLabelText(/^barcode$/i), {
+      fireEvent.change(screen.getByLabelText(/^Código de barras$/i), {
         target: { value: '999888777' },
       });
-      fireEvent.click(screen.getByRole('button', { name: /look up/i }));
+      fireEvent.click(screen.getByRole('button', { name: /Buscar/i }));
 
       await waitFor(() => {
         expect(screen.getByText('Stale Food Item')).toBeInTheDocument();
@@ -490,8 +490,8 @@ describe('Task 8: Barcode Scanner & Missing-Barcode Creator', () => {
 
       // Stale food should be cleared, fresh manual barcode input restored
       expect(screen.queryByText('Stale Food Item')).not.toBeInTheDocument();
-      expect(screen.getByLabelText(/^barcode$/i)).toBeInTheDocument();
-      expect(screen.getByLabelText(/^barcode$/i)).toHaveValue('');
+      expect(screen.getByLabelText(/^Código de barras$/i)).toBeInTheDocument();
+      expect(screen.getByLabelText(/^Código de barras$/i)).toHaveValue('');
     });
 
     test('opens AddBarcodeProductModal on missing barcode result', async () => {
@@ -511,15 +511,15 @@ describe('Task 8: Barcode Scanner & Missing-Barcode Creator', () => {
         />
       );
 
-      fireEvent.change(screen.getByLabelText(/^barcode$/i), {
+      fireEvent.change(screen.getByLabelText(/^Código de barras$/i), {
         target: { value: '0000000000' },
       });
-      fireEvent.click(screen.getByRole('button', { name: /look up/i }));
+      fireEvent.click(screen.getByRole('button', { name: /Buscar/i }));
 
       await waitFor(() => {
-        expect(screen.getByText(/Product Not Found/i)).toBeInTheDocument();
+        expect(screen.getByText(/Producto no encontrado/i)).toBeInTheDocument();
       });
-      expect(screen.getByLabelText(/product name/i)).toBeInTheDocument();
+      expect(screen.getByLabelText(/nombre del producto/i)).toBeInTheDocument();
     });
 
     test('displays offline message and manual add button on offline-miss result', async () => {
@@ -534,21 +534,21 @@ describe('Task 8: Barcode Scanner & Missing-Barcode Creator', () => {
         />
       );
 
-      fireEvent.change(screen.getByLabelText(/^barcode$/i), {
+      fireEvent.change(screen.getByLabelText(/^Código de barras$/i), {
         target: { value: '8888888888' },
       });
-      fireEvent.click(screen.getByRole('button', { name: /look up/i }));
+      fireEvent.click(screen.getByRole('button', { name: /Buscar/i }));
 
       await waitFor(() => {
-        expect(screen.getByText(/network offline/i)).toBeInTheDocument();
+        expect(screen.getByText(/^Sin conexión$/i)).toBeInTheDocument();
       });
 
-      expect(screen.getByRole('button', { name: /add product offline/i })).toBeInTheDocument();
-      fireEvent.click(screen.getByRole('button', { name: /add product offline/i }));
+      expect(screen.getByRole('button', { name: /Añadir producto sin conexión/i })).toBeInTheDocument();
+      fireEvent.click(screen.getByRole('button', { name: /Añadir producto sin conexión/i }));
 
       // Opens AddBarcodeProductModal
       await waitFor(() => {
-        expect(screen.getByLabelText(/product name/i)).toBeInTheDocument();
+        expect(screen.getByLabelText(/nombre del producto/i)).toBeInTheDocument();
       });
     });
 
@@ -657,12 +657,12 @@ describe('Task 8: Barcode Scanner & Missing-Barcode Creator', () => {
         </AppShell>
       );
 
-      fireEvent.click(screen.getByRole('button', { name: /open quick actions/i }));
-      const barcodeAction = screen.getByRole('button', { name: /barcode scan/i });
+      fireEvent.click(screen.getByRole('button', { name: /Abrir acciones rápidas/i }));
+      const barcodeAction = screen.getByRole('button', { name: /Escanear código de barras/i });
       fireEvent.click(barcodeAction);
 
       expect(
-        await screen.findByRole('dialog', { name: /barcode scanner/i })
+        await screen.findByRole('dialog', { name: /Escáner de código de barras/i })
       ).toBeInTheDocument();
     });
   });

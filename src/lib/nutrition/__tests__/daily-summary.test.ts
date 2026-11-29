@@ -419,25 +419,25 @@ describe('aggregateDailySummary & Adherence-Neutral Analytics', () => {
 
       expect(getMicronutrientMeta('sodiumMg')).toEqual({
         key: 'sodiumMg',
-        name: 'Sodium',
+        name: 'Sodio',
         unit: 'mg',
         category: 'mineral',
       });
       expect(getMicronutrientMeta('ironMg')).toEqual({
         key: 'ironMg',
-        name: 'Iron',
+        name: 'Hierro',
         unit: 'mg',
         category: 'mineral',
       });
       expect(getMicronutrientMeta('vitaminDMcg')).toEqual({
         key: 'vitaminDMcg',
-        name: 'Vitamin D',
+        name: 'Vitamina D',
         unit: 'mcg',
         category: 'vitamin',
       });
       expect(getMicronutrientMeta('folateMcg')).toEqual({
         key: 'folateMcg',
-        name: 'Folate',
+        name: 'Folato',
         unit: 'mcg',
         category: 'vitamin',
       });
@@ -483,18 +483,18 @@ describe('aggregateDailySummary & Adherence-Neutral Analytics', () => {
 
       const { container } = render(React.createElement(MacroBentoGrid, { summary }));
 
-      expect(screen.getByText('Daily Nutrition')).toBeInTheDocument();
-      expect(screen.getByText('Surplus')).toBeInTheDocument();
+      expect(screen.getByText('Nutrición de hoy')).toBeInTheDocument();
+      expect(screen.getByText('Por encima')).toBeInTheDocument();
 
       // Must display +200 analytical surplus delta without punitive styling
       const deltaMatches = screen.getAllByText(/\+200/);
       expect(deltaMatches.length).toBeGreaterThan(0);
 
       // Must toggle cleanly between Consumed and Remaining + Today and 7-Day views
-      fireEvent.click(screen.getByRole('button', { name: /^remaining$/i }));
-      expect(screen.getAllByText('Surplus').length).toBeGreaterThanOrEqual(2);
-      fireEvent.click(screen.getByRole('tab', { name: /7-day/i }));
-      expect(screen.getByText('Nutrition & Targets')).toBeInTheDocument();
+      fireEvent.click(screen.getByRole('button', { name: /^Restante$/i }));
+      expect(screen.getAllByText('Por encima').length).toBeGreaterThanOrEqual(2);
+      fireEvent.click(screen.getByRole('tab', { name: /7 días/i }));
+      expect(screen.getByText('Nutrición y objetivos')).toBeInTheDocument();
 
       // Must NEVER contain punitive red alert classes anywhere in rendered markup
       const html = container.innerHTML;
@@ -510,15 +510,15 @@ describe('aggregateDailySummary & Adherence-Neutral Analytics', () => {
       const summary = aggregateDailySummary([], null);
       const { container } = render(React.createElement(MicronutrientPanel, { micros: summary.micros }));
 
-      expect(screen.getByText('Micronutrient Targets')).toBeInTheDocument();
-      expect(screen.getByText(/0\/(12|18) targets on track/i)).toBeInTheDocument();
+      expect(screen.getByText('Objetivos de micronutrientes')).toBeInTheDocument();
+      expect(screen.getByText(/0\/(12|18) objetivos cumplidos/i)).toBeInTheDocument();
 
       // Check iron presence in top 6
-      expect(screen.getByText('Iron')).toBeInTheDocument();
+      expect(screen.getByText('Hierro')).toBeInTheDocument();
 
       // Expand to verify all 12 including vitamins
-      fireEvent.click(screen.getByRole('button', { name: /show all \d+ micronutrients/i }));
-      expect(screen.getByText('Vitamin C')).toBeInTheDocument();
+      fireEvent.click(screen.getByRole('button', { name: /ver los \d+ micronutrientes/i }));
+      expect(screen.getByText('Vitamina C')).toBeInTheDocument();
 
       // Non-punitive styling check
       const html = container.innerHTML;
@@ -533,23 +533,23 @@ describe('aggregateDailySummary & Adherence-Neutral Analytics', () => {
       render(React.createElement(MicronutrientPanel, { micros: summary.micros }));
 
       // Click Minerals tab
-      fireEvent.click(screen.getByRole('button', { name: /^minerals$/i }));
-      expect(screen.getByText('Iron')).toBeInTheDocument();
+      fireEvent.click(screen.getByRole('button', { name: /^Minerales$/i }));
+      expect(screen.getByText('Hierro')).toBeInTheDocument();
       expect(screen.queryByText('Vitamin C')).not.toBeInTheDocument();
 
       // Click Vitamins tab
-      fireEvent.click(screen.getByRole('button', { name: /^vitamins$/i }));
+      fireEvent.click(screen.getByRole('button', { name: /^Vitaminas$/i }));
       expect(screen.queryByText('Iron')).not.toBeInTheDocument();
-      expect(screen.getByText('Vitamin C')).toBeInTheDocument();
+      expect(screen.getByText('Vitamina C')).toBeInTheDocument();
 
       // Click All tab
-      fireEvent.click(screen.getByRole('button', { name: /all/i }));
-      expect(screen.getByText('Iron')).toBeInTheDocument();
+      fireEvent.click(screen.getByRole('button', { name: /todos/i }));
+      expect(screen.getByText('Hierro')).toBeInTheDocument();
 
       // Toggle Show All / Show Less
-      const expandBtn = screen.getByRole('button', { name: /show all \d+ micronutrients/i });
+      const expandBtn = screen.getByRole('button', { name: /ver los \d+ micronutrientes/i });
       fireEvent.click(expandBtn);
-      expect(screen.getByRole('button', { name: /show less/i })).toBeInTheDocument();
+      expect(screen.getByRole('button', { name: /Ver menos/i })).toBeInTheDocument();
     });
   });
 
@@ -564,34 +564,34 @@ describe('aggregateDailySummary & Adherence-Neutral Analytics', () => {
       render(React.createElement(HomePage));
 
       // Header & MacroFactor Pics 1-4 dashboard checks
-      expect(screen.getByRole('heading', { name: 'Dashboard' })).toBeInTheDocument();
-      expect(screen.getByText('openCalory')).toBeInTheDocument();
-      expect(screen.getByText('Daily Nutrition')).toBeInTheDocument();
-      expect(screen.getByText('Food Logging')).toBeInTheDocument();
-      expect(screen.getByText('7-Day Pace')).toBeInTheDocument();
-      expect(screen.getByText('7D Bank')).toBeInTheDocument();
-      expect(screen.getByText('Logged Entries')).toBeInTheDocument();
+      expect(screen.getByRole('heading', { name: 'Inicio' })).toBeInTheDocument();
+      expect(screen.getByText('Nacho Fit')).toBeInTheDocument();
+      expect(screen.getByText('Nutrición de hoy')).toBeInTheDocument();
+      expect(screen.getByText('Registro de comidas')).toBeInTheDocument();
+      expect(screen.getByText('Ritmo 7 días')).toBeInTheDocument();
+      expect(screen.getByText('Balance 7 d')).toBeInTheDocument();
+      expect(screen.getByText('Registros de hoy')).toBeInTheDocument();
 
       expect(screen.queryByText('Breakfast')).not.toBeInTheDocument();
       expect(screen.queryByText('Lunch')).not.toBeInTheDocument();
       expect(screen.queryByText('Dinner')).not.toBeInTheDocument();
       expect(screen.queryByText('Snacks')).not.toBeInTheDocument();
 
-      const loggedSection = screen.getByRole('region', { name: 'Logged Entries' });
-      expect(within(loggedSection).getByText('No entries logged yet')).toBeInTheDocument();
+      const loggedSection = screen.getByRole('region', { name: 'Registros de hoy' });
+      expect(within(loggedSection).getByText('Aún no hay nada registrado')).toBeInTheDocument();
 
       // Date navigation: click previous day
-      const prevBtn = screen.getByRole('button', { name: /previous day/i });
+      const prevBtn = screen.getByRole('button', { name: /Día anterior/i });
       fireEvent.click(prevBtn);
       expect(useLoggerStore.getState().activeDate).toBe('2026-11-13');
 
       // Click next day
-      const nextBtn = screen.getByRole('button', { name: /next day/i });
+      const nextBtn = screen.getByRole('button', { name: /Día siguiente/i });
       fireEvent.click(nextBtn);
       expect(useLoggerStore.getState().activeDate).toBe('2026-11-14');
 
       // Logged Entries quick add button opens search drawer
-      const addFoodBtn = within(loggedSection).getByRole('button', { name: /add food/i });
+      const addFoodBtn = within(loggedSection).getByRole('button', { name: /Añadir alimento/i });
       fireEvent.click(addFoodBtn);
       expect(useLoggerStore.getState().activeSheet).toBe('search');
     });
@@ -647,7 +647,7 @@ describe('aggregateDailySummary & Adherence-Neutral Analytics', () => {
 
       render(React.createElement(HomePage));
 
-      const loggedSection = screen.getByRole('region', { name: 'Logged Entries' });
+      const loggedSection = screen.getByRole('region', { name: 'Registros de hoy' });
       await waitFor(() => {
         expect(within(loggedSection).getByText('Grilled Salmon')).toBeInTheDocument();
         expect(within(loggedSection).getByText('Oatmeal Bowl')).toBeInTheDocument();
@@ -661,7 +661,7 @@ describe('aggregateDailySummary & Adherence-Neutral Analytics', () => {
       expect(within(loggedSection).queryByText('Snacks')).not.toBeInTheDocument();
 
       // Delete one item directly from the flat list
-      fireEvent.click(within(loggedSection).getByRole('button', { name: /delete oatmeal bowl/i }));
+      fireEvent.click(within(loggedSection).getByRole('button', { name: /borrar oatmeal bowl/i }));
       await waitFor(() => {
         expect(within(loggedSection).queryByText('Oatmeal Bowl')).not.toBeInTheDocument();
       });

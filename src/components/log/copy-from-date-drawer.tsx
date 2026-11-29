@@ -123,7 +123,7 @@ function CopyFromDateContent({
 
       if (count > 0) {
         showUndoToast({
-          message: `Copied ${count} ${count === 1 ? 'entry' : 'entries'} from ${sourceDate}`,
+          message: `Copiados ${count} ${count === 1 ? 'registro' : 'registros'} del ${sourceDate}`,
           onUndo: async () => {
             if (insertedIds.length > 0) {
               await db.foodLogs.bulkDelete(insertedIds);
@@ -135,7 +135,7 @@ function CopyFromDateContent({
       onClose();
     } catch (err) {
       console.error('Failed to copy logs from date:', err);
-      setErrorMessage('Unable to copy entries offline. Please try again.');
+      setErrorMessage('No se pudieron copiar los registros. Inténtalo de nuevo.');
     } finally {
       setIsCopying(false);
     }
@@ -145,7 +145,7 @@ function CopyFromDateContent({
     <motion.div
       role="dialog"
       aria-modal="true"
-      aria-label="Copy From Date"
+      aria-label="Copiar de otra fecha"
       data-testid="copy-from-date-drawer"
       initial={isTestEnvironment() ? false : { opacity: 0 }}
       animate={{ opacity: 1 }}
@@ -175,10 +175,10 @@ function CopyFromDateContent({
             </div>
             <div className="min-w-0">
               <h2 className="text-sm font-semibold text-foreground truncate">
-                Copy From Date
+                Copiar de otra fecha
               </h2>
               <p className="text-[11px] text-muted-foreground tabular-nums truncate">
-                Copy logged meals into {formatHumanDate(targetDate)}
+                Copia comidas registradas en {formatHumanDate(targetDate)}
               </p>
             </div>
           </div>
@@ -186,7 +186,7 @@ function CopyFromDateContent({
           <button
             type="button"
             onClick={onClose}
-            aria-label="Close copy drawer"
+            aria-label="Cerrar copiar"
             className="touch-target tactile-press p-1.5 rounded-full text-muted-foreground hover:text-foreground hover:bg-surface-sub shrink-0"
           >
             <X className="w-5 h-5" aria-hidden="true" />
@@ -202,11 +202,11 @@ function CopyFromDateContent({
                 className="flex items-center gap-2 text-xs font-semibold text-foreground shrink-0"
               >
                 <Calendar className="w-3.5 h-3.5 text-[var(--macro-calories)]" aria-hidden="true" />
-                <span>Source Date</span>
+                <span>Fecha de origen</span>
               </label>
               <input
                 id="copy-source-date"
-                aria-label="Source date"
+                aria-label="Fecha de origen"
                 type="date"
                 value={sourceDate}
                 onChange={(e) => handleSourceDateChange(e.target.value)}
@@ -216,9 +216,9 @@ function CopyFromDateContent({
 
             <div className="flex flex-wrap items-center gap-1.5">
               {[
-                { label: 'Yesterday', iso: yesterdayIso },
-                { label: '2 days ago', iso: twoDaysAgoIso },
-                { label: 'Last week', iso: lastWeekIso },
+                { label: 'Ayer', iso: yesterdayIso },
+                { label: 'Hace 2 días', iso: twoDaysAgoIso },
+                { label: 'Hace una semana', iso: lastWeekIso },
               ].map((preset) => {
                 const active = sourceDate === preset.iso;
                 return (
@@ -245,8 +245,8 @@ function CopyFromDateContent({
           {entries.length > 0 && (
             <div className="flex items-center justify-between gap-2 px-1 text-xs">
               <span className="text-muted-foreground tabular-nums">
-                <strong className="text-foreground">{selectedEntries.length}</strong> of{' '}
-                {entries.length} selected Â·{' '}
+                <strong className="text-foreground">{selectedEntries.length}</strong> de{' '}
+                {entries.length} seleccionados ·{' '}
                 <strong className="text-[var(--macro-calories)]">
                   {selectedCalories.toLocaleString()} kcal
                 </strong>
@@ -257,7 +257,7 @@ function CopyFromDateContent({
                 onClick={handleToggleSelectAll}
                 className="tactile-press text-[11px] font-semibold text-foreground hover:opacity-80 px-2.5 py-1 rounded-full bg-surface-sub border border-border/60"
               >
-                {allSelected ? 'Deselect All' : 'Select All'}
+                {allSelected ? 'Quitar selección' : 'Seleccionar todo'}
               </button>
             </div>
           )}
@@ -267,15 +267,15 @@ function CopyFromDateContent({
         <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain py-3 space-y-2">
           {rawEntries === undefined ? (
             <div className="py-8 text-center text-xs text-muted-foreground">
-              Loading entries...
+              Cargando registros…
             </div>
           ) : entries.length === 0 ? (
             <div className="rounded-2xl bg-surface-sub/60 border border-border/50 p-6 text-center space-y-1">
               <p className="text-xs font-semibold text-foreground">
-                No logged entries on {sourceDate}
+                No hay registros el {sourceDate}
               </p>
               <p className="text-[11px] text-muted-foreground">
-                Pick another past date to preview and copy meals.
+                Elige otra fecha pasada para ver y copiar sus comidas.
               </p>
             </div>
           ) : (
@@ -292,7 +292,7 @@ function CopyFromDateContent({
                           type="checkbox"
                           checked={isChecked}
                           onChange={() => handleToggleEntry(entry.id)}
-                          aria-label={`Select ${entry.name}`}
+                          aria-label={`Seleccionar ${entry.name}`}
                           className="w-4 h-4 rounded accent-[var(--macro-calories)] shrink-0 cursor-pointer"
                         />
                         <div className="min-w-0 flex-1">
@@ -316,11 +316,11 @@ function CopyFromDateContent({
                           <span className="text-[var(--macro-protein)]">
                             {Math.round(snap?.protein ?? 0)}P
                           </span>{' '}
-                          Â·{' '}
+                          ·{' '}
                           <span className="text-[var(--macro-carbs)]">
                             {Math.round(snap?.carbs ?? 0)}C
                           </span>{' '}
-                          Â·{' '}
+                          ·{' '}
                           <span className="text-[var(--macro-fat)]">
                             {Math.round(snap?.fat ?? 0)}F
                           </span>

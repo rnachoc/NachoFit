@@ -273,7 +273,7 @@ function FoodSearchContent({
       if (abortController.signal.aborted || !isMountedRef.current) return;
 
       if (!res.ok) {
-        setOnlineError('Online search unavailable. Showing local & cached matches.');
+        setOnlineError('Búsqueda online no disponible. Mostrando resultados locales.');
         setIsOnlineLoading(false);
         return;
       }
@@ -293,7 +293,7 @@ function FoodSearchContent({
       setIsOnlineLoading(false);
     } catch {
       if (abortController.signal.aborted || !isMountedRef.current) return;
-      setOnlineError('Online search unavailable. Showing local & cached matches.');
+      setOnlineError('Búsqueda online no disponible. Mostrando resultados locales.');
       setIsOnlineLoading(false);
     }
   }, []);
@@ -674,7 +674,7 @@ function FoodSearchContent({
       ]);
 
       showUndoToast({
-        message: `Logged ${entry.name}`,
+        message: `Registrado ${entry.name}`,
         onUndo: async () => {
           await db.foodLogs.delete(entry.id);
         },
@@ -761,7 +761,7 @@ function FoodSearchContent({
         }
 
         showUndoToast({
-          message: `Logged ${logEntry.name} (${quickAmount} ${quickUnit})`,
+          message: `Registrado ${logEntry.name} (${quickAmount} ${quickUnit})`,
           onUndo: async () => {
             await db.foodLogs.delete(logEntry.id);
             if (isMountedRef.current) {
@@ -838,8 +838,8 @@ function FoodSearchContent({
       await db.foodLogs.bulkAdd(entriesToCommit);
 
       showUndoToast({
-        message: `Logged ${entriesToCommit.length} ${
-          entriesToCommit.length === 1 ? 'item' : 'items'
+        message: `Registrados ${entriesToCommit.length} ${
+          entriesToCommit.length === 1 ? 'elemento' : 'elementos'
         }`,
         onUndo: async () => {
           await db.foodLogs.bulkDelete(stagedIds);
@@ -979,7 +979,7 @@ function FoodSearchContent({
     <motion.div
       role="dialog"
       aria-modal="true"
-      aria-label="Food Search"
+      aria-label="Buscar alimento"
       data-testid="food-search-drawer"
       initial={isTestEnvironment() ? false : { opacity: 0 }}
       animate={{ opacity: 1 }}
@@ -1008,7 +1008,7 @@ function FoodSearchContent({
               <button
                 type="button"
                 onClick={handleBackToResults}
-                aria-label="Back to search results"
+                aria-label="Volver a los resultados"
                 className="touch-target tactile-press p-1.5 rounded-full text-muted-foreground hover:text-foreground hover:bg-surface-sub mr-0.5"
               >
                 <ArrowLeft className="w-4 h-4" aria-hidden="true" />
@@ -1023,7 +1023,7 @@ function FoodSearchContent({
                 style={{ viewTransitionName: 'selected-food-header' }}
                 className="text-sm font-semibold text-foreground line-clamp-1"
               >
-                {selectedFood ? selectedFood.name : 'Search Foods'}
+                {selectedFood ? selectedFood.name : 'Buscar alimentos'}
               </h2>
               <p className="text-[11px] text-muted-foreground">
                 Logging for {effectiveDate}
@@ -1033,7 +1033,7 @@ function FoodSearchContent({
           <button
             type="button"
             onClick={onClose}
-            aria-label="Close food search"
+            aria-label="Cerrar búsqueda"
             className="touch-target tactile-press p-1.5 rounded-full text-muted-foreground hover:text-foreground hover:bg-surface-sub"
           >
             <X className="w-5 h-5" aria-hidden="true" />
@@ -1069,8 +1069,8 @@ function FoodSearchContent({
               />
               <input
                 type="text"
-                aria-label="Search foods"
-                placeholder="Search foods, brands, or staples..."
+                aria-label="Buscar alimentos"
+                placeholder="Busca alimentos, marcas o básicos…"
                 value={query}
                 onChange={(e) => handleQueryChange(e.target.value)}
                 autoFocus
@@ -1080,7 +1080,7 @@ function FoodSearchContent({
                 <button
                   type="button"
                   onClick={() => handleQueryChange('')}
-                  aria-label="Clear search query"
+                  aria-label="Borrar búsqueda"
                   className="touch-target absolute right-2.5 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground p-0.5"
                 >
                   <X className="w-3.5 h-3.5" aria-hidden="true" />
@@ -1092,14 +1092,14 @@ function FoodSearchContent({
             {!query.trim() && (
               <div
                 role="tablist"
-                aria-label="Food history tabs"
+                aria-label="Pestañas de historial"
                 className="shrink-0 grid grid-cols-3 gap-1 p-1 rounded-xl bg-surface-sub border border-border"
               >
                 {(
                   [
-                    { id: 'recents', label: 'Recents' },
-                    { id: 'frequent', label: 'Frequent' },
-                    { id: 'pinned', label: 'Pinned' },
+                    { id: 'recents', label: 'Recientes' },
+                    { id: 'frequent', label: 'Frecuentes' },
+                    { id: 'pinned', label: 'Fijados' },
                   ] as const
                 ).map((tab) => {
                   const isActive = activeTab === tab.id;
@@ -1140,7 +1140,7 @@ function FoodSearchContent({
                       aria-hidden="true"
                     />
                     <span className="text-muted-foreground">
-                      Searching online food databases...
+                      Buscando en bases de datos online…
                     </span>
                   </>
                 ) : (
@@ -1158,7 +1158,7 @@ function FoodSearchContent({
                       }}
                       className="tactile-press shrink-0 px-2 py-0.5 rounded-full bg-surface-sub border border-border text-[11px] font-semibold text-foreground hover:bg-surface-elevated"
                     >
-                      Retry
+                      Reintentar
                     </button>
                   </div>
                 )}
@@ -1206,7 +1206,7 @@ function FoodSearchContent({
                             className="w-3.5 h-3.5 text-[var(--macro-calories)]"
                             aria-hidden="true"
                           />
-                          <span>Search online</span>
+                          <span>Buscar online</span>
                         </button>
                       </div>
                     )}
@@ -1239,12 +1239,12 @@ function FoodSearchContent({
                   </svg>
                   <p>
                     {query.trim()
-                      ? 'No matching foods found.'
+                      ? 'No se encontró ningún alimento.'
                       : activeTab === 'pinned'
-                        ? 'No pinned foods or recipes yet. Tap the pin button on any item to save it here.'
+                        ? 'Aún no has fijado nada. Pulsa la chincheta de cualquier alimento para guardarlo aquí.'
                         : activeTab === 'frequent'
-                          ? 'No frequent logs in the last 60 days yet.'
-                          : 'Search offline catalog, regional foods, or online databases above.'}
+                          ? 'Aún no hay registros frecuentes en los últimos 60 días.'
+                          : 'Busca arriba en el catálogo sin conexión, alimentos regionales o bases online.'}
                   </p>
                   {query.trim() &&
                     !onlineQueryCache.has(query.trim().toLowerCase()) && (
@@ -1262,7 +1262,7 @@ function FoodSearchContent({
                           className="w-3.5 h-3.5 text-[var(--macro-calories)]"
                           aria-hidden="true"
                         />
-                        <span>Search online</span>
+                        <span>Buscar online</span>
                       </button>
                     )}
                 </div>

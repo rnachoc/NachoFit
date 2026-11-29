@@ -375,7 +375,7 @@ describe('Open Food Facts Adapter & Barcode Waterfall', () => {
         expect(urlStr).toMatch(
           /^https:\/\/world\.openfoodfacts\.org\/api\/v2\/product\/737628064502\.json\?fields=/
         );
-        expect(new Headers(init?.headers).get('User-Agent')).toBe('openCalory/1.0');
+        expect(new Headers(init?.headers).get('User-Agent')).toBe('NachoFit/1.0');
 
         return new Response(
           JSON.stringify({

@@ -42,12 +42,12 @@ describe('FoodCatalogCard', () => {
     render(<FoodCatalogCard />);
 
     expect(mockInitClientCatalog).toHaveBeenCalledTimes(1);
-    expect(screen.getByText('Core')).toBeInTheDocument();
+    expect(screen.getByText('Básico')).toBeInTheDocument();
     expect(screen.getByText('24,500')).toBeInTheDocument();
-    expect(screen.getByText(/Offline Ready \(OPFS\)/i)).toBeInTheDocument();
+    expect(screen.getByText(/Listo sin conexión \(OPFS\)/i)).toBeInTheDocument();
 
     // ODbL-1.0 attribution checks
-    expect(screen.getByText(/Data Sources & Licenses/i)).toBeInTheDocument();
+    expect(screen.getByText(/fuentes y licencias/i)).toBeInTheDocument();
     expect(screen.getByText(/Open Food Facts/i)).toBeInTheDocument();
     expect(screen.getByText(/OpenNutrition/i)).toBeInTheDocument();
     expect(screen.getByText(/FoodRepo/i)).toBeInTheDocument();
@@ -69,9 +69,9 @@ describe('FoodCatalogCard', () => {
 
     render(<FoodCatalogCard />);
 
-    expect(screen.getByText('Expanded')).toBeInTheDocument();
+    expect(screen.getByText('Ampliado')).toBeInTheDocument();
     expect(screen.getByText('185,000')).toBeInTheDocument();
-    expect(screen.getByText(/Server Fallback/i)).toBeInTheDocument();
+    expect(screen.getByText(/Usando el servidor/i)).toBeInTheDocument();
     expect(screen.getByText(/OPFS is unavailable in private browsing\./i)).toBeInTheDocument();
   });
 
@@ -85,7 +85,7 @@ describe('FoodCatalogCard', () => {
 
     render(<FoodCatalogCard />);
 
-    expect(screen.getByText(/Syncing\.\.\./i)).toBeInTheDocument();
+    expect(screen.getByText(/Sincronizando…/i)).toBeInTheDocument();
   });
 
   it('imports a valid .csv file into db.foodsCache with source custom_food and shows imported count', async () => {
@@ -191,7 +191,7 @@ describe('FoodCatalogCard', () => {
     fireEvent.change(input, { target: { files: [file] } });
 
     await waitFor(() => {
-      expect(screen.getByText(/No foods found in file\./i)).toBeInTheDocument();
+      expect(screen.getByText(/No hay alimentos en el archivo\./i)).toBeInTheDocument();
     });
   });
 });

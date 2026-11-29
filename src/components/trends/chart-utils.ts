@@ -23,7 +23,7 @@ export function toUnit(kg: number, unit: 'kg' | 'lb'): number {
 }
 
 export function formatInt(n: number): string {
-  return Math.round(n).toLocaleString('en-US');
+  return Math.round(n).toLocaleString('es-ES');
 }
 
 export function niceRange(values: number[], padFrac = 0.1): [number, number] {

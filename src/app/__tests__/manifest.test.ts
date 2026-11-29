@@ -8,15 +8,15 @@ import { PwaRegister } from '@/components/shell/pwa-register';
 
 describe('Task 13: Manifest, Service Worker & PwaRegister', () => {
   describe('manifest.ts', () => {
-    it('returns standalone PWA manifest for openCalory', () => {
+    it('returns standalone PWA manifest for Nacho Fit', () => {
       const m = manifest();
-      expect(m.name).toBe('openCalory');
-      expect(m.short_name).toBe('openCalory');
-      expect(m.description).toBe('Offline-first, adherence-neutral calorie & macro tracking PWA');
+      expect(m.name).toBe('Nacho Fit');
+      expect(m.short_name).toBe('Nacho Fit');
+      expect(m.description).toBe('Nutrición, plan de comidas y entrenamiento de gimnasio. Funciona sin conexión.');
       expect(m.start_url).toBe('/');
       expect(m.display).toBe('standalone');
-      expect(m.background_color).toBe('#121316');
-      expect(m.theme_color).toBe('#121316');
+      expect(m.background_color).toBe('#0c0e12');
+      expect(m.theme_color).toBe('#0c0e12');
       expect(m.icons?.length).toBeGreaterThanOrEqual(2);
 
       const icon192 = m.icons?.find((i) => i.sizes === '192x192');
@@ -201,8 +201,8 @@ describe('Task 13: Manifest, Service Worker & PwaRegister', () => {
       render(React.createElement(PwaRegister));
       const banner = screen.getByRole('status');
       expect(banner).toBeInTheDocument();
-      expect(banner.textContent?.toLowerCase()).toMatch(/offline/i);
-      expect(banner.textContent?.toLowerCase()).toMatch(/staples/i);
+      expect(banner.textContent?.toLowerCase()).toMatch(/sin conexión/i);
+      expect(banner.textContent?.toLowerCase()).toMatch(/dispositivo/i);
     });
 
     it('updates status when online and offline window events fire', () => {

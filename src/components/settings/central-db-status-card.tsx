@@ -35,7 +35,7 @@ export function CentralDbStatusCard() {
       if (err instanceof SyncAuthError) {
         setError(null);
       } else {
-        const msg = err instanceof Error ? err.message : 'Central sync failed';
+        const msg = err instanceof Error ? err.message : 'Falló la sincronización';
         setError(msg);
       }
     } finally {
@@ -66,9 +66,9 @@ export function CentralDbStatusCard() {
     if (!status) return null;
     if (status.mode === 'turso-cloud') return 'Turso Cloud (libSQL)';
     if (status.mode === 'vercel-ephemeral') {
-      return 'Ephemeral (/tmp) â€” Set TURSO_DATABASE_URL';
+      return 'Temporal (/tmp): configura TURSO_DATABASE_URL';
     }
-    return status.label || 'Local SQLite (opencalory.db)';
+    return status.label || 'SQLite local (opencalory.db)';
   })();
 
   return (
@@ -81,10 +81,10 @@ export function CentralDbStatusCard() {
           </div>
           <div className="min-w-0">
             <h2 className="text-base font-bold text-foreground tracking-tight">
-              Cloud Sync &amp; Storage
+              Sincronización y almacenamiento
             </h2>
             <p className="text-xs text-muted-foreground">
-              Optional cross-device sync &amp; instant offline storage
+              Sincronización opcional entre dispositivos y guardado local inmediato
             </p>
           </div>
         </div>
@@ -99,7 +99,7 @@ export function CentralDbStatusCard() {
             className={`w-3.5 h-3.5 ${isSyncing ? 'animate-spin' : ''}`}
             aria-hidden="true"
           />
-          <span>{isSyncing ? 'Syncing...' : 'Sync Now'}</span>
+          <span>{isSyncing ? 'Sincronizando…' : 'Sincronizar'}</span>
         </button>
       </div>
 
@@ -119,7 +119,7 @@ export function CentralDbStatusCard() {
           {status && (
             <>
               <div className="flex items-center justify-between gap-2">
-                <span className="text-muted-foreground">Storage Engine:</span>
+                <span className="text-muted-foreground">Almacenamiento:</span>
                 {status.configured ? (
                   <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-[var(--macro-carbs)] text-right">
                     <CheckCircle2 className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
@@ -135,31 +135,31 @@ export function CentralDbStatusCard() {
 
               <div className="grid grid-cols-2 sm:grid-cols-5 gap-2 pt-1">
                 <div className="bg-card rounded-lg px-2.5 py-1.5 text-center">
-                  <div className="text-[10px] text-muted-foreground">Logs</div>
+                  <div className="text-[10px] text-muted-foreground">Registros</div>
                   <div className="text-xs font-semibold tabular-nums text-foreground">
                     {status.counts.foodLogs}
                   </div>
                 </div>
                 <div className="bg-card rounded-lg px-2.5 py-1.5 text-center">
-                  <div className="text-[10px] text-muted-foreground">Recipes</div>
+                  <div className="text-[10px] text-muted-foreground">Recetas</div>
                   <div className="text-xs font-semibold tabular-nums text-foreground">
                     {status.counts.customRecipes}
                   </div>
                 </div>
                 <div className="bg-card rounded-lg px-2.5 py-1.5 text-center">
-                  <div className="text-[10px] text-muted-foreground">Cached Foods</div>
+                  <div className="text-[10px] text-muted-foreground">Alimentos</div>
                   <div className="text-xs font-semibold tabular-nums text-foreground">
                     {status.counts.foodsCache}
                   </div>
                 </div>
                 <div className="bg-card rounded-lg px-2.5 py-1.5 text-center">
-                  <div className="text-[10px] text-muted-foreground">Weigh-Ins</div>
+                  <div className="text-[10px] text-muted-foreground">Pesos</div>
                   <div className="text-xs font-semibold tabular-nums text-foreground">
                     {status.counts.weightLogs ?? 0}
                   </div>
                 </div>
                 <div className="bg-card rounded-lg px-2.5 py-1.5 text-center col-span-2 sm:col-span-1">
-                  <div className="text-[10px] text-muted-foreground">Pinned</div>
+                  <div className="text-[10px] text-muted-foreground">Fijados</div>
                   <div className="text-xs font-semibold tabular-nums text-foreground">
                     {status.counts.pinnedFoods ?? 0}
                   </div>
@@ -172,7 +172,7 @@ export function CentralDbStatusCard() {
             <div className="pt-1 text-[11px] text-[var(--neutral-over)] bg-card p-2.5 rounded-xl space-y-1">
               <p className="break-all">{error}</p>
               <p className="text-muted-foreground">
-                Verify your Turso database URL and auth token, or restart the local server before retrying.
+                Revisa la URL y el token de Turso o reinicia el servidor local antes de reintentar.
               </p>
             </div>
           )}
@@ -187,13 +187,13 @@ export function CentralDbStatusCard() {
               className="w-3.5 h-3.5 text-[var(--macro-carbs)] shrink-0"
               aria-hidden="true"
             />
-            <span>Developer / Self-Hosting Setup</span>
+            <span>Configuración técnica</span>
           </span>
-          <span className="text-[10px] text-muted-foreground group-open:hidden">Show</span>
-          <span className="text-[10px] text-muted-foreground hidden group-open:inline">Hide</span>
+          <span className="text-[10px] text-muted-foreground group-open:hidden">Mostrar</span>
+          <span className="text-[10px] text-muted-foreground hidden group-open:inline">Ocultar</span>
         </summary>
         <p className="pt-2 leading-relaxed">
-          For persistent Vercel hosting, add free-tier Turso env vars in Vercel or{' '}
+          Para guardar en la nube con Vercel, añade las variables gratuitas de Turso en Vercel o en{' '}
           <code className="text-[10px] bg-card px-1.5 py-0.5 rounded font-mono">
             .env.local
           </code>
@@ -201,11 +201,11 @@ export function CentralDbStatusCard() {
           <span className="font-mono text-[10px] text-foreground">
             TURSO_DATABASE_URL
           </span>{' '}
-          and{' '}
+          y{' '}
           <span className="font-mono text-[10px] text-foreground">
             TURSO_AUTH_TOKEN
           </span>
-          . Local dev falls back to{' '}
+          . En local se usa{' '}
           <span className="font-mono text-[10px] text-foreground">
             opencalory.db
           </span>

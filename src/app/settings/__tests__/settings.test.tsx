@@ -12,12 +12,12 @@ describe('SettingsPage', () => {
       </ThemeProvider>
     );
 
-    expect(screen.getByText('Settings & Preferences')).toBeInTheDocument();
-    expect(screen.getByText('Theme & Appearance')).toBeInTheDocument();
-    expect(screen.getByText('Goals & TDEE Calculator')).toBeInTheDocument();
-    expect(screen.getByText('Data Backup & Restore')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /export backup/i })).toBeInTheDocument();
-    expect(screen.getByText(/adherence-neutral analytics/i)).toBeInTheDocument();
-    expect(screen.getByText(/offline storage & privacy/i)).toBeInTheDocument();
+    expect(screen.getByText('Ajustes')).toBeInTheDocument();
+    expect(screen.getByText('Tema y apariencia')).toBeInTheDocument();
+    expect(screen.getByText('Objetivos y calculadora TDEE')).toBeInTheDocument();
+    expect(screen.getByText('Copia de seguridad y restauración')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Exportar copia/i })).toBeInTheDocument();
+    expect(screen.getByText(/sin juicios/i)).toBeInTheDocument();
+    expect(screen.getByText(/datos y privacidad/i)).toBeInTheDocument();
   });
 });

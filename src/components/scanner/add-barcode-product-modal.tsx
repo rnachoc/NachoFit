@@ -88,7 +88,7 @@ export function AddBarcodeProductModal({
 
       if (res.status === 401) {
         useLoggerStore.getState().setSyncAuthLocked(true);
-        setOcrError('Sync & AI locked. Unlock below to scan nutrition labels.');
+        setOcrError('Sincronización e IA bloqueadas. Desbloquea abajo para escanear etiquetas.');
         return;
       }
 
@@ -98,7 +98,7 @@ export function AddBarcodeProductModal({
           typeof errData?.error === 'string' && errData.error.trim()
             ? `: ${errData.error.trim()}`
             : '';
-        throw new Error(`OCR service failed (${res.status})${detail}`);
+        throw new Error(`Falló la lectura de la etiqueta (${res.status})${detail}`);
       }
 
       const data = await res.json();
@@ -123,7 +123,7 @@ export function AddBarcodeProductModal({
       if (data.sodiumMg !== undefined) setSodiumMg(String(data.sodiumMg));
     } catch (err: unknown) {
       setOcrError(
-        err instanceof Error ? err.message : 'Failed to scan nutrition label.'
+        err instanceof Error ? err.message : 'No se pudo leer la etiqueta nutricional.'
       );
     } finally {
       setIsOcrLoading(false);
@@ -141,7 +141,7 @@ export function AddBarcodeProductModal({
       const rawServingSize = parseFloat(servingSize);
       if (!Number.isFinite(rawServingSize) || rawServingSize <= 0) {
         setServingError(
-          'Serving size must be a positive number. Enter a value above 0 matching the package label.'
+          'El tamaño de ración debe ser mayor que 0, como en la etiqueta del envase.'
         );
         return;
       }
@@ -250,7 +250,7 @@ export function AddBarcodeProductModal({
     <div
       role="dialog"
       aria-modal="true"
-      aria-label="Add Missing Product"
+      aria-label="Añadir producto que falta"
       className="modal-viewport-overlay z-50 flex flex-col justify-end sm:items-center sm:justify-center sm:p-6 bg-black/72 animate-backdrop-in"
       onClick={onClose}
     >
@@ -266,16 +266,16 @@ export function AddBarcodeProductModal({
         <div className="flex items-center justify-between pb-3 border-b border-border">
           <div>
             <h2 className="text-sm font-semibold text-foreground">
-              Add Missing Product
+              Añadir producto que falta
             </h2>
             <p className="text-[11px] text-muted-foreground font-mono">
-              Barcode: <span className="text-foreground">{barcode}</span>
+              Código: <span className="text-foreground">{barcode}</span>
             </p>
           </div>
           <button
             type="button"
             onClick={onClose}
-            aria-label="Close add product modal"
+            aria-label="Cerrar añadir producto"
             className="touch-target tactile-press p-1.5 rounded-full text-muted-foreground hover:text-foreground hover:bg-surface-sub"
           >
             <X className="w-5 h-5" aria-hidden="true" />
@@ -289,7 +289,7 @@ export function AddBarcodeProductModal({
             data-testid="ocr-file-input"
             type="file"
             accept="image/*"
-            aria-label="Upload nutrition label"
+            aria-label="Subir etiqueta nutricional"
             className="hidden"
             onChange={handleOcrFile}
           />
@@ -312,8 +312,8 @@ export function AddBarcodeProductModal({
             )}
             <span>
               {isOcrLoading
-                ? 'Scanning Label with AI...'
-                : 'Scan Nutrition Label (AI OCR)'}
+                ? 'Leyendo etiqueta con IA…'
+                : 'Escanear etiqueta nutricional (IA)'}
             </span>
           </button>
 
@@ -335,8 +335,7 @@ export function AddBarcodeProductModal({
               <div className="space-y-0.5">
                 <p>{ocrError}</p>
                 <p className="text-[11px] text-muted-foreground">
-                  Check AI service setup in Settings or enter the label
-                  nutrition values manually below.
+                  Revisa la IA en Ajustes o introduce los valores de la etiqueta a mano.
                 </p>
               </div>
             </div>
@@ -355,23 +354,23 @@ export function AddBarcodeProductModal({
               htmlFor="product-name"
               className="text-xs font-semibold text-foreground"
             >
-              Product Name *
+              Nombre del producto *
             </label>
             <input
               id="product-name"
-              aria-label="Product Name"
+              aria-label="Nombre del producto"
               type="text"
               required
               autoFocus
               value={name}
               onChange={(e) => setName(e.target.value)}
               onBlur={() => setTouchedName(true)}
-              placeholder="e.g. Whey Isolate, Greek Yogurt"
+              placeholder="p. ej. Whey isolate, Yogur griego"
               className="w-full px-3 py-2 text-base sm:text-xs rounded-xl bg-surface-sub border border-border focus:border-border-focus focus:outline-none text-foreground placeholder:text-muted-foreground/50"
             />
             {touchedName && !name.trim() && (
               <p className="text-[11px] text-[var(--neutral-over)]">
-                Enter the product name from the package front to enable saving.
+                Escribe el nombre del producto para poder guardar.
               </p>
             )}
           </div>
@@ -382,15 +381,15 @@ export function AddBarcodeProductModal({
               htmlFor="brand"
               className="text-xs font-semibold text-foreground"
             >
-              Brand
+              Marca
             </label>
             <input
               id="brand"
-              aria-label="Brand"
+              aria-label="Marca"
               type="text"
               value={brand}
               onChange={(e) => setBrand(e.target.value)}
-              placeholder="e.g. Optimum Nutrition, Chobani"
+              placeholder="p. ej. Hacendado, Danone"
               className="w-full px-3 py-2 text-base sm:text-xs rounded-xl bg-surface-sub border border-border focus:border-border-focus focus:outline-none text-foreground placeholder:text-muted-foreground/50"
             />
           </div>
@@ -402,11 +401,11 @@ export function AddBarcodeProductModal({
                 htmlFor="serving-size"
                 className="text-xs font-semibold text-foreground"
               >
-                Serving Size *
+                Tamaño de ración *
               </label>
               <input
                 id="serving-size"
-                aria-label="Serving Size"
+                aria-label="Tamaño de ración"
                 type="number"
                 step="any"
                 min="0.001"
@@ -420,7 +419,7 @@ export function AddBarcodeProductModal({
                   const parsed = parseFloat(servingSize);
                   if (!Number.isFinite(parsed) || parsed <= 0) {
                     setServingError(
-                      'Serving size must be a positive number. Enter a value above 0 matching the package label.'
+                      'El tamaño de ración debe ser mayor que 0, como en la etiqueta del envase.'
                     );
                   }
                 }}
@@ -432,11 +431,11 @@ export function AddBarcodeProductModal({
                 htmlFor="serving-unit"
                 className="text-xs font-semibold text-foreground"
               >
-                Serving Unit *
+                Unidad de ración *
               </label>
               <select
                 id="serving-unit"
-                aria-label="Serving Unit"
+                aria-label="Unidad de ración"
                 value={servingUnit}
                 onChange={(e) =>
                   setServingUnit(e.target.value as 'g' | 'ml' | 'serving')
@@ -445,7 +444,7 @@ export function AddBarcodeProductModal({
               >
                 <option value="g">g</option>
                 <option value="ml">ml</option>
-                <option value="serving">serving</option>
+                <option value="serving">ración</option>
               </select>
             </div>
             <div className="space-y-1">
@@ -453,17 +452,17 @@ export function AddBarcodeProductModal({
                 htmlFor="serving-weight"
                 className="text-xs font-semibold text-foreground"
               >
-                Weight (g)
+                Peso (g)
               </label>
               <input
                 id="serving-weight"
-                aria-label="Weight (g)"
+                aria-label="Peso (g)"
                 type="number"
                 step="any"
                 min="0"
                 value={servingWeightGrams}
                 onChange={(e) => setServingWeightGrams(e.target.value)}
-                placeholder="Optional"
+                placeholder="Opcional"
                 className="w-full px-3 py-2 text-base sm:text-xs rounded-xl bg-surface-sub border border-border focus:border-border-focus focus:outline-none text-foreground tabular-nums placeholder:text-muted-foreground/50"
               />
             </div>
@@ -481,11 +480,11 @@ export function AddBarcodeProductModal({
                 htmlFor="calories"
                 className="text-xs font-semibold text-foreground"
               >
-                Calories (kcal) *
+                Calorías (kcal) *
               </label>
               <input
                 id="calories"
-                aria-label="Calories"
+                aria-label="Calorías"
                 type="number"
                 step="any"
                 min="0"
@@ -501,11 +500,11 @@ export function AddBarcodeProductModal({
                 htmlFor="protein"
                 className="text-xs font-semibold text-foreground"
               >
-                Protein (g) *
+                Proteínas (g) *
               </label>
               <input
                 id="protein"
-                aria-label="Protein"
+                aria-label="Proteínas"
                 type="number"
                 step="any"
                 min="0"
@@ -525,11 +524,11 @@ export function AddBarcodeProductModal({
                 htmlFor="carbs"
                 className="text-xs font-semibold text-foreground"
               >
-                Carbs (g)
+                Hidratos (g)
               </label>
               <input
                 id="carbs"
-                aria-label="Carbs"
+                aria-label="Hidratos"
                 type="number"
                 step="any"
                 min="0"
@@ -544,11 +543,11 @@ export function AddBarcodeProductModal({
                 htmlFor="fat"
                 className="text-xs font-semibold text-foreground"
               >
-                Fat (g)
+                Grasas (g)
               </label>
               <input
                 id="fat"
-                aria-label="Fat"
+                aria-label="Grasas"
                 type="number"
                 step="any"
                 min="0"
@@ -567,11 +566,11 @@ export function AddBarcodeProductModal({
                 htmlFor="fiber"
                 className="text-xs font-semibold text-foreground"
               >
-                Fiber (g)
+                Fibra (g)
               </label>
               <input
                 id="fiber"
-                aria-label="Fiber"
+                aria-label="Fibra"
                 type="number"
                 step="any"
                 min="0"
@@ -586,11 +585,11 @@ export function AddBarcodeProductModal({
                 htmlFor="sodium"
                 className="text-xs font-semibold text-foreground"
               >
-                Sodium (mg)
+                Sodio (mg)
               </label>
               <input
                 id="sodium"
-                aria-label="Sodium"
+                aria-label="Sodio"
                 type="number"
                 step="any"
                 min="0"
@@ -617,7 +616,7 @@ export function AddBarcodeProductModal({
               ) : (
                 <Save className="w-3.5 h-3.5" aria-hidden="true" />
               )}
-              <span>Save & Log</span>
+              <span>Guardar y registrar</span>
             </button>
           </div>
         </form>

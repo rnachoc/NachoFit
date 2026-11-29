@@ -19,7 +19,7 @@ export function FoodRowSkeleton({ count = 3 }: { count?: number }) {
   return (
     <div
       role="status"
-      aria-label="Loading food entries"
+      aria-label="Cargando registros"
       className="rounded-2xl bg-card border border-border/50 overflow-hidden divide-y divide-border/60"
     >
       {Array.from({ length: count }).map((_, idx) => (
@@ -48,7 +48,7 @@ export function RecipeCardSkeleton({ count = 3 }: { count?: number }) {
   return (
     <div
       role="status"
-      aria-label="Loading recipes"
+      aria-label="Cargando recetas"
       className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5"
     >
       {Array.from({ length: count }).map((_, idx) => (

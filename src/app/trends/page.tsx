@@ -35,14 +35,14 @@ import { triggerHaptic } from '@/lib/motion';
 import type { FoodLogEntry, UserGoals, WeightLogEntry } from '@/types/nutrition';
 
 const RANGE_OPTIONS = [
-  { value: '7', label: '7D' },
-  { value: '14', label: '14D' },
-  { value: '30', label: '30D' },
-  { value: '90', label: '90D' },
+  { value: '7', label: '7 d' },
+  { value: '14', label: '14 d' },
+  { value: '30', label: '30 d' },
+  { value: '90', label: '90 d' },
 ] as const;
 
 const INTAKE_MODE_OPTIONS = [
-  { value: 'calories', label: 'Calories' },
+  { value: 'calories', label: 'Calorías' },
   { value: 'macros', label: 'Macros' },
 ] as const;
 
@@ -239,17 +239,17 @@ export default function TrendsPage() {
         <header className="flex flex-wrap items-end justify-between gap-3">
           <div className="min-w-0">
             <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-foreground">
-              Trends
+              Tendencias
             </h1>
             <p className="text-xs sm:text-sm text-muted-foreground mt-0.5">
-              Weight trend, observed expenditure &amp; multi-day nutrition
+              Tendencia de peso, gasto observado y nutrición de varios días
             </p>
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
             <SegmentedControl
               role="group"
-              ariaLabel="Analytics time range"
+              ariaLabel="Periodo"
               value={rangeStr}
               onChange={(next) => {
                 triggerHaptic(6);
@@ -266,7 +266,7 @@ export default function TrendsPage() {
               className="touch-target tactile-press inline-flex items-center gap-1 px-3.5 min-h-[44px] sm:min-h-[36px] py-2 sm:py-1.5 rounded-full bg-foreground text-background text-xs font-semibold hover:opacity-90 shrink-0"
             >
               <Plus className="w-3.5 h-3.5" aria-hidden="true" />
-              <span>Weigh In</span>
+              <span>Pesarme</span>
             </button>
 
             <SettingsHeaderLink />
@@ -289,18 +289,18 @@ export default function TrendsPage() {
 
           {/* Summary Telemetry Strip */}
           <StaggerItem className="md:col-span-12 grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-            {/* Weekly Calorie Bank â€” full-width on mobile so title never wraps */}
+            {/* Weekly Calorie Bank — full-width on mobile so title never wraps */}
             <div className="col-span-2 lg:col-span-1 macro-card-interactive bg-card border border-border/50 rounded-2xl p-3.5 sm:p-4 flex flex-col justify-between gap-2">
               <div className="flex items-center justify-between gap-2">
                 <div className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground whitespace-nowrap">
-                  <span>Weekly Calorie Bank</span>
+                  <span>Balance semanal</span>
                   <InfoPopover
-                    label="Weekly Calorie Bank"
-                    description="Tracks your cumulative calorie balance across the week so higher- and lower-intake days average out naturally."
+                    label="Balance semanal"
+                    description="Suma tu balance de calorías de la semana para que los días de más y de menos se compensen de forma natural."
                   />
                 </div>
                 <span className="lg:hidden text-[11px] font-medium text-muted-foreground tabular-nums whitespace-nowrap">
-                  Last 7D Â· {analytics.rolling7dSummary.loggedDays}/7 logged
+                  Últimos 7 d · {analytics.rolling7dSummary.loggedDays}/7 registrados
                 </span>
               </div>
               <div className="flex items-baseline justify-between gap-2">
@@ -313,21 +313,21 @@ export default function TrendsPage() {
                 </div>
                 <span className="lg:hidden text-[11px] text-muted-foreground tabular-nums">
                   {analytics.weeklyNetBalance > 0
-                    ? 'Net surplus'
+                    ? 'Superávit'
                     : analytics.weeklyNetBalance < 0
-                      ? 'Net deficit'
-                      : 'On target'}
+                      ? 'Déficit'
+                      : 'En objetivo'}
                 </span>
               </div>
               <div className="hidden lg:block text-[11px] text-muted-foreground tabular-nums">
-                Last 7D ({analytics.rolling7dSummary.loggedDays}/7 logged)
+                Últimos 7 d ({analytics.rolling7dSummary.loggedDays}/7 registrados)
               </div>
             </div>
 
             {/* Daily Avg Intake */}
             <div className="col-span-1 macro-card-interactive bg-card border border-border/50 rounded-2xl p-3.5 sm:p-4 flex flex-col justify-between gap-1.5 min-w-0">
               <div className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground truncate">
-                Daily Avg Intake
+                Media diaria
               </div>
               <div className="text-lg sm:text-xl font-bold tabular-nums text-foreground whitespace-nowrap">
                 <AnimatedNumber
@@ -337,37 +337,37 @@ export default function TrendsPage() {
                 <span className="text-xs font-normal text-muted-foreground">kcal</span>
               </div>
               <div className="text-[11px] text-muted-foreground tabular-nums truncate">
-                Target {formatInt(analytics.avgTargetCalories)} kcal
+                Objetivo {formatInt(analytics.avgTargetCalories)} kcal
               </div>
             </div>
 
-            {/* Density & Protein â€” paired cleanly beside Daily Avg Intake on mobile */}
+            {/* Density & Protein — paired cleanly beside Daily Avg Intake on mobile */}
             <div className="col-span-1 macro-card-interactive bg-card border border-border/50 rounded-2xl p-3.5 sm:p-4 flex flex-col justify-between gap-1.5 min-w-0">
               <div className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground truncate">
-                Density &amp; Protein
+                Densidad y proteína
               </div>
               <div className="text-lg sm:text-xl font-bold tabular-nums text-foreground whitespace-nowrap">
                 {analytics.proteinPerKg !== null
-                  ? `${analytics.proteinPerKg.toFixed(2)}`
-                  : 'â€”'}{' '}
+                  ? `${analytics.proteinPerKg.toFixed(2).replace('.', ',')}`
+                  : '—'}{' '}
                 <span className="text-xs font-normal text-muted-foreground">g/kg</span>
               </div>
               <div className="text-[11px] text-muted-foreground tabular-nums truncate">
-                Fiber{' '}
+                Fibra{' '}
                 {analytics.fiberPer1000Kcal !== null
-                  ? `${analytics.fiberPer1000Kcal.toFixed(1)} g / 1k`
-                  : 'â€”'}
+                  ? `${analytics.fiberPer1000Kcal.toFixed(1).replace('.', ',')} g / 1000 kcal`
+                  : '—'}
               </div>
             </div>
 
-            {/* Macro Split % â€” full-width on mobile with proportional bar & spacious 3-column breakdown */}
+            {/* Macro Split % — full-width on mobile with proportional bar & spacious 3-column breakdown */}
             <div className="col-span-2 lg:col-span-1 macro-card-interactive bg-card border border-border/50 rounded-2xl p-3.5 sm:p-4 flex flex-col justify-between gap-2.5 min-w-0">
               <div className="flex items-center justify-between gap-2">
                 <span className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
-                  Macro Split
+                  Reparto de macros
                 </span>
                 <span className="lg:hidden text-[11px] text-muted-foreground tabular-nums">
-                  Daily avg ({rangeDays}D)
+                  Media diaria ({rangeDays} d)
                 </span>
               </div>
 
@@ -422,7 +422,7 @@ export default function TrendsPage() {
                     className="text-sm font-bold whitespace-nowrap"
                     style={{ color: 'var(--macro-carbs)' }}
                   >
-                    <AnimatedNumber value={analytics.macroPct.carbs} />% C
+                    <AnimatedNumber value={analytics.macroPct.carbs} />% HC
                   </div>
                   <div className="text-[11px] text-muted-foreground whitespace-nowrap">
                     {Math.round(analytics.avgCarbs)}g/d
@@ -433,7 +433,7 @@ export default function TrendsPage() {
                     className="text-sm font-bold whitespace-nowrap"
                     style={{ color: 'var(--macro-fat)' }}
                   >
-                    <AnimatedNumber value={analytics.macroPct.fat} />% F
+                    <AnimatedNumber value={analytics.macroPct.fat} />% G
                   </div>
                   <div className="text-[11px] text-muted-foreground whitespace-nowrap">
                     {Math.round(analytics.avgFat)}g/d
@@ -454,15 +454,15 @@ export default function TrendsPage() {
                 <div className="min-w-0">
                   <div className="flex items-center gap-1.5">
                     <h2 className="text-base font-bold text-foreground tracking-tight">
-                      Weight &amp; EMA Trend
+                      Peso y tendencia
                     </h2>
                     <InfoPopover
-                      label="EMA Trend"
-                      description="Exponential Moving Average smooths daily water-weight swings to reveal your true body-weight trajectory."
+                      label="Tendencia (EMA)"
+                      description="La media móvil exponencial suaviza las oscilaciones diarias de agua para mostrar tu tendencia real de peso."
                     />
                   </div>
                   <p className="text-xs text-muted-foreground">
-                    Smoothed trend line &amp; scale weigh-ins ({rangeDays}D)
+                    Tendencia suavizada y pesos de báscula ({rangeDays} d)
                   </p>
                 </div>
               </div>
@@ -474,7 +474,7 @@ export default function TrendsPage() {
                   >
                     {formatWeight(adaptive.latestTrendKg, weightUnit)}
                   </div>
-                  <div className="text-[11px] text-muted-foreground">EMA trend</div>
+                  <div className="text-[11px] text-muted-foreground">Tendencia</div>
                 </div>
               )}
             </div>
@@ -498,16 +498,16 @@ export default function TrendsPage() {
                 <div className="min-w-0">
                   <div className="flex items-center gap-1.5">
                     <h2 className="text-base font-bold text-foreground tracking-tight">
-                      Observed TDEE
+                      Gasto observado (TDEE)
                     </h2>
                     <InfoPopover
-                      label="Observed TDEE"
-                      description="Your real-world daily calorie burn calculated from your logged intake and body-weight trend over time."
+                      label="Gasto observado (TDEE)"
+                      description="Tu gasto calórico diario real, calculado a partir de lo que registras y de la tendencia de tu peso."
                       align="right"
                     />
                   </div>
                   <p className="text-xs text-muted-foreground">
-                    Rolling 21-day expenditure estimate
+                    Estimación del gasto de los últimos 21 días
                   </p>
                 </div>
               </div>
@@ -517,7 +517,7 @@ export default function TrendsPage() {
                     {formatInt(adaptive.observedTdee)}{' '}
                     <span className="text-[11px] font-normal text-muted-foreground">kcal</span>
                   </div>
-                  <div className="text-[11px] text-muted-foreground">Observed</div>
+                  <div className="text-[11px] text-muted-foreground">Observado</div>
                 </div>
               )}
             </div>
@@ -536,17 +536,17 @@ export default function TrendsPage() {
                 </div>
                 <div className="min-w-0">
                   <h2 className="text-base font-bold text-foreground tracking-tight">
-                    Intake History
+                    Historial de ingesta
                   </h2>
                   <p className="text-xs text-muted-foreground">
-                    Daily intake vs cycling-aware target ({rangeDays}D)
+                    Ingesta diaria frente a objetivo ({rangeDays} d)
                   </p>
                 </div>
               </div>
 
               <SegmentedControl
                 role="group"
-                ariaLabel="Intake chart display mode"
+                ariaLabel="Modo de la gráfica de ingesta"
                 value={intakeMode}
                 onChange={(next) => {
                   triggerHaptic(6);

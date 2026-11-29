@@ -81,7 +81,7 @@ export function UndoToast() {
       ariaNotify?: (message: string, options?: { priority?: "normal" | "high" }) => void;
     };
     if (typeof docWithAriaNotify.ariaNotify === "function") {
-      docWithAriaNotify.ariaNotify(`${undoToast.message}. Actions available`);
+      docWithAriaNotify.ariaNotify(`${undoToast.message}. Acciones disponibles`);
     }
 
     return () => {
@@ -112,7 +112,7 @@ export function UndoToast() {
   return (
     <div
       role="region"
-      aria-label="Notifications"
+      aria-label="Notificaciones"
       className={`fixed inset-x-0 lg:left-[220px] z-50 flex justify-center px-4 pointer-events-none ${
         hasQuickSearchBar
           ? "bottom-[calc(8.75rem+env(safe-area-inset-bottom))] lg:bottom-6"
@@ -120,7 +120,7 @@ export function UndoToast() {
       }`}
     >
       <div className="sr-only" aria-live="polite" aria-atomic="true">
-        {undoToast ? `${undoToast.message}. Actions available` : ""}
+        {undoToast ? `${undoToast.message}. Acciones disponibles` : ""}
       </div>
 
       <AnimatePresence>
@@ -152,17 +152,17 @@ export function UndoToast() {
                 <button
                   type="button"
                   onClick={() => void handleUndo()}
-                  aria-label="Undo"
+                  aria-label="Deshacer"
                   className="touch-target inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full liquid-pill-primary text-xs font-semibold"
                 >
                   <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
-                  <span>Undo</span>
+                  <span>Deshacer</span>
                 </button>
 
                 <button
                   type="button"
                   onClick={dismissUndoToast}
-                  aria-label="Dismiss notification"
+                  aria-label="Descartar notificación"
                   className="touch-target tactile-press p-1.5 rounded-full text-muted-foreground hover:text-foreground hover:bg-surface-sub"
                 >
                   <X className="w-3.5 h-3.5" aria-hidden="true" />

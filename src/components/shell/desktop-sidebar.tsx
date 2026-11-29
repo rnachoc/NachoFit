@@ -33,13 +33,13 @@ interface SidebarNavItem {
 }
 
 const SIDEBAR_ITEMS: SidebarNavItem[] = [
-  { label: "Dashboard", href: "/", icon: LayoutGrid },
-  { label: "Food Log", href: "/log", icon: Apple },
+  { label: "Inicio", href: "/", icon: LayoutGrid },
+  { label: "Diario", href: "/log", icon: Apple },
   { label: "Plan", href: "/plan", icon: CalendarRange },
   { label: "Entreno", href: "/entreno", icon: Dumbbell },
-  { label: "Trends", href: "/trends", icon: TrendingUp },
-  { label: "Recipes", href: "/recipes", icon: UtensilsCrossed },
-  { label: "Settings", href: "/settings", icon: Settings },
+  { label: "Tendencias", href: "/trends", icon: TrendingUp },
+  { label: "Recetas", href: "/recipes", icon: UtensilsCrossed },
+  { label: "Ajustes", href: "/settings", icon: Settings },
 ];
 
 export function DesktopSidebar({
@@ -79,7 +79,7 @@ export function DesktopSidebar({
   return (
     <aside
       data-testid="desktop-sidebar"
-      aria-label="Primary Navigation"
+      aria-label="Navegación principal"
       style={{ viewTransitionName: "desktop-sidebar" }}
       className="hidden lg:flex lg:flex-col lg:w-[228px] lg:shrink-0 lg:sticky lg:top-3 lg:m-3 lg:h-[calc(100dvh-1.5rem)] rounded-3xl surface-floating-bar px-3.5 py-5 justify-between gap-5"
     >
@@ -91,14 +91,14 @@ export function DesktopSidebar({
           className="group flex items-center gap-2.5 px-2 py-1.5 rounded-2xl hover:bg-surface-sub/60 transition-colors"
         >
           <span className="w-8 h-8 rounded-full liquid-pill-primary flex items-center justify-center text-xs font-bold tracking-tight shrink-0 transition-transform duration-300 group-hover:scale-105">
-            oC
+            NF
           </span>
           <div className="min-w-0">
             <div className="text-sm font-bold tracking-tight text-foreground leading-none">
-              openCalory
+              Nacho Fit
             </div>
             <div className="text-[11px] text-muted-foreground mt-0.5 truncate">
-              Calibration Cockpit
+              Nutrición y entreno
             </div>
           </div>
         </Link>
@@ -114,11 +114,11 @@ export function DesktopSidebar({
             whileHover={{ scale: 1.02, y: -1 }}
             whileTap={{ scale: 0.96 }}
             transition={SPRING_SNAPPY}
-            aria-label="Open quick actions"
+            aria-label="Abrir acciones rápidas"
             className="group w-full h-10 px-4 rounded-full liquid-pill-primary text-xs font-semibold flex items-center justify-center gap-2"
           >
             <Plus className="w-4 h-4 stroke-[2.5] transition-transform duration-300 group-hover:rotate-90" aria-hidden="true" />
-            <span>Log Food</span>
+            <span>Registrar comida</span>
           </motion.button>
 
           <motion.button
@@ -130,11 +130,11 @@ export function DesktopSidebar({
             whileHover={{ scale: 1.015 }}
             whileTap={{ scale: 0.98 }}
             transition={SPRING_SNAPPY}
-            aria-label="Search for a food"
+            aria-label="Buscar un alimento"
             className="w-full h-9 px-3 rounded-full liquid-input-well text-muted-foreground hover:text-foreground text-xs flex items-center gap-2 transition-colors"
           >
             <Search className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-            <span className="flex-1 text-left truncate font-medium">Search foods</span>
+            <span className="flex-1 text-left truncate font-medium">Buscar alimentos</span>
             <kbd
               onClick={(e) => {
                 e.stopPropagation();
@@ -157,11 +157,11 @@ export function DesktopSidebar({
               whileHover={{ scale: 1.02, y: -1 }}
               whileTap={{ scale: 0.96 }}
               transition={SPRING_SNAPPY}
-              aria-label="Open barcode camera"
+              aria-label="Abrir cámara de código de barras"
               className="h-8 px-2.5 rounded-full liquid-pill-glass text-muted-foreground hover:text-foreground text-[11px] font-medium flex items-center justify-center gap-1.5"
             >
               <ScanBarcode className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-              <span>Barcode</span>
+              <span>Código</span>
             </motion.button>
             <motion.button
               type="button"
@@ -172,17 +172,17 @@ export function DesktopSidebar({
               whileHover={{ scale: 1.02, y: -1 }}
               whileTap={{ scale: 0.96 }}
               transition={SPRING_SNAPPY}
-              aria-label="Open photo scanner"
+              aria-label="Abrir escáner de fotos"
               className="h-8 px-2.5 rounded-full liquid-pill-glass text-foreground text-[11px] font-semibold flex items-center justify-center gap-1.5"
             >
               <Sparkles className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-              <span>AI Scan</span>
+              <span>Foto IA</span>
             </motion.button>
           </div>
         </div>
 
         {/* Navigation Links with Shared-Element Gliding Active Pill */}
-        <nav aria-label="Sidebar Navigation" className="space-y-1">
+        <nav aria-label="Navegación lateral" className="space-y-1">
           {SIDEBAR_ITEMS.map((item) => {
             const Icon = item.icon;
             const active = isItemActive(item.href);
@@ -231,7 +231,7 @@ export function DesktopSidebar({
         transition={SPRING_SNAPPY}
         className="w-full px-3.5 py-2 rounded-full liquid-pill-glass text-[11px] text-muted-foreground hover:text-foreground flex items-center justify-between"
       >
-        <span>Command Menu</span>
+        <span>Menú de comandos</span>
         <span className="font-mono text-[10px]">⌘K</span>
       </motion.button>
     </aside>

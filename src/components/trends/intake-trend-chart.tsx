@@ -51,14 +51,14 @@ export function IntakeTrendChart({ days, mode, className = '' }: IntakeTrendChar
   if (!anyLogged) {
     return (
       <p className={`text-sm text-muted-foreground ${className}`}>
-        No logged days in this range yet. Your intake columns will appear once you log food.
+        Aún no hay días registrados en este periodo. Las columnas aparecerán cuando registres comida.
       </p>
     );
   }
 
   const loggedDays = clean.filter((d) => d.logged);
   const avg = loggedDays.reduce((s, d) => s + num(d.calories), 0) / loggedDays.length;
-  const summary = `${mode === 'calories' ? 'Daily calories' : 'Daily macros'} over ${clean.length} days, ${loggedDays.length} logged, averaging ${formatInt(avg)} kcal on logged days.`;
+  const summary = `${mode === 'calories' ? 'Calorías diarias' : 'Macros diarios'} en ${clean.length} días, ${loggedDays.length} registrados, media de ${formatInt(avg)} kcal en días registrados.`;
   const a = scrub.active !== null ? clean[scrub.active] : null;
   const ticks = [0, geo.yMax / 2, geo.yMax];
   const baseY = VB_H - geo.plotB;
@@ -165,7 +165,7 @@ export function IntakeTrendChart({ days, mode, className = '' }: IntakeTrendChar
       </div>
       <div className="mt-1 flex flex-wrap items-center gap-3 text-[11px] text-muted-foreground">
         <span className="inline-flex items-center gap-1">
-          <span className="inline-block h-0.5 w-3" style={{ background: 'currentColor' }} /> Daily target
+          <span className="inline-block h-0.5 w-3" style={{ background: 'currentColor' }} /> Objetivo diario
         </span>
         {mode === 'macros' && (
           <>
@@ -174,21 +174,21 @@ export function IntakeTrendChart({ days, mode, className = '' }: IntakeTrendChar
                 className="inline-block h-2 w-2 rounded-xs"
                 style={{ background: 'var(--macro-protein)' }}
               />{' '}
-              Protein
+              Proteínas
             </span>
             <span className="inline-flex items-center gap-1">
               <span
                 className="inline-block h-2 w-2 rounded-xs"
                 style={{ background: 'var(--macro-carbs)' }}
               />{' '}
-              Carbs
+              Hidratos
             </span>
             <span className="inline-flex items-center gap-1">
               <span
                 className="inline-block h-2 w-2 rounded-xs"
                 style={{ background: 'var(--macro-fat)' }}
               />{' '}
-              Fat
+              Grasas
             </span>
           </>
         )}
@@ -198,11 +198,11 @@ export function IntakeTrendChart({ days, mode, className = '' }: IntakeTrendChar
           {a.date} ·{' '}
           {a.logged ? (
             <>
-              {formatInt(num(a.calories))} kcal (target {formatInt(num(a.targetCalories))}) · P{' '}
-              {Math.round(num(a.protein))}g · C {Math.round(num(a.carbs))}g · F {Math.round(num(a.fat))}g
+              {formatInt(num(a.calories))} kcal (objetivo {formatInt(num(a.targetCalories))}) · P{' '}
+              {Math.round(num(a.protein))}g · H {Math.round(num(a.carbs))}g · G {Math.round(num(a.fat))}g
             </>
           ) : (
-            <>not logged (target {formatInt(num(a.targetCalories))} kcal)</>
+            <>sin registro (objetivo {formatInt(num(a.targetCalories))} kcal)</>
           )}
         </div>
       )}
@@ -213,7 +213,7 @@ export function IntakeTrendChart({ days, mode, className = '' }: IntakeTrendChar
         onBlur={scrub.onBlur}
         className="sr-only focus:not-sr-only focus:mt-1 focus:text-xs focus:text-muted-foreground"
       >
-        {summary} Use left and right arrow keys to read each day.
+        {summary} Usa las flechas izquierda y derecha para recorrer los días.
       </div>
     </div>
   );

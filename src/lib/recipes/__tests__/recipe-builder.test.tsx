@@ -321,17 +321,17 @@ describe('Recipe Builder, Date Copy & Unified Log Views', () => {
       render(React.createElement(MealSlotsView));
 
       // No Breakfast / Lunch / Dinner / Snacks headings anywhere
-      expect(screen.getByText('Logged Entries')).toBeInTheDocument();
+      expect(screen.getByText('Registros')).toBeInTheDocument();
       expect(screen.queryByText('Breakfast')).not.toBeInTheDocument();
       expect(screen.queryByText('Lunch')).not.toBeInTheDocument();
       expect(screen.queryByText('Dinner')).not.toBeInTheDocument();
       expect(screen.queryByText('Snacks')).not.toBeInTheDocument();
 
-      // Check "Copy Yesterday" button is present (after useLiveQuery resolves)
-      const copyBtn = await screen.findByRole('button', { name: /^copy yesterday$/i });
+      // Check "Copiar ayer" button is present (after useLiveQuery resolves)
+      const copyBtn = await screen.findByRole('button', { name: /^Copiar ayer$/i });
       expect(copyBtn).toBeInTheDocument();
 
-      // Click "Copy Yesterday"
+      // Click "Copiar ayer"
       await act(async () => {
         fireEvent.click(copyBtn);
       });
@@ -348,12 +348,12 @@ describe('Recipe Builder, Date Copy & Unified Log Views', () => {
       });
 
       // Test + Add button triggers openSheet('search')
-      const addFoodBtn = screen.getByRole('button', { name: /add food/i });
+      const addFoodBtn = screen.getByRole('button', { name: /Añadir alimento/i });
       fireEvent.click(addFoodBtn);
       expect(useLoggerStore.getState().activeSheet).toBe('search');
 
       // Test delete entry
-      const deleteBtn = screen.getByRole('button', { name: /delete greek yogurt/i });
+      const deleteBtn = screen.getByRole('button', { name: /borrar greek yogurt/i });
       await act(async () => {
         fireEvent.click(deleteBtn);
       });
@@ -368,12 +368,12 @@ describe('Recipe Builder, Date Copy & Unified Log Views', () => {
       render(React.createElement(LogPage));
 
       // Click previous day
-      const prevBtn = screen.getByRole('button', { name: /previous day/i });
+      const prevBtn = screen.getByRole('button', { name: /Día anterior/i });
       fireEvent.click(prevBtn);
       expect(useLoggerStore.getState().activeDate).toBe('2026-11-13');
 
       // Click next day
-      const nextBtn = screen.getByRole('button', { name: /next day/i });
+      const nextBtn = screen.getByRole('button', { name: /Día siguiente/i });
       fireEvent.click(nextBtn);
       expect(useLoggerStore.getState().activeDate).toBe('2026-11-14');
     });
@@ -397,15 +397,15 @@ describe('Recipe Builder, Date Copy & Unified Log Views', () => {
       expect(dialog).toBeInTheDocument();
 
       // Enter recipe name
-      const nameInput = screen.getByPlaceholderText(/recipe title/i);
+      const nameInput = screen.getByPlaceholderText(/nombre \(p\. ej\./i);
       fireEvent.change(nameInput, { target: { value: 'Avocado Toast' } });
 
       // Add a manual ingredient
-      const ingNameInput = screen.getByPlaceholderText(/ingredient name/i);
-      const ingGramsInput = screen.getByPlaceholderText(/weight \(g\)/i);
-      const ingCalsInput = screen.getByPlaceholderText(/calories/i);
-      const ingProteinInput = screen.getByPlaceholderText(/protein/i);
-      const addIngBtn = screen.getByRole('button', { name: /add ingredient/i });
+      const ingNameInput = screen.getByPlaceholderText(/Ingrediente/i);
+      const ingGramsInput = screen.getByPlaceholderText(/Peso \(g\)/i);
+      const ingCalsInput = screen.getByPlaceholderText(/Calorías/i);
+      const ingProteinInput = screen.getByPlaceholderText(/Proteínas/i);
+      const addIngBtn = screen.getByRole('button', { name: /Añadir ingrediente/i });
 
       fireEvent.change(ingNameInput, { target: { value: 'Sourdough Bread' } });
       fireEvent.change(ingGramsInput, { target: { value: '50' } });
@@ -417,7 +417,7 @@ describe('Recipe Builder, Date Copy & Unified Log Views', () => {
       expect(screen.getByText('Sourdough Bread')).toBeInTheDocument();
 
       // Click Save Recipe
-      const saveBtn = screen.getByRole('button', { name: /save recipe/i });
+      const saveBtn = screen.getByRole('button', { name: /Guardar receta/i });
       await act(async () => {
         fireEvent.click(saveBtn);
       });
@@ -471,7 +471,7 @@ describe('Recipe Builder, Date Copy & Unified Log Views', () => {
       });
 
       // Clicking Log on card opens RecipePortionPickerModal instead of immediately logging 1 serving
-      const logBtn = screen.getByRole('button', { name: /log protein shake/i });
+      const logBtn = screen.getByRole('button', { name: /registrar protein shake/i });
       await act(async () => {
         fireEvent.click(logBtn);
       });
@@ -480,10 +480,10 @@ describe('Recipe Builder, Date Copy & Unified Log Views', () => {
       const pickerDialog = await screen.findByRole('dialog');
       expect(pickerDialog).toBeInTheDocument();
       fireEvent.click(screen.getByRole('button', { name: /^1\.5x$/i }));
-      const noteInput = screen.getByPlaceholderText(/note/i);
+      const noteInput = screen.getByPlaceholderText(/nota/i);
       fireEvent.change(noteInput, { target: { value: 'Post-workout shake' } });
 
-      const confirmLogBtn = screen.getByRole('button', { name: /^log recipe$/i });
+      const confirmLogBtn = screen.getByRole('button', { name: /^Registrar receta$/i });
       await act(async () => {
         fireEvent.click(confirmLogBtn);
       });
@@ -501,7 +501,7 @@ describe('Recipe Builder, Date Copy & Unified Log Views', () => {
       });
 
       // Delete recipe
-      const deleteRecipeBtn = screen.getByRole('button', { name: /delete recipe protein shake/i });
+      const deleteRecipeBtn = screen.getByRole('button', { name: /borrar receta protein shake/i });
       await act(async () => {
         fireEvent.click(deleteRecipeBtn);
       });
@@ -621,60 +621,60 @@ describe('Recipe Builder, Date Copy & Unified Log Views', () => {
       );
 
       // Enter recipe name and 2 servings, switch to per100g
-      fireEvent.change(screen.getByPlaceholderText(/recipe title/i), {
+      fireEvent.change(screen.getByPlaceholderText(/nombre \(p\. ej\./i), {
         target: { value: 'High Fiber Chicken Adobo' },
       });
-      fireEvent.click(screen.getByRole('button', { name: /per 100g/i }));
+      fireEvent.click(screen.getByRole('button', { name: /Por 100 g/i }));
 
       // Search foodsCache custom food via ingredient search
-      const searchInput = screen.getByPlaceholderText(/search foods to add as ingredient/i);
+      const searchInput = screen.getByPlaceholderText(/busca un alimento para añadirlo/i);
       fireEvent.change(searchInput, { target: { value: 'Secret Adobo' } });
 
       const cachedResult = await screen.findByText('Secret Adobo Sauce');
       fireEvent.click(cachedResult);
 
       // Add manual ingredient with Fiber (g)
-      fireEvent.change(screen.getByPlaceholderText(/ingredient name/i), {
+      fireEvent.change(screen.getByPlaceholderText(/Ingrediente/i), {
         target: { value: 'Chia Seeds' },
       });
-      fireEvent.change(screen.getByPlaceholderText(/weight \(g\)/i), {
+      fireEvent.change(screen.getByPlaceholderText(/Peso \(g\)/i), {
         target: { value: '100' },
       });
-      fireEvent.change(screen.getByPlaceholderText(/calories/i), {
+      fireEvent.change(screen.getByPlaceholderText(/Calorías/i), {
         target: { value: '450' },
       });
-      fireEvent.change(screen.getByPlaceholderText(/protein/i), {
+      fireEvent.change(screen.getByPlaceholderText(/Proteínas/i), {
         target: { value: '16' },
       });
-      fireEvent.change(screen.getByPlaceholderText(/carbs/i), {
+      fireEvent.change(screen.getByPlaceholderText(/Hidratos/i), {
         target: { value: '42' },
       });
-      fireEvent.change(screen.getByPlaceholderText(/fat/i), {
+      fireEvent.change(screen.getByPlaceholderText(/Grasas/i), {
         target: { value: '30' },
       });
-      const fiberInput = screen.getByLabelText(/fiber/i);
+      const fiberInput = screen.getByLabelText(/Fibra/i);
       fireEvent.change(fiberInput, { target: { value: '34' } });
-      fireEvent.click(screen.getByRole('button', { name: /add ingredient/i }));
+      fireEvent.click(screen.getByRole('button', { name: /Añadir ingrediente/i }));
 
       // Total raw weight is 200g (100g sauce + 100g chia), total calories = 600, total fiber = 36g
-      expect(screen.getByText(/200g total weight/i)).toBeInTheDocument();
+      expect(screen.getByText(/200 g de peso total/i)).toBeInTheDocument();
 
       // Enable Override Cooked Weight (meal prep yield)
       const cookedToggle = screen.getByRole('switch', {
-        name: /override cooked weight/i,
+        name: /usar peso cocinado/i,
       });
       fireEvent.click(cookedToggle);
 
-      const cookedInput = screen.getByLabelText(/^cooked weight \(g\)$/i);
+      const cookedInput = screen.getByLabelText(/^Peso cocinado \(g\)$/i);
       fireEvent.change(cookedInput, { target: { value: '150' } });
 
-      // Yield readout: 150g cooked / 200g raw Â· 75% yield
-      expect(screen.getByText(/150g cooked \/ 200g raw/i)).toBeInTheDocument();
-      expect(screen.getByText(/75% yield/i)).toBeInTheDocument();
+      // Yield readout: 150 g cocinado / 200 g crudo · 75% de rendimiento
+      expect(screen.getByText(/150 g cocinado \/ 200 g crudo/i)).toBeInTheDocument();
+      expect(screen.getByText(/75% de rendimiento/i)).toBeInTheDocument();
 
       // Save recipe and verify cookedWeightGrams and fiber persisted
       await act(async () => {
-        fireEvent.click(screen.getByRole('button', { name: /save recipe/i }));
+        fireEvent.click(screen.getByRole('button', { name: /Guardar receta/i }));
       });
 
       await waitFor(() => {
@@ -734,7 +734,7 @@ describe('Recipe Builder, Date Copy & Unified Log Views', () => {
 
       // Switch to Custom Foods tab
       const customFoodsTab = screen.getByRole('tab', {
-        name: /custom foods/i,
+        name: /^alimentos/i,
       });
       fireEvent.click(customFoodsTab);
       expect(customFoodsTab).toHaveAttribute('aria-selected', 'true');
@@ -748,7 +748,7 @@ describe('Recipe Builder, Date Copy & Unified Log Views', () => {
 
       // Pin Homemade Protein Granola
       const pinBtn = screen.getByRole('button', {
-        name: /pin homemade protein granola/i,
+        name: /fijar homemade protein granola/i,
       });
       await act(async () => {
         fireEvent.click(pinBtn);
@@ -760,7 +760,7 @@ describe('Recipe Builder, Date Copy & Unified Log Views', () => {
 
       // 1-tap Log Homemade Protein Granola
       const logBtn = screen.getByRole('button', {
-        name: /^log homemade protein granola$/i,
+        name: /^registrar homemade protein granola$/i,
       });
       await act(async () => {
         fireEvent.click(logBtn);
@@ -774,7 +774,7 @@ describe('Recipe Builder, Date Copy & Unified Log Views', () => {
 
       // Delete Choco Whey Pack and test Undo
       const deleteBtn = screen.getByRole('button', {
-        name: /delete choco whey pack/i,
+        name: /borrar choco whey pack/i,
       });
       await act(async () => {
         fireEvent.click(deleteBtn);
@@ -821,7 +821,7 @@ describe('Recipe Builder, Date Copy & Unified Log Views', () => {
       expect(screen.getByText('Seeded Chicken Breast')).toBeInTheDocument();
 
       // Closing modal clears recipeSeedIngredients
-      fireEvent.click(screen.getByRole('button', { name: /close dialog/i }));
+      fireEvent.click(screen.getByRole('button', { name: /Cerrar/i }));
       expect(useLoggerStore.getState().recipeSeedIngredients).toBeNull();
     });
 
@@ -834,11 +834,11 @@ describe('Recipe Builder, Date Copy & Unified Log Views', () => {
       );
 
       // Add a manual ingredient with 100g, 389 kcal, 16.9g protein, 66.3g carbs, 6.9g fat
-      const ingNameInput = screen.getByPlaceholderText(/ingredient name/i);
-      const ingGramsInput = screen.getByPlaceholderText(/weight \(g\)/i);
-      const ingCalsInput = screen.getByPlaceholderText(/calories/i);
-      const ingProteinInput = screen.getByPlaceholderText(/protein/i);
-      const addIngBtn = screen.getByRole('button', { name: /add ingredient/i });
+      const ingNameInput = screen.getByPlaceholderText(/Ingrediente/i);
+      const ingGramsInput = screen.getByPlaceholderText(/Peso \(g\)/i);
+      const ingCalsInput = screen.getByPlaceholderText(/Calorías/i);
+      const ingProteinInput = screen.getByPlaceholderText(/Proteínas/i);
+      const addIngBtn = screen.getByRole('button', { name: /Añadir ingrediente/i });
 
       fireEvent.change(ingNameInput, { target: { value: 'Rolled Oats' } });
       fireEvent.change(ingGramsInput, { target: { value: '100' } });
@@ -935,18 +935,18 @@ describe('Recipe Builder, Date Copy & Unified Log Views', () => {
       );
 
       // Switch basis to per100g
-      const per100gBtn = screen.getByRole('button', { name: /per 100g/i });
+      const per100gBtn = screen.getByRole('button', { name: /Por 100 g/i });
       fireEvent.click(per100gBtn);
 
       // Search and add Large Egg
-      const searchInput = screen.getByPlaceholderText(/search foods to add as ingredient/i);
+      const searchInput = screen.getByPlaceholderText(/busca un alimento para añadirlo/i);
       fireEvent.change(searchInput, { target: { value: 'Egg' } });
 
       const foodResult = await screen.findByText('Large Egg');
       fireEvent.click(foodResult);
 
       // The modal should display 50g total weight for 1 egg (not 1g!)
-      expect(screen.getByText(/50g total weight/i)).toBeInTheDocument();
+      expect(screen.getByText(/50 g de peso total/i)).toBeInTheDocument();
 
       // And preview per 100g should be realistic (~144 kcal for 100g of egg, not 7200 kcal!)
       expect(screen.getByText(/144/)).toBeInTheDocument();

@@ -95,10 +95,11 @@ export async function POST(request: Request) {
 
   const promptText = [
     'Output JSON immediately without extended thinking.',
-    `Generate 3 to 4 practical, delicious whole-food and Filipino-friendly meal ideas tailored to fit this remaining daily macro budget: ${safeRemaining.calories} kcal, ${safeRemaining.protein}g protein, ${safeRemaining.carbs}g carbs, ${safeRemaining.fat}g fat, ${safeRemaining.fiber}g fiber.`,
+    `Generate 3 to 4 practical, delicious whole-food meal ideas in Spanish-style home cooking (cocina casera española / mediterránea) tailored to fit this remaining daily macro budget: ${safeRemaining.calories} kcal, ${safeRemaining.protein}g protein, ${safeRemaining.carbs}g carbs, ${safeRemaining.fat}g fat, ${safeRemaining.fiber}g fiber.`,
     trimmedPreference
       ? `USER PREFERENCE / PANTRY NOTES (honor closely): "${trimmedPreference}".`
-      : 'Include a practical mix of high-protein lutong bahay / Filipino-friendly staples and quick whole-food meals.',
+      : 'Include a practical mix of high-protein Spanish/Mediterranean home-cooking staples and quick whole-food meals.',
+    'Write all meal titles, descriptions and ingredient names in Spanish (Spain).',
     'Decompose each meal idea into non-overlapping whole-food/ingredient components with realistic gram weights so the summed items closely fit the remaining macro budget.',
     'For each idea provide: title (non-empty string), prepMinutes (number >= 0), summary (short 1-sentence description), and items[] where each item MUST have name, grams (>0), per100g (calories, protein, carbs, fat, fiber in g), and microsPer100g (sodiumMg, potassiumMg, calciumMg, ironMg, magnesiumMg, zincMg, vitaminAMcg, vitaminCMg, vitaminDMcg, vitaminB6Mg, vitaminB12Mcg, folateMcg, sugarG, addedSugarG, saturatedFatG, cholesterolMg, caffeineMg, alcoholG per 100g).',
     'Always estimate non-zero vitamins, minerals, and extended nutrients (sugarG, addedSugarG, saturatedFatG, cholesterolMg, caffeineMg, alcoholG) in microsPer100g; only omit keys equal to 0.',

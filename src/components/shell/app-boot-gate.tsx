@@ -29,7 +29,7 @@ export function AppBootGate({ children, forceGate = false }: AppBootGateProps) {
   const [phase, setPhase] = useState<BootPhase>(
     bypassInTests ? "ready" : "checking"
   );
-  const [statusLabel, setStatusLabel] = useState("Checking Cloud Sync...");
+  const [statusLabel, setStatusLabel] = useState("Comprobando sincronización…");
   const timersRef = useRef<Array<ReturnType<typeof setTimeout>>>([]);
   const isMountedRef = useRef(true);
 
@@ -97,7 +97,7 @@ export function AppBootGate({ children, forceGate = false }: AppBootGateProps) {
       if (typeof navigator !== "undefined" && navigator.onLine === false) {
         await waitMinHold();
         if (!isMountedRef.current) return;
-        revealApp("Offline Â· Local Mode");
+        revealApp("Sin conexión · Modo local");
         return;
       }
 
@@ -113,7 +113,7 @@ export function AppBootGate({ children, forceGate = false }: AppBootGateProps) {
           // Server error or unavailable -> allow local-first access
           await waitMinHold();
           if (!isMountedRef.current) return;
-          revealApp("Local Workspace Ready");
+          revealApp("Listo (modo local)");
           return;
         }
 
@@ -127,19 +127,19 @@ export function AppBootGate({ children, forceGate = false }: AppBootGateProps) {
 
         if (data.authRequired && !data.authenticated) {
           useLoggerStore.getState().setSyncAuthLocked(true);
-          setStatusLabel("Passphrase Required");
+          setStatusLabel("Clave requerida");
           setPhase("locked");
           return;
         }
 
         useLoggerStore.getState().setSyncAuthLocked(false);
-        revealApp(data.authRequired ? "Cloud Sync Verified" : "Ready");
+        revealApp(data.authRequired ? "Sincronización verificada" : "Listo");
       } catch {
         clearTimeout(timeoutId);
         await waitMinHold();
         if (!isMountedRef.current) return;
         // Network unreachable / timeout -> offline-first local mode
-        revealApp("Offline Â· Local Mode");
+        revealApp("Sin conexión · Modo local");
       }
     }
 
@@ -160,7 +160,7 @@ export function AppBootGate({ children, forceGate = false }: AppBootGateProps) {
     if (isCloudSyncEnabled()) {
       void syncWithCentralDb(db).catch(() => {});
     }
-    revealApp("Cloud Sync Verified");
+    revealApp("Sincronización verificada");
   }, [revealApp]);
 
   const shouldRenderPage = phase === "revealing" || phase === "ready";

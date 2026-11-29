@@ -97,7 +97,7 @@ function MicroRow({
           className="macro-progress w-full h-1.5 block"
           max={100}
           value={safePercent}
-          aria-label={`${item.name} RDA progress`}
+          aria-label={`Progreso de ${item.name} (CDR)`}
           style={
             {
               '--progress-bar-fill': fillColor,
@@ -170,24 +170,24 @@ export function MicronutrientPanel({
 
   return (
     <section
-      aria-label="Micronutrient Targets"
+      aria-label="Objetivos de micronutrientes"
       className={`bg-card border border-border/50 rounded-2xl p-4 sm:p-5 space-y-3.5 ${className}`}
     >
       {/* Header bar */}
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
           <h2 className="text-base font-bold tracking-tight text-foreground">
-            Micronutrient Targets
+            Objetivos de micronutrientes
           </h2>
           <p className="text-xs text-muted-foreground tabular-nums">
-            {metCount}/{microList.length} targets on track
+            {metCount}/{microList.length} objetivos cumplidos
           </p>
         </div>
 
         {hasWeekly && (
           <SegmentedControl
             role="group"
-            ariaLabel="Micronutrient time window"
+            ariaLabel="Periodo de micronutrientes"
             value={effectiveWindow}
             onChange={(next) => {
               triggerHaptic(6);
@@ -196,8 +196,8 @@ export function MicronutrientPanel({
             className="bg-surface-sub p-0.5"
             buttonClassName="text-[11px] px-2.5 py-1"
             options={[
-              { value: 'today', label: 'Today' },
-              { value: '7d', label: '7D Avg' },
+              { value: 'today', label: 'Hoy' },
+              { value: '7d', label: 'Media 7 d' },
             ]}
           />
         )}
@@ -206,7 +206,7 @@ export function MicronutrientPanel({
       {/* Full-Width Segmented Filter Pills */}
       <SegmentedControl
         role="group"
-        ariaLabel="Micronutrient category filter"
+        ariaLabel="Filtro de categoría"
         value={activeTab}
         onChange={(next) => {
           triggerHaptic(6);
@@ -215,10 +215,10 @@ export function MicronutrientPanel({
         className="w-full flex bg-surface-sub p-0.5"
         buttonClassName="flex-1 min-w-0 text-[11px] px-1.5 sm:px-2.5 py-1.5 whitespace-nowrap"
         options={[
-          { value: 'all', label: `All (${microList.length})` },
-          { value: 'minerals', label: 'Minerals' },
-          { value: 'vitamins', label: 'Vitamins' },
-          { value: 'extended', label: 'Extended' },
+          { value: 'all', label: `Todos (${microList.length})` },
+          { value: 'minerals', label: 'Minerales' },
+          { value: 'vitamins', label: 'Vitaminas' },
+          { value: 'extended', label: 'Otros' },
         ]}
       />
 
@@ -226,7 +226,7 @@ export function MicronutrientPanel({
       <div key={`${activeTab}-${effectiveWindow}`} className="animate-panel-switch">
         {filteredList.length === 0 ? (
           <div className="text-center py-4 text-xs text-muted-foreground">
-            No micronutrients tracked for this category.
+            No hay micronutrientes en esta categoría.
           </div>
         ) : (
           <>
@@ -282,8 +282,8 @@ export function MicronutrientPanel({
         >
           <span>
             {isExpanded
-              ? 'Show Less'
-              : `Show All ${filteredList.length} Micronutrients`}
+              ? 'Ver menos'
+              : `Ver los ${filteredList.length} micronutrientes`}
           </span>
           <ChevronDown
             className={`w-3.5 h-3.5 transition-transform duration-200 ${
@@ -299,7 +299,7 @@ export function MicronutrientPanel({
         nutrientKey={selectedMetric?.key ?? ''}
         nutrientLabel={selectedMetric?.name ?? ''}
         unit={selectedMetric?.unit ?? ''}
-        windowLabel={effectiveWindow === '7d' ? 'Last 7 Days' : 'Today'}
+        windowLabel={effectiveWindow === '7d' ? 'Últimos 7 días' : 'Hoy'}
         logs={contributorLogs}
         onClose={() => setSelectedMetric(null)}
       />

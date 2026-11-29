@@ -635,10 +635,10 @@ export function RecipeBuilderModal({
             </div>
             <div>
               <h2 id="recipe-builder-title" className="text-sm font-bold text-foreground">
-                {initialRecipe ? 'Edit Recipe' : 'New Custom Recipe'}
+                {initialRecipe ? 'Editar receta' : 'Nueva receta'}
               </h2>
               <p className="text-[11px] text-muted-foreground">
-                Composite meal with calculated offline nutrition
+                Plato compuesto con nutrición calculada
               </p>
             </div>
           </div>
@@ -650,13 +650,13 @@ export function RecipeBuilderModal({
                 className="tactile-press inline-flex items-center gap-1 px-2.5 py-1 text-[11px] font-medium rounded-full bg-surface-sub border border-border text-muted-foreground hover:text-foreground"
               >
                 <RotateCcw className="w-3 h-3" aria-hidden="true" />
-                <span>Clear draft</span>
+                <span>Vaciar borrador</span>
               </button>
             )}
             <button
               type="button"
               onClick={onClose}
-              aria-label="Close dialog"
+              aria-label="Cerrar"
               className="touch-target tactile-press p-1.5 rounded-full text-muted-foreground hover:text-foreground hover:bg-surface-sub"
             >
               <X className="w-5 h-5" aria-hidden="true" />
@@ -670,13 +670,13 @@ export function RecipeBuilderModal({
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div className="sm:col-span-2 space-y-1">
               <label htmlFor="recipe-title" className="font-semibold text-foreground">
-                Recipe Name
+                Nombre de la receta
               </label>
               <input
                 id="recipe-title"
                 type="text"
                 autoFocus
-                placeholder="Recipe title (e.g. Avocado Toast)"
+                placeholder="Nombre (p. ej. Tostada de aguacate)"
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 onBlur={() => setTouchedName(true)}
@@ -684,13 +684,13 @@ export function RecipeBuilderModal({
               />
               {touchedName && !name.trim() && (
                 <p className="text-[11px] text-[var(--neutral-over)]">
-                  Enter a recipe name to enable saving.
+                  Escribe un nombre para poder guardar.
                 </p>
               )}
             </div>
             <div className="space-y-1">
               <label htmlFor="recipe-servings" className="font-semibold text-foreground">
-                Servings
+                Raciones
               </label>
               <input
                 id="recipe-servings"
@@ -704,7 +704,7 @@ export function RecipeBuilderModal({
               />
               {isServingsInvalid && (
                 <p className="text-[11px] text-[var(--neutral-over)]">
-                  Minimum 1 serving (defaults to 1).
+                  Mínimo 1 ración (por defecto 1).
                 </p>
               )}
             </div>
@@ -712,7 +712,7 @@ export function RecipeBuilderModal({
 
           {/* Basis Toggle */}
           <div className="space-y-1.5">
-            <span className="font-semibold text-foreground">Nutrition Basis</span>
+            <span className="font-semibold text-foreground">Base nutricional</span>
             <div className="grid grid-cols-2 gap-1.5 p-1 bg-surface-sub rounded-full">
               <button
                 type="button"
@@ -723,7 +723,7 @@ export function RecipeBuilderModal({
                     : 'text-muted-foreground hover:text-foreground font-medium'
                 }`}
               >
-                Per Serving ({defaultServings} serving{defaultServings > 1 ? 's' : ''})
+                Por ración ({defaultServings} {defaultServings > 1 ? 'raciones' : 'ración'})
               </button>
               <button
                 type="button"
@@ -734,10 +734,10 @@ export function RecipeBuilderModal({
                     : 'text-muted-foreground hover:text-foreground font-medium'
                 }`}
               >
-                Per 100g (
+                Por 100 g (
                 {effectiveCookedWeightGrams
-                  ? `${effectiveCookedWeightGrams}g cooked`
-                  : `${totals.totalGrams}g total`}
+                  ? `${effectiveCookedWeightGrams} g cocinado`
+                  : `${totals.totalGrams} g en total`}
                 )
               </button>
             </div>
@@ -751,10 +751,10 @@ export function RecipeBuilderModal({
                   onClick={() => setOverrideCookedWeight((prev) => !prev)}
                   className="font-semibold text-foreground block cursor-pointer"
                 >
-                  Override Cooked Weight (meal prep yield)
+                  Usar peso cocinado (rendimiento)
                 </span>
                 <span className="text-[11px] text-muted-foreground block">
-                  Scale per-100g macros by final cooked batch weight
+                  Calcula los macros por 100 g con el peso final cocinado
                 </span>
               </div>
               <button
@@ -762,7 +762,7 @@ export function RecipeBuilderModal({
                 type="button"
                 role="switch"
                 aria-checked={overrideCookedWeight}
-                aria-label="Override Cooked Weight (meal prep yield)"
+                aria-label="Usar peso cocinado (rendimiento)"
                 onClick={() => setOverrideCookedWeight((prev) => !prev)}
                 className={`tactile-press relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors ${
                   overrideCookedWeight ? 'bg-foreground' : 'bg-card border border-border'
@@ -785,11 +785,11 @@ export function RecipeBuilderModal({
                     htmlFor="recipe-cooked-weight"
                     className="font-semibold text-foreground shrink-0"
                   >
-                    Cooked Weight (g)
+                    Peso cocinado (g)
                   </label>
                   <input
                     id="recipe-cooked-weight"
-                    aria-label="Cooked Weight (g)"
+                    aria-label="Peso cocinado (g)"
                     type="number"
                     min="1"
                     step="any"
@@ -802,11 +802,11 @@ export function RecipeBuilderModal({
                 <div className="text-[11px] text-muted-foreground tabular-nums font-medium">
                   {effectiveCookedWeightGrams && totals.totalGrams > 0 ? (
                     <span>
-                      {effectiveCookedWeightGrams}g cooked / {totals.totalGrams}g raw Â·{' '}
-                      {Math.round((effectiveCookedWeightGrams / totals.totalGrams) * 100)}% yield
+                      {effectiveCookedWeightGrams} g cocinado / {totals.totalGrams} g crudo ·{' '}
+                      {Math.round((effectiveCookedWeightGrams / totals.totalGrams) * 100)}% de rendimiento
                     </span>
                   ) : (
-                    <span>Raw batch weight: {totals.totalGrams}g</span>
+                    <span>Peso crudo total: {totals.totalGrams} g</span>
                   )}
                 </div>
               </div>
@@ -829,25 +829,25 @@ export function RecipeBuilderModal({
                 <div className="text-[var(--macro-protein)] font-semibold">
                   {previewNutrients.protein}g
                 </div>
-                <div className="text-[10px] text-muted-foreground">Pro</div>
+                <div className="text-[10px] text-muted-foreground">Prot</div>
               </div>
               <div>
                 <div className="text-[var(--macro-carbs)] font-semibold">
                   {previewNutrients.carbs}g
                 </div>
-                <div className="text-[10px] text-muted-foreground">Carb</div>
+                <div className="text-[10px] text-muted-foreground">HC</div>
               </div>
               <div>
                 <div className="text-[var(--macro-fat)] font-semibold">
                   {previewNutrients.fat}g
                 </div>
-                <div className="text-[10px] text-muted-foreground">Fat</div>
+                <div className="text-[10px] text-muted-foreground">Grasa</div>
               </div>
               <div>
                 <div className="text-[var(--macro-fiber)] font-semibold">
                   {previewNutrients.fiber}g
                 </div>
-                <div className="text-[10px] text-muted-foreground">Fib</div>
+                <div className="text-[10px] text-muted-foreground">Fibra</div>
               </div>
             </div>
           </div>
@@ -859,7 +859,7 @@ export function RecipeBuilderModal({
                 Ingredients ({ingredients.length})
               </span>
               <span className="text-muted-foreground tabular-nums text-[11px]">
-                {totals.totalGrams}g total weight
+                {totals.totalGrams} g de peso total
               </span>
             </div>
 
@@ -873,9 +873,9 @@ export function RecipeBuilderModal({
                     <div className="min-w-0 flex-1 pr-2">
                       <div className="font-medium text-foreground truncate">{ing.name}</div>
                       <div className="text-[11px] text-muted-foreground tabular-nums">
-                        {Math.round(ing.nutritionSnapshot.calories)} kcal Â·{' '}
-                        {Math.round(ing.nutritionSnapshot.protein)}P Â·{' '}
-                        {Math.round(ing.nutritionSnapshot.carbs)}C Â·{' '}
+                        {Math.round(ing.nutritionSnapshot.calories)} kcal ·{' '}
+                        {Math.round(ing.nutritionSnapshot.protein)}P ·{' '}
+                        {Math.round(ing.nutritionSnapshot.carbs)}C ·{' '}
                         {Math.round(ing.nutritionSnapshot.fat)}F
                       </div>
                     </div>
@@ -894,7 +894,7 @@ export function RecipeBuilderModal({
                       <button
                         type="button"
                         onClick={() => handleRemoveIngredient(idx)}
-                        aria-label={`Remove ${ing.name}`}
+                        aria-label={`Quitar ${ing.name}`}
                         className="touch-target macro-spring active:scale-90 p-1 rounded-full text-muted-foreground hover:text-foreground"
                       >
                         <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
@@ -905,7 +905,7 @@ export function RecipeBuilderModal({
               </div>
             ) : (
               <div className="bg-surface-sub/50 border border-dashed border-border rounded-xl p-3 text-center text-muted-foreground text-[11px]">
-                No ingredients added yet. Search foods or enter manual values below.
+                Aún no hay ingredientes. Busca alimentos o añádelos a mano abajo.
               </div>
             )}
           </div>
@@ -913,7 +913,7 @@ export function RecipeBuilderModal({
           {/* Search Full Food Database to Add */}
           <div className="space-y-2 pt-2 border-t border-border/60">
             <span className="font-semibold text-foreground">
-              Add from Food Database (Custom, Staples, USDA & OFF)
+              Añadir desde la base de alimentos (personal, básicos, USDA y OFF)
             </span>
             <div className="relative">
               <Search
@@ -922,7 +922,7 @@ export function RecipeBuilderModal({
               />
               <input
                 type="text"
-                placeholder="Search foods to add as ingredient..."
+                placeholder="Busca un alimento para añadirlo…"
                 value={searchQuery}
                 onChange={(e) => handleSearchQueryChange(e.target.value)}
                 className="w-full bg-surface-sub rounded-xl pl-8 pr-8 py-2 text-base sm:text-xs text-foreground placeholder:text-muted-foreground focus:outline-hidden focus:ring-2 focus:ring-ring"
@@ -950,7 +950,7 @@ export function RecipeBuilderModal({
                       </span>
                       {food.brand && (
                         <span className="truncate text-[10px] text-muted-foreground">
-                          Â· {food.brand}
+                          · {food.brand}
                         </span>
                       )}
                     </div>
@@ -969,18 +969,18 @@ export function RecipeBuilderModal({
             onSubmit={handleAddManualIngredient}
             className="space-y-2 pt-2 border-t border-border/60"
           >
-            <span className="font-semibold text-foreground">Or Add Manual Ingredient</span>
+            <span className="font-semibold text-foreground">O añade un ingrediente a mano</span>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
               <input
                 type="text"
-                placeholder="Ingredient name (e.g. Olive Oil)"
+                placeholder="Ingrediente (p. ej. Aceite de oliva)"
                 value={manualName}
                 onChange={(e) => setManualName(e.target.value)}
                 className="sm:col-span-2 bg-surface-sub rounded-xl px-2.5 py-2 text-base sm:text-xs text-foreground placeholder:text-muted-foreground focus:outline-hidden focus:ring-2 focus:ring-ring"
               />
               <input
                 type="number"
-                placeholder="Weight (g)"
+                placeholder="Peso (g)"
                 value={manualGrams}
                 onChange={(e) => setManualGrams(e.target.value)}
                 className="bg-surface-sub rounded-xl px-2.5 py-2 text-base sm:text-xs text-foreground placeholder:text-muted-foreground focus:outline-hidden focus:ring-2 focus:ring-ring tabular-nums"
@@ -989,36 +989,36 @@ export function RecipeBuilderModal({
             <div className="grid grid-cols-2 sm:grid-cols-5 gap-2">
               <input
                 type="number"
-                placeholder="Calories"
+                placeholder="Calorías"
                 value={manualCals}
                 onChange={(e) => setManualCals(e.target.value)}
                 className="bg-surface-sub rounded-xl px-2.5 py-2 text-base sm:text-xs text-foreground placeholder:text-muted-foreground focus:outline-hidden focus:ring-2 focus:ring-ring tabular-nums"
               />
               <input
                 type="number"
-                placeholder="Protein"
+                placeholder="Proteínas"
                 value={manualProtein}
                 onChange={(e) => setManualProtein(e.target.value)}
                 className="bg-surface-sub rounded-xl px-2.5 py-2 text-base sm:text-xs text-foreground placeholder:text-muted-foreground focus:outline-hidden focus:ring-2 focus:ring-ring tabular-nums"
               />
               <input
                 type="number"
-                placeholder="Carbs"
+                placeholder="Hidratos"
                 value={manualCarbs}
                 onChange={(e) => setManualCarbs(e.target.value)}
                 className="bg-surface-sub rounded-xl px-2.5 py-2 text-base sm:text-xs text-foreground placeholder:text-muted-foreground focus:outline-hidden focus:ring-2 focus:ring-ring tabular-nums"
               />
               <input
                 type="number"
-                placeholder="Fat"
+                placeholder="Grasas"
                 value={manualFat}
                 onChange={(e) => setManualFat(e.target.value)}
                 className="bg-surface-sub rounded-xl px-2.5 py-2 text-base sm:text-xs text-foreground placeholder:text-muted-foreground focus:outline-hidden focus:ring-2 focus:ring-ring tabular-nums"
               />
               <input
                 type="number"
-                aria-label="Fiber (g)"
-                placeholder="Fiber (g)"
+                aria-label="Fibra (g)"
+                placeholder="Fibra (g)"
                 value={manualFiber}
                 onChange={(e) => setManualFiber(e.target.value)}
                 className="col-span-2 sm:col-span-1 bg-surface-sub rounded-xl px-2.5 py-2 text-base sm:text-xs text-foreground placeholder:text-muted-foreground focus:outline-hidden focus:ring-2 focus:ring-ring tabular-nums"
@@ -1029,7 +1029,7 @@ export function RecipeBuilderModal({
               className="tactile-press w-full flex items-center justify-center gap-1.5 py-2 rounded-full bg-surface-sub hover:bg-surface-elevated text-foreground font-semibold"
             >
               <Plus className="w-3.5 h-3.5 text-[var(--macro-calories)]" aria-hidden="true" />
-              <span>Add Ingredient</span>
+              <span>Añadir ingrediente</span>
             </button>
           </form>
         </div>
@@ -1041,7 +1041,7 @@ export function RecipeBuilderModal({
             onClick={onClose}
             className="tactile-press px-4 py-2 rounded-full text-xs font-semibold text-muted-foreground hover:text-foreground hover:bg-surface-sub"
           >
-            Cancel
+            Cancelar
           </button>
           <button
             type="button"
@@ -1050,7 +1050,7 @@ export function RecipeBuilderModal({
             className="tactile-press flex items-center gap-1.5 px-5 py-2 rounded-full bg-foreground hover:opacity-90 disabled:opacity-45 text-background text-xs font-semibold shadow-xs"
           >
             <Check className="w-3.5 h-3.5" aria-hidden="true" />
-            <span>Save Recipe</span>
+            <span>Guardar receta</span>
           </button>
         </div>
       </div>

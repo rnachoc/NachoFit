@@ -24,7 +24,7 @@ export function AppleHealthShortcutCard() {
   const [copiedField, setCopiedField] = useState<'url' | 'header' | 'steps' | null>(
     null
   );
-  const [origin, setOrigin] = useState('https://your-opencalory.vercel.app');
+  const [origin, setOrigin] = useState('https://tu-nachofit.vercel.app');
 
   useEffect(() => {
     if (typeof window !== 'undefined' && window.location?.origin) {
@@ -33,7 +33,7 @@ export function AppleHealthShortcutCard() {
   }, []);
 
   const endpointUrl = `${origin}/api/weight/latest?tz=Asia/Manila`;
-  const authHeaderSnippet = 'Authorization: Bearer YOUR_SHORTCUT_API_KEY';
+  const authHeaderSnippet = 'Authorization: Bearer TU_SHORTCUT_API_KEY';
 
   const latestEntry = useLiveQuery(async () => {
     const all = await db.weightLogs.toArray();
@@ -119,16 +119,16 @@ export function AppleHealthShortcutCard() {
       };
 
   const shortcutStepsText = [
-    `1. Get Contents of URL: Call GET ${endpointUrl} with header ${authHeaderSnippet}.`,
-    `2. Get Dictionary Value & Validate:\n   - Get Value for "id" in Contents of URL.\n   - Get Value for "weight_kg" in Contents of URL.\n   - If "weight_kg" (Dictionary Value) is less than or equal to 0 -> Stop this shortcut. (Also verify "id" has a value if no entry exists today.)\n   - End If`,
-    `3. Parse Date & Check Deduplication File:\n   - Get Value for "recorded_at" in Contents of URL.\n   - Get dates from "recorded_at" (Dictionary Value).\n   - Get file from Shortcuts at path "opencalory-last-weight-id.txt" (with Error If Not Found turned off).`,
-    `4. Log Health Sample & Save ID:\n   - If File is not "id" (Dictionary Value):\n     - Log Health Sample: Type = Weight, Value = "weight_kg" (Dictionary Value) kg, Date = Dates.\n     - Text: Set to "id" (Dictionary Value).\n     - Save Text to Shortcuts (path: "opencalory-last-weight-id.txt", with Overwrite If File Already Exists turned on).\n   - End If`,
-    `5. Automate Daily Sync: Open the Automation tab in Shortcuts -> tap + -> Time of Day -> set your preferred daily sync time (e.g., 11:30 PM), select Daily and Run Immediately -> tap Next and choose your shortcut (Run Shortcut -> select the shortcut you built).`,
+    `1. Obtener contenido de URL: llama a GET ${endpointUrl} con la cabecera ${authHeaderSnippet}.`,
+    `2. Obtener valor de diccionario y validar:\n   - Obtener valor de "id" en Contenido de URL.\n   - Obtener valor de "weight_kg" en Contenido de URL.\n   - Si "weight_kg" (Valor de diccionario) es menor o igual que 0 -> Detener este atajo. (Comprueba también que "id" tiene valor si hoy no hay registro.)\n   - Finalizar si`,
+    `3. Leer la fecha y comprobar el archivo de duplicados:\n   - Obtener valor de "recorded_at" en Contenido de URL.\n   - Obtener fechas de "recorded_at" (Valor de diccionario).\n   - Obtener archivo de Atajos en la ruta "nachofit-last-weight-id.txt" (con "Error si no se encuentra" desactivado).`,
+    `4. Registrar muestra de salud y guardar el ID:\n   - Si Archivo no es "id" (Valor de diccionario):\n     - Registrar muestra de salud: Tipo = Peso, Valor = "weight_kg" (Valor de diccionario) kg, Fecha = Fechas.\n     - Texto: "id" (Valor de diccionario).\n     - Guardar Texto en Atajos (ruta: "nachofit-last-weight-id.txt", con "Sobrescribir si el archivo existe" activado).\n   - Finalizar si`,
+    `5. Automatizar a diario: en Atajos abre la pestaña Automatización -> + -> Hora del día -> elige la hora (p. ej. 23:30), Diariamente y Ejecutar inmediatamente -> Siguiente y elige tu atajo (Ejecutar atajo -> el atajo que has creado).`,
   ].join('\n\n');
 
   return (
     <section
-      aria-label="Apple Health iOS Shortcut"
+      aria-label="Atajo de iOS para Apple Salud"
       className="bg-card border border-border/50 rounded-2xl p-4 sm:p-5 space-y-3.5"
     >
       {/* Header */}
@@ -139,10 +139,10 @@ export function AppleHealthShortcutCard() {
           </div>
           <div className="min-w-0">
             <h2 className="text-base font-bold text-foreground tracking-tight">
-              Apple Health iOS Shortcut
+              Atajo de iOS para Apple Salud
             </h2>
             <p className="text-xs text-muted-foreground">
-              Optional weigh-in sync to Apple Health via iOS Shortcuts
+              Envía tus pesos a Apple Salud con Atajos (opcional)
             </p>
           </div>
         </div>
@@ -151,14 +151,14 @@ export function AppleHealthShortcutCard() {
           type="button"
           onClick={() => void checkShortcutStatus()}
           disabled={isChecking}
-          aria-label="Refresh shortcut API status"
+          aria-label="Actualizar estado del atajo"
           className="touch-target tactile-press inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-surface-sub text-foreground hover:bg-surface-elevated disabled:opacity-50 shrink-0"
         >
           <RefreshCw
             className={`w-3.5 h-3.5 ${isChecking ? 'animate-spin' : ''}`}
             aria-hidden="true"
           />
-          <span>{isChecking ? 'Checking...' : 'Check Status'}</span>
+          <span>{isChecking ? 'Comprobando…' : 'Comprobar'}</span>
         </button>
       </div>
 
@@ -166,44 +166,44 @@ export function AppleHealthShortcutCard() {
       <details className="group rounded-xl bg-surface-sub/60 border border-border/50 p-3 space-y-2.5 text-xs">
         <summary className="cursor-pointer select-none list-none flex items-center justify-between gap-2">
           <div className="flex items-center gap-2 min-w-0">
-            <span className="font-semibold text-foreground">Setup Guide &amp; Endpoint Details</span>
+            <span className="font-semibold text-foreground">Guía de configuración y detalles</span>
             {configured === true && connected ? (
               <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-[var(--macro-carbs)]">
                 <CheckCircle2 className="w-3.5 h-3.5" aria-hidden="true" />
-                <span>Connected</span>
+                <span>Conectado</span>
               </span>
             ) : configured === true ? (
               <span className="inline-flex items-center gap-1 text-[11px] font-medium text-muted-foreground">
                 <Clock className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                <span>Awaiting Shortcut Setup</span>
+                <span>Pendiente de configurar el atajo</span>
               </span>
             ) : configured === false ? (
               <span className="inline-flex items-center gap-1 text-[11px] font-medium text-[var(--neutral-over)]">
                 <AlertTriangle className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                <span>Not Configured</span>
+                <span>Sin configurar</span>
               </span>
             ) : (
-              <span className="text-[11px] text-muted-foreground">Checking...</span>
+              <span className="text-[11px] text-muted-foreground">Comprobando…</span>
             )}
           </div>
-          <span className="text-[10px] text-muted-foreground group-open:hidden shrink-0">Show</span>
-          <span className="text-[10px] text-muted-foreground hidden group-open:inline shrink-0">Hide</span>
+          <span className="text-[10px] text-muted-foreground group-open:hidden shrink-0">Mostrar</span>
+          <span className="text-[10px] text-muted-foreground hidden group-open:inline shrink-0">Ocultar</span>
         </summary>
 
       <div className="bg-surface-sub rounded-xl p-3 space-y-2.5 text-xs mt-2.5">
         {configured === false && (
           <p className="text-[11px] text-[var(--neutral-over)]">
-            Set <code className="font-mono text-[10px]">SHORTCUT_API_KEY</code> in your server environment variables to enable this endpoint.
+            Define <code className="font-mono text-[10px]">SHORTCUT_API_KEY</code> en las variables de entorno del servidor para activar este endpoint.
           </p>
         )}
         {configured === true && !connected && (
           <p className="text-[11px] text-muted-foreground">
-            Server API key is ready. Build and run your iOS Shortcut once to verify and mark this integration as <strong className="text-foreground font-medium">Connected</strong>.
+            La clave del servidor está lista. Crea y ejecuta el atajo una vez para verificarlo y marcar la integración como <strong className="text-foreground font-medium">Conectado</strong>.
           </p>
         )}
         {configured === true && connected && lastSyncedAt && (
           <div className="flex items-center justify-between text-[11px] text-muted-foreground">
-            <span>Last Shortcut Sync</span>
+            <span>Última sincronización del atajo</span>
             <span className="font-mono text-[10px] text-foreground tabular-nums">
               {new Date(lastSyncedAt).toLocaleString()}
             </span>
@@ -213,7 +213,7 @@ export function AppleHealthShortcutCard() {
         {/* Endpoint URL */}
         <div className="space-y-1">
           <div className="flex items-center justify-between">
-            <span className="text-[11px] text-muted-foreground">Endpoint URL</span>
+            <span className="text-[11px] text-muted-foreground">URL del endpoint</span>
             <button
               type="button"
               onClick={() => void handleCopy('url', endpointUrl)}
@@ -222,12 +222,12 @@ export function AppleHealthShortcutCard() {
               {copiedField === 'url' ? (
                 <>
                   <Check className="w-3 h-3 text-[var(--macro-carbs)]" aria-hidden="true" />
-                  <span>Copied</span>
+                  <span>Copiado</span>
                 </>
               ) : (
                 <>
                   <Copy className="w-3 h-3" aria-hidden="true" />
-                  <span>Copy URL</span>
+                  <span>Copiar URL</span>
                 </>
               )}
             </button>
@@ -236,17 +236,17 @@ export function AppleHealthShortcutCard() {
             {endpointUrl}
           </div>
           <p className="text-[11px] text-muted-foreground leading-relaxed">
-            Only returns weigh-ins logged for today&apos;s date (ignoring backfilled past entries). When no entry exists for today, returns{' '}
-            <code className="font-mono text-[10px]">200 OK</code> with{' '}
-            <code className="font-mono text-[10px]">&quot;id&quot;: null</code> so{' '}
-            <em>If id has any value</em> cleanly skips logging.
+            Solo devuelve el peso registrado hoy (ignora los de días pasados). Si hoy no hay registro, devuelve{' '}
+            <code className="font-mono text-[10px]">200 OK</code> con{' '}
+            <code className="font-mono text-[10px]">&quot;id&quot;: null</code> para que{' '}
+            <em>Si id tiene valor</em> no registre nada.
           </p>
         </div>
 
         {/* Authorization Header */}
         <div className="space-y-1">
           <div className="flex items-center justify-between">
-            <span className="text-[11px] text-muted-foreground">Request Header</span>
+            <span className="text-[11px] text-muted-foreground">Cabecera de la petición</span>
             <button
               type="button"
               onClick={() => void handleCopy('header', authHeaderSnippet)}
@@ -255,12 +255,12 @@ export function AppleHealthShortcutCard() {
               {copiedField === 'header' ? (
                 <>
                   <Check className="w-3 h-3 text-[var(--macro-carbs)]" aria-hidden="true" />
-                  <span>Copied</span>
+                  <span>Copiado</span>
                 </>
               ) : (
                 <>
                   <Copy className="w-3 h-3" aria-hidden="true" />
-                  <span>Copy Header</span>
+                  <span>Copiar cabecera</span>
                 </>
               )}
             </button>
@@ -275,7 +275,7 @@ export function AppleHealthShortcutCard() {
       <div className="bg-surface-sub rounded-xl p-3 space-y-1.5">
         <div className="flex items-center justify-between text-[11px]">
           <span className="font-semibold text-foreground">
-            {latestEntry ? 'Latest Weigh-In JSON Preview' : 'Sample JSON Response'}
+            {latestEntry ? 'Vista previa JSON del último peso' : 'Respuesta JSON de ejemplo'}
           </span>
           <span className="text-muted-foreground tabular-nums">
             {previewPayload.weight_kg} kg &middot; {previewPayload.weight_lb} lb
@@ -290,7 +290,7 @@ export function AppleHealthShortcutCard() {
       <div className="bg-surface-sub rounded-xl p-3 space-y-2.5 text-xs">
         <div className="flex items-center justify-between gap-2">
           <span className="font-semibold text-foreground">
-            5-Step iOS Personal Automation Guide
+            Guía en 5 pasos (Automatización personal de iOS)
           </span>
           <button
             type="button"
@@ -300,114 +300,84 @@ export function AppleHealthShortcutCard() {
             {copiedField === 'steps' ? (
               <>
                 <Check className="w-3 h-3 text-[var(--macro-carbs)]" aria-hidden="true" />
-                <span>Copied Guide</span>
+                <span>Guía copiada</span>
               </>
             ) : (
               <>
                 <Copy className="w-3 h-3" aria-hidden="true" />
-                <span>Copy Steps</span>
+                <span>Copiar pasos</span>
               </>
             )}
           </button>
         </div>
         <ol className="list-decimal list-inside space-y-2.5 text-[11px] text-muted-foreground leading-relaxed">
           <li>
-            <span className="text-foreground font-medium">Get Contents of URL:</span>{' '}
-            Call <code className="font-mono text-[10px]">GET {endpointUrl}</code> with header{' '}
-            <code className="font-mono text-[10px]">Authorization: Bearer &lt;key&gt;</code>.
+            <span className="text-foreground font-medium">Obtener contenido de URL:</span>{' '}
+            llama a <code className="font-mono text-[10px]">GET {endpointUrl}</code> con la cabecera{' '}
+            <code className="font-mono text-[10px]">Authorization: Bearer &lt;clave&gt;</code>.
           </li>
           <li>
-            <span className="text-foreground font-medium">Get Dictionary Value &amp; Validate:</span>
+            <span className="text-foreground font-medium">Obtener valor de diccionario y validar:</span>
             <ul className="list-disc list-inside pl-3 mt-1 space-y-1">
+              <li>Obtener valor de <code className="font-mono text-[10px]">id</code> en <code className="font-mono text-[10px]">Contenido de URL</code>.</li>
+              <li>Obtener valor de <code className="font-mono text-[10px]">weight_kg</code> en <code className="font-mono text-[10px]">Contenido de URL</code>.</li>
               <li>
-                Get Value for <code className="font-mono text-[10px]">id</code> in{' '}
-                <code className="font-mono text-[10px]">Contents of URL</code>.
+                <strong className="text-foreground font-medium">Si</strong> <code className="font-mono text-[10px]">weight_kg</code> es menor o igual que{' '}
+                <code className="font-mono text-[10px]">0</code> &rarr; <strong className="text-foreground font-medium">Detener este atajo</strong>. (Comprueba también que{' '}
+                <code className="font-mono text-[10px]">id</code> tiene valor si hoy no hay registro.)
               </li>
               <li>
-                Get Value for <code className="font-mono text-[10px]">weight_kg</code> in{' '}
-                <code className="font-mono text-[10px]">Contents of URL</code>.
-              </li>
-              <li>
-                <strong className="text-foreground font-medium">If</strong>{' '}
-                <code className="font-mono text-[10px]">weight_kg</code> (
-                <code className="font-mono text-[10px]">Dictionary Value</code>) is less than or equal to{' '}
-                <code className="font-mono text-[10px]">0</code> &rarr;{' '}
-                <strong className="text-foreground font-medium">Stop this shortcut</strong>. (Also verify{' '}
-                <code className="font-mono text-[10px]">id</code> has a value if no entry exists today.)
-              </li>
-              <li>
-                <strong className="text-foreground font-medium">End If</strong>
+                <strong className="text-foreground font-medium">Finalizar si</strong>
               </li>
             </ul>
           </li>
           <li>
-            <span className="text-foreground font-medium">
-              Parse Date &amp; Check Deduplication File:
-            </span>
+            <span className="text-foreground font-medium">Leer la fecha y comprobar duplicados:</span>
             <ul className="list-disc list-inside pl-3 mt-1 space-y-1">
+              <li>Obtener valor de <code className="font-mono text-[10px]">recorded_at</code> en <code className="font-mono text-[10px]">Contenido de URL</code>.</li>
               <li>
-                Get Value for <code className="font-mono text-[10px]">recorded_at</code> in{' '}
-                <code className="font-mono text-[10px]">Contents of URL</code>.
+                <strong className="text-foreground font-medium">Obtener fechas de</strong> <code className="font-mono text-[10px]">recorded_at</code>.
               </li>
               <li>
-                <strong className="text-foreground font-medium">Get dates from</strong>{' '}
-                <code className="font-mono text-[10px]">recorded_at</code> (
-                <code className="font-mono text-[10px]">Dictionary Value</code>).
-              </li>
-              <li>
-                <strong className="text-foreground font-medium">Get file from</strong>{' '}
-                <code className="font-mono text-[10px]">Shortcuts</code> at path{' '}
-                <code className="font-mono text-[10px]">opencalory-last-weight-id.txt</code> (with{' '}
-                <em>Error If Not Found</em> turned off).
+                <strong className="text-foreground font-medium">Obtener archivo</strong> de <code className="font-mono text-[10px]">Atajos</code> en la ruta{' '}
+                <code className="font-mono text-[10px]">nachofit-last-weight-id.txt</code> (con <em>Error si no se encuentra</em> desactivado).
               </li>
             </ul>
           </li>
           <li>
-            <span className="text-foreground font-medium">Log Health Sample &amp; Save ID:</span>
+            <span className="text-foreground font-medium">Registrar muestra de salud y guardar el ID:</span>
             <ul className="list-disc list-inside pl-3 mt-1 space-y-1">
               <li>
-                <strong className="text-foreground font-medium">If</strong>{' '}
-                <code className="font-mono text-[10px]">File</code> is not{' '}
-                <code className="font-mono text-[10px]">id</code> (
-                <code className="font-mono text-[10px]">Dictionary Value</code>):
+                <strong className="text-foreground font-medium">Si</strong> <code className="font-mono text-[10px]">Archivo</code> no es <code className="font-mono text-[10px]">id</code>:
                 <ul className="list-disc list-inside pl-3.5 mt-1 space-y-1">
                   <li>
-                    <strong className="text-foreground font-medium">Log Health Sample:</strong> Type ={' '}
-                    <code className="font-mono text-[10px]">Weight</code>, Value ={' '}
-                    <code className="font-mono text-[10px]">weight_kg</code> (
-                    <code className="font-mono text-[10px]">Dictionary Value</code>){' '}
-                    <code className="font-mono text-[10px]">kg</code>, Date ={' '}
-                    <code className="font-mono text-[10px]">Dates</code>.
+                    <strong className="text-foreground font-medium">Registrar muestra de salud:</strong> Tipo ={' '}
+                    <code className="font-mono text-[10px]">Peso</code>, Valor = <code className="font-mono text-[10px]">weight_kg</code> <code className="font-mono text-[10px]">kg</code>, Fecha ={' '}
+                    <code className="font-mono text-[10px]">Fechas</code>.
                   </li>
                   <li>
-                    <strong className="text-foreground font-medium">Text:</strong> Set to{' '}
-                    <code className="font-mono text-[10px]">id</code> (
-                    <code className="font-mono text-[10px]">Dictionary Value</code>).
+                    <strong className="text-foreground font-medium">Texto:</strong> <code className="font-mono text-[10px]">id</code>.
                   </li>
                   <li>
-                    <strong className="text-foreground font-medium">Save</strong>{' '}
-                    <code className="font-mono text-[10px]">Text</code> to{' '}
-                    <code className="font-mono text-[10px]">Shortcuts</code> (path:{' '}
-                    <code className="font-mono text-[10px]">opencalory-last-weight-id.txt</code>, with{' '}
-                    <em>Overwrite If File Already Exists</em> turned on).
+                    <strong className="text-foreground font-medium">Guardar</strong> <code className="font-mono text-[10px]">Texto</code> en{' '}
+                    <code className="font-mono text-[10px]">Atajos</code> (ruta: <code className="font-mono text-[10px]">nachofit-last-weight-id.txt</code>, con{' '}
+                    <em>Sobrescribir si el archivo existe</em> activado).
                   </li>
                 </ul>
               </li>
               <li>
-                <strong className="text-foreground font-medium">End If</strong>
+                <strong className="text-foreground font-medium">Finalizar si</strong>
               </li>
             </ul>
           </li>
           <li>
-            <span className="text-foreground font-medium">Automate Daily Sync:</span>{' '}
-            Open the <strong className="text-foreground font-medium">Automation</strong> tab in Shortcuts &rarr; tap{' '}
+            <span className="text-foreground font-medium">Automatizar a diario:</span> en Atajos abre{' '}
+            <strong className="text-foreground font-medium">Automatización</strong> &rarr;{' '}
             <strong className="text-foreground font-medium">+</strong> &rarr;{' '}
-            <strong className="text-foreground font-medium">Time of Day</strong> &rarr; set your preferred daily sync time (e.g.,{' '}
-            <code className="font-mono text-[10px]">11:30 PM</code>), select{' '}
-            <strong className="text-foreground font-medium">Daily</strong> and{' '}
-            <strong className="text-foreground font-medium">Run Immediately</strong> &rarr; tap{' '}
-            <strong className="text-foreground font-medium">Next</strong> and choose your shortcut (
-            <code className="font-mono text-[10px]">Run Shortcut</code> &rarr; select the shortcut you built).
+            <strong className="text-foreground font-medium">Hora del día</strong> &rarr; elige la hora (p. ej.{' '}
+            <code className="font-mono text-[10px]">23:30</code>), <strong className="text-foreground font-medium">Diariamente</strong> y{' '}
+            <strong className="text-foreground font-medium">Ejecutar inmediatamente</strong> &rarr;{' '}
+            <strong className="text-foreground font-medium">Siguiente</strong> y elige tu atajo.
           </li>
         </ol>
       </div>

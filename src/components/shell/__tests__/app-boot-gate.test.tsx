@@ -33,14 +33,14 @@ describe('AppBootGate', () => {
 
     // Immediately on open: overlay is prominent and underlying route is NOT mounted
     expect(screen.getByTestId('boot-splash-overlay')).toBeInTheDocument();
-    expect(screen.getByText(/checking cloud sync/i)).toBeInTheDocument();
+    expect(screen.getByText(/comprobando sincronización/i)).toBeInTheDocument();
     expect(screen.queryByTestId('protected-route')).not.toBeInTheDocument();
 
     // Advance past minimum prominent hold (~560ms)
     await act(async () => {
       await vi.advanceTimersByTimeAsync(600);
     });
-    expect(screen.getByText(/cloud sync verified/i)).toBeInTheDocument();
+    expect(screen.getByText(/Sincronización verificada/i)).toBeInTheDocument();
     expect(screen.queryByTestId('protected-route')).not.toBeInTheDocument();
 
     // Advance past confirmation beat (~240ms) -> revealing phase with transition
@@ -96,11 +96,11 @@ describe('AppBootGate', () => {
     expect(screen.queryByTestId('settings-route')).not.toBeInTheDocument();
 
     // Submit valid passphrase
-    fireEvent.change(screen.getByLabelText(/sync access passphrase/i), {
+    fireEvent.change(screen.getByLabelText(/Clave de acceso a la sincronización/i), {
       target: { value: 'valid-passphrase' },
     });
     await act(async () => {
-      fireEvent.click(screen.getByRole('button', { name: /unlock/i }));
+      fireEvent.click(screen.getByRole('button', { name: /Desbloquear/i }));
     });
 
     // Advance past confirm beat + dissolve transition

@@ -9,7 +9,7 @@ import type {
 } from '@/types/nutrition';
 
 export interface FoodSourceBadge {
-  label: 'Verified' | 'Regional' | 'Branded' | 'Custom';
+  label: 'Verificado' | 'Regional' | 'Marca' | 'Personal';
   toneClass: string;
   showGlobe?: boolean;
 }
@@ -17,13 +17,13 @@ export interface FoodSourceBadge {
 export function getFoodSourceBadge(food: FoodItem): FoodSourceBadge {
   if (food.source === 'custom_food' || food.source === 'custom_barcode') {
     return {
-      label: 'Custom',
+      label: 'Personal',
       toneClass: 'bg-purple-500/15 text-purple-500',
     };
   }
   if (food.accuracyTier === 1 || food.accuracyTier === 2) {
     return {
-      label: 'Verified',
+      label: 'Verificado',
       toneClass: 'bg-emerald-500/15 text-emerald-500',
     };
   }
@@ -45,7 +45,7 @@ export function getFoodSourceBadge(food: FoodItem): FoodSourceBadge {
     Boolean(food.brand)
   ) {
     return {
-      label: 'Branded',
+      label: 'Marca',
       toneClass: 'bg-[var(--macro-calories)]/15 text-[var(--macro-calories)]',
       showGlobe:
         food.source === 'off' ||
@@ -55,7 +55,7 @@ export function getFoodSourceBadge(food: FoodItem): FoodSourceBadge {
     };
   }
   return {
-    label: 'Verified',
+    label: 'Verificado',
     toneClass: 'bg-emerald-500/15 text-emerald-500',
   };
 }
@@ -66,12 +66,12 @@ export function formatFoodBasisLabel(item: FoodItem): string {
     const count = item.servingSize > 0 ? item.servingSize : 1;
     const unitLabel = formatPortionUnit(count, item.servingUnit || 'serving');
     const gramNote = item.servingWeightGrams ? ` · ${item.servingWeightGrams}g` : '';
-    return `(per ${count} ${unitLabel}${gramNote})`;
+    return `(por ${count} ${unitLabel}${gramNote})`;
   }
   if (item.basis === 'per100ml') {
-    return firstOpt ? `(per 100ml · 1 ${firstOpt.unit} = ${firstOpt.grams}ml)` : '(per 100ml)';
+    return firstOpt ? `(por 100 ml · 1 ${firstOpt.unit} = ${firstOpt.grams} ml)` : '(per 100ml)';
   }
-  return firstOpt ? `(per 100g · 1 ${firstOpt.unit} = ${firstOpt.grams}g)` : '(per 100g)';
+  return firstOpt ? `(por 100 g · 1 ${firstOpt.unit} = ${firstOpt.grams} g)` : '(per 100g)';
 }
 
 export function formatRecipeBasisLabel(recipe: CustomRecipe): string {
@@ -85,11 +85,11 @@ export function formatRecipeBasisLabel(recipe: CustomRecipe): string {
 
   if (recipe.basis === 'perServing') {
     return perServingGrams > 0
-      ? `(per 1 serving · ${perServingGrams}g)`
+      ? `(por ración · ${perServingGrams} g)`
       : '(per 1 serving)';
   }
   return perServingGrams > 0
-    ? `(per 100g · 1 serving = ${perServingGrams}g)`
+    ? `(por 100 g · 1 ración = ${perServingGrams} g)`
     : '(per 100g)';
 }
 

@@ -391,7 +391,7 @@ export function createClientCatalogController(
           initWatchdogTimer = null;
           if (disposed || state.status !== 'syncing') return;
           handleWorkerError({
-            message: 'Offline worker initialization timed out; using fast server catalog.',
+            message: 'El catálogo sin conexión tardó demasiado en iniciarse; se usa el del servidor.',
           });
         }, 15_000);
       }

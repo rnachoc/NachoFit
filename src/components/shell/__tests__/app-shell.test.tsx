@@ -57,11 +57,11 @@ describe('AppShell', () => {
 
     expect(screen.getByText('Body')).toBeInTheDocument();
 
-    fireEvent.click(screen.getByRole('button', { name: /open quick actions/i }));
-    expect(screen.getByRole('button', { name: /ai meal scan/i })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /barcode scan/i })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /quick search/i })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /quick add macros/i })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /Abrir acciones rápidas/i }));
+    expect(screen.getByRole('button', { name: /Foto de comida con IA/i })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Escanear código de barras/i })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Búsqueda rápida/i })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Añadir macros rápido/i })).toBeInTheDocument();
   });
 
   it('triggers onQuickAction callback and closes dock when an action is clicked', () => {
@@ -72,13 +72,13 @@ describe('AppShell', () => {
       </AppShell>
     );
 
-    fireEvent.click(screen.getByRole('button', { name: /open quick actions/i }));
-    const aiScanButton = screen.getByRole('button', { name: /ai meal scan/i });
+    fireEvent.click(screen.getByRole('button', { name: /Abrir acciones rápidas/i }));
+    const aiScanButton = screen.getByRole('button', { name: /Foto de comida con IA/i });
     fireEvent.click(aiScanButton);
 
     expect(handleQuickAction).toHaveBeenCalledWith('ai-scan');
     // Dock should close
-    expect(screen.queryByRole('button', { name: /ai meal scan/i })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Foto de comida con IA/i })).not.toBeInTheDocument();
   });
 
   it('closes quick-action dock when close button or backdrop is clicked', () => {
@@ -88,12 +88,12 @@ describe('AppShell', () => {
       </AppShell>
     );
 
-    fireEvent.click(screen.getByRole('button', { name: /open quick actions/i }));
-    expect(screen.getByRole('button', { name: /ai meal scan/i })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /Abrir acciones rápidas/i }));
+    expect(screen.getByRole('button', { name: /Foto de comida con IA/i })).toBeInTheDocument();
 
-    const closeButton = screen.getByRole('button', { name: /close quick actions/i });
+    const closeButton = screen.getByRole('button', { name: /Cerrar acciones rápidas/i });
     fireEvent.click(closeButton);
-    expect(screen.queryByRole('button', { name: /ai meal scan/i })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Foto de comida con IA/i })).not.toBeInTheDocument();
   });
 
   it('opens QuickAddDrawer when quick-add is clicked in QuickActionDock', () => {
@@ -103,12 +103,12 @@ describe('AppShell', () => {
       </AppShell>
     );
 
-    fireEvent.click(screen.getByRole('button', { name: /open quick actions/i }));
-    const quickAddButton = screen.getByRole('button', { name: /quick add macros/i });
+    fireEvent.click(screen.getByRole('button', { name: /Abrir acciones rápidas/i }));
+    const quickAddButton = screen.getByRole('button', { name: /Añadir macros rápido/i });
     fireEvent.click(quickAddButton);
 
     expect(screen.getByTestId('quick-add-drawer')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /log quick add/i })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Registrar/i })).toBeInTheDocument();
   });
 
   it('opens Command Palette with Ctrl/Cmd + K, filters commands, and closes on Escape', () => {
@@ -121,10 +121,10 @@ describe('AppShell', () => {
     fireEvent.keyDown(window, { key: 'k', ctrlKey: true });
     expect(screen.getByTestId('command-palette')).toBeInTheDocument();
 
-    const searchInput = screen.getByLabelText(/search commands or staple foods/i);
-    fireEvent.change(searchInput, { target: { value: 'quick add' } });
-    expect(screen.getByText('Quick Add Macros')).toBeInTheDocument();
-    expect(screen.queryByText('Scan Barcode')).not.toBeInTheDocument();
+    const searchInput = screen.getByLabelText(/Buscar comandos o alimentos básicos/i);
+    fireEvent.change(searchInput, { target: { value: 'macros rápido' } });
+    expect(screen.getByText('Añadir macros rápido')).toBeInTheDocument();
+    expect(screen.queryByText('Escanear código de barras')).not.toBeInTheDocument();
 
     fireEvent.keyDown(window, { key: 'Escape' });
     expect(screen.queryByTestId('command-palette')).not.toBeInTheDocument();
@@ -153,13 +153,13 @@ describe('AppShell', () => {
       expect(screen.getByText('Removed Chicken Breast')).toBeInTheDocument();
       // Centering lives on the outer Notifications region (not -translate-x-1/2 on the animated card)
       expect(toast.className).not.toContain('-translate-x-1/2');
-      const region = screen.getByRole('region', { name: /notifications/i });
+      const region = screen.getByRole('region', { name: /Notificaciones/i });
       expect(region.className).toContain('inset-x-0');
       expect(region.className).toContain('lg:left-[220px]');
       expect(region.className).toContain('justify-center');
     });
 
-    fireEvent.click(screen.getByRole('button', { name: 'Undo' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Deshacer' }));
     await waitFor(() => {
       expect(onUndoClick).toHaveBeenCalledTimes(1);
       expect(screen.queryByTestId('undo-toast')).not.toBeInTheDocument();
@@ -192,17 +192,17 @@ describe('AppShell', () => {
     );
 
     const nav = screen.getByTestId('bottom-nav');
-    expect(nav).toHaveTextContent(/dashboard/i);
-    expect(nav).toHaveTextContent(/food log/i);
-    expect(nav).toHaveTextContent(/trends/i);
-    expect(nav).toHaveTextContent(/recipes/i);
+    expect(nav).toHaveTextContent(/Inicio/i);
+    expect(nav).toHaveTextContent(/Diario/i);
+    expect(nav).toHaveTextContent(/Tendencias/i);
+    expect(nav).toHaveTextContent(/Recetas/i);
     expect(nav).not.toHaveTextContent(/settings/i);
 
-    expect(screen.getByRole('link', { name: /trends/i })).toHaveAttribute('href', '/trends');
-    expect(screen.getByRole('link', { name: /recipes/i })).toHaveAttribute('href', '/recipes');
+    expect(screen.getByRole('link', { name: /Tendencias/i })).toHaveAttribute('href', '/trends');
+    expect(screen.getByRole('link', { name: /Recetas/i })).toHaveAttribute('href', '/recipes');
 
-    fireEvent.click(screen.getByRole('button', { name: /open quick actions/i }));
-    const weighInBtn = screen.getByRole('button', { name: /log weigh-in/i });
+    fireEvent.click(screen.getByRole('button', { name: /Abrir acciones rápidas/i }));
+    const weighInBtn = screen.getByRole('button', { name: /Registrar peso/i });
     expect(weighInBtn).toBeInTheDocument();
 
     fireEvent.click(weighInBtn);
@@ -299,7 +299,7 @@ describe('AppShell', () => {
     expect(screen.getByTestId('sync-unlock-card')).toBeInTheDocument();
 
     // Continuing in Local Mode dismisses modal while keeping workspace accessible
-    fireEvent.click(screen.getByRole('button', { name: /continue in local mode/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Seguir en modo local/i }));
     expect(screen.queryByTestId('sync-auth-modal')).not.toBeInTheDocument();
     expect(screen.getByText('Offline Workspace Content')).toBeInTheDocument();
 
@@ -314,10 +314,10 @@ describe('AppShell', () => {
     expect(await screen.findByTestId('sync-auth-modal')).toBeInTheDocument();
 
     // Entering valid passphrase unlocks Cloud Sync and closes modal
-    fireEvent.change(screen.getByLabelText(/sync access passphrase/i), {
+    fireEvent.change(screen.getByLabelText(/Clave de acceso a la sincronización/i), {
       target: { value: 'secret-key' },
     });
-    fireEvent.click(screen.getByRole('button', { name: /^unlock$/i }));
+    fireEvent.click(screen.getByRole('button', { name: /^Desbloquear$/i }));
 
     await waitFor(() => {
       expect(useLoggerStore.getState().syncAuthLocked).toBe(false);
@@ -330,30 +330,30 @@ describe('AppShell', () => {
 
     render(<TrendsPage />);
 
-    expect(screen.getByRole('heading', { name: /^trends$/i })).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: /search for a food/i })).not.toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: /^Tendencias$/i })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Buscar un alimento/i })).not.toBeInTheDocument();
 
-    const trendsLink = screen.getByRole('link', { name: /trends/i });
+    const trendsLink = screen.getByRole('link', { name: /Tendencias/i });
     expect(trendsLink).toHaveAttribute('aria-current', 'page');
 
-    const settingsLink = screen.getByRole('link', { name: /^settings$/i });
+    const settingsLink = screen.getByRole('link', { name: /^ajustes$/i });
     expect(settingsLink).toHaveAttribute('href', '/settings');
   });
 
   it('renders top-right Settings link (/settings) on /, /log, and /recipes headers and keeps Quick Search Strip only on / and /log', () => {
     const pages = [
-      { name: 'Dashboard', node: <HomePage />, path: '/', hasSearchStrip: true },
-      { name: 'Food Log', node: <LogPage />, path: '/log', hasSearchStrip: true },
-      { name: 'Recipes', node: <RecipesPage />, path: '/recipes', hasSearchStrip: false },
+      { name: 'Inicio', node: <HomePage />, path: '/', hasSearchStrip: true },
+      { name: 'Diario', node: <LogPage />, path: '/log', hasSearchStrip: true },
+      { name: 'Recetas', node: <RecipesPage />, path: '/recipes', hasSearchStrip: false },
     ];
 
     for (const page of pages) {
       mockUsePathname.mockReturnValue(page.path);
       const { unmount } = render(page.node);
-      const settingsLink = screen.getByRole('link', { name: /^settings$/i });
+      const settingsLink = screen.getByRole('link', { name: /^ajustes$/i });
       expect(settingsLink).toHaveAttribute('href', '/settings');
 
-      const searchStripBtn = screen.queryByRole('button', { name: /search for a food/i });
+      const searchStripBtn = screen.queryByRole('button', { name: /Buscar un alimento/i });
       if (page.hasSearchStrip) {
         expect(searchStripBtn).toBeInTheDocument();
       } else {

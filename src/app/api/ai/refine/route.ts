@@ -81,7 +81,8 @@ export async function POST(request: Request) {
 
   const promptText = [
     'Output JSON immediately without extended thinking.',
-    'Refine this meal nutrition draft based on user instruction.',
+    'Refine this meal nutrition draft based on user instruction (the instruction may be written in Spanish).',
+    'Write every item "name" in Spanish (Spain).',
     `Draft: ${JSON.stringify(slimItems)}`,
     `Instruction: "${instruction.trim()}"`,
     contextPrompt ? `Prep context: "${contextPrompt.trim()}"` : '',

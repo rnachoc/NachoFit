@@ -212,7 +212,7 @@ export function InfoPopover({
       <button
         ref={triggerRef}
         type="button"
-        aria-label={`What is ${label}?`}
+        aria-label={`¿Qué es ${label}?`}
         aria-expanded={open}
         aria-controls={popoverId}
         style={triggerStyle}

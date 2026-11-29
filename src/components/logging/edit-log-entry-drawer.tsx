@@ -598,7 +598,7 @@ function EditLogEntryContent({
       triggerHaptic(10);
 
       showUndoToast({
-        message: `Updated ${updated.name}`,
+        message: `Actualizado ${updated.name}`,
         onUndo: async () => {
           await db.foodLogs.put(previousSnapshot);
         },
@@ -607,7 +607,7 @@ function EditLogEntryContent({
       onClose();
     } catch (err) {
       console.error('Failed to update log entry:', err);
-      setErrorMessage('Unable to save changes offline. Please check storage and try again.');
+      setErrorMessage('No se pudieron guardar los cambios. Revisa el almacenamiento e inténtalo de nuevo.');
     } finally {
       setIsSaving(false);
     }
@@ -631,7 +631,7 @@ function EditLogEntryContent({
     <motion.div
       role="dialog"
       aria-modal="true"
-      aria-label="Edit Log Entry"
+      aria-label="Editar registro"
       data-testid="edit-log-entry-drawer"
       initial={isTestEnvironment() ? false : { opacity: 0 }}
       animate={{ opacity: 1 }}
@@ -661,14 +661,14 @@ function EditLogEntryContent({
                 {directMacroEdit ? directName.trim() || entry.name : entry.name}
               </h2>
               <p className="text-[11px] text-muted-foreground uppercase tracking-wider">
-                {entry.source.replace('_', ' ')} Â· {logDate || entry.date}
+                {entry.source.replace('_', ' ')} · {logDate || entry.date}
               </p>
             </div>
           </div>
           <button
             type="button"
             onClick={onClose}
-            aria-label="Close edit drawer"
+            aria-label="Cerrar edición"
             className="touch-target tactile-press p-1.5 rounded-full text-muted-foreground hover:text-foreground hover:bg-surface-sub shrink-0"
           >
             <X className="w-5 h-5" aria-hidden="true" />
@@ -684,7 +684,7 @@ function EditLogEntryContent({
           <div className="bg-surface-sub border border-border rounded-2xl p-3.5 space-y-3">
             <div className="flex items-center justify-between gap-2">
               <label htmlFor="edit-entry-amount" className="text-xs font-semibold text-foreground">
-                Portion Amount
+                Cantidad
               </label>
               {activeServingOption && !isMetricMode && computedScaled.effectiveGrams !== undefined && (
                 <span className="text-[11px] text-muted-foreground tabular-nums">
@@ -696,7 +696,7 @@ function EditLogEntryContent({
             {servingOptions.length > 1 && (
               <div
                 role="group"
-                aria-label="Serving unit options"
+                aria-label="Unidades de ración"
                 className="flex flex-wrap items-center gap-1.5"
               >
                 {servingOptions.map((opt) => {
@@ -724,7 +724,7 @@ function EditLogEntryContent({
               <div className="flex-1">
                 <input
                   id="edit-entry-amount"
-                  aria-label="Portion amount"
+                  aria-label="Cantidad"
                   type="number"
                   step="any"
                   min="0"
@@ -736,7 +736,7 @@ function EditLogEntryContent({
               <div className="w-24">
                 <input
                   id="edit-entry-unit"
-                  aria-label="Portion unit"
+                  aria-label="Unidad"
                   type="text"
                   value={unit}
                   onChange={(e) => {
@@ -794,7 +794,7 @@ function EditLogEntryContent({
           {!directMacroEdit && (
             <div className="space-y-2">
               <div className="flex items-center justify-between px-1">
-                <span className="text-xs font-semibold text-foreground">Scaled Nutrition</span>
+                <span className="text-xs font-semibold text-foreground">Nutrición calculada</span>
                 <span className="text-xs font-bold text-[var(--macro-calories)] tabular-nums">
                   {previewNutrition.macros.calories} kcal
                 </span>
@@ -802,7 +802,7 @@ function EditLogEntryContent({
               <div className="grid grid-cols-4 gap-2 text-center">
                 <div className="bg-surface-sub border border-border rounded-xl p-2">
                   <span className="text-[10px] text-[var(--macro-protein)] font-semibold block">
-                    Protein
+                    Proteínas
                   </span>
                   <span className="text-xs font-semibold tabular-nums text-foreground">
                     {previewNutrition.macros.protein}g
@@ -810,7 +810,7 @@ function EditLogEntryContent({
                 </div>
                 <div className="bg-surface-sub border border-border rounded-xl p-2">
                   <span className="text-[10px] text-[var(--macro-carbs)] font-semibold block">
-                    Carbs
+                    Hidratos
                   </span>
                   <span className="text-xs font-semibold tabular-nums text-foreground">
                     {previewNutrition.macros.carbs}g
@@ -818,7 +818,7 @@ function EditLogEntryContent({
                 </div>
                 <div className="bg-surface-sub border border-border rounded-xl p-2">
                   <span className="text-[10px] text-[var(--macro-fat)] font-semibold block">
-                    Fat
+                    Grasas
                   </span>
                   <span className="text-xs font-semibold tabular-nums text-foreground">
                     {previewNutrition.macros.fat}g
@@ -826,7 +826,7 @@ function EditLogEntryContent({
                 </div>
                 <div className="bg-surface-sub border border-border rounded-xl p-2">
                   <span className="text-[10px] text-[var(--macro-fiber)] font-semibold block">
-                    Fiber
+                    Fibra
                   </span>
                   <span className="text-xs font-semibold tabular-nums text-foreground">
                     {previewNutrition.macros.fiber}g
@@ -844,7 +844,7 @@ function EditLogEntryContent({
             >
               <span className="flex items-center gap-2 text-xs font-semibold text-foreground">
                 <SlidersHorizontal className="w-3.5 h-3.5 text-muted-foreground" aria-hidden="true" />
-                <span>Edit macros directly</span>
+                <span>Editar macros directamente</span>
               </span>
               <span className="relative inline-flex items-center shrink-0">
                 <input
@@ -868,11 +868,11 @@ function EditLogEntryContent({
                     htmlFor="edit-entry-name"
                     className="block text-[11px] font-medium text-muted-foreground mb-1"
                   >
-                    Name
+                    Nombre
                   </label>
                   <input
                     id="edit-entry-name"
-                    aria-label="Name"
+                    aria-label="Nombre"
                     type="text"
                     value={directName}
                     onChange={(e) => setDirectName(e.target.value)}
@@ -886,21 +886,21 @@ function EditLogEntryContent({
                       htmlFor="edit-entry-calories"
                       className="text-[11px] font-semibold text-[var(--macro-calories)]"
                     >
-                      Calories (kcal)
+                      Calorías (kcal)
                     </label>
                     <button
                       type="button"
                       onClick={handleSyncToMacros}
-                      aria-label="Sync to macros"
+                      aria-label="Calcular desde macros"
                       className="tactile-press inline-flex items-center gap-1 text-[10px] text-muted-foreground hover:text-foreground px-2.5 py-1 rounded-full bg-card border border-border"
                     >
                       <RefreshCw className="w-2.5 h-2.5" aria-hidden="true" />
-                      <span>Sync to macros</span>
+                      <span>Calcular desde macros</span>
                     </button>
                   </div>
                   <input
                     id="edit-entry-calories"
-                    aria-label="Calories"
+                    aria-label="Calorías"
                     type="number"
                     step="any"
                     min="0"
@@ -916,11 +916,11 @@ function EditLogEntryContent({
                       htmlFor="edit-entry-protein"
                       className="block text-[10px] font-semibold text-[var(--macro-protein)] mb-1"
                     >
-                      Protein (g)
+                      Proteínas (g)
                     </label>
                     <input
                       id="edit-entry-protein"
-                      aria-label="Protein"
+                      aria-label="Proteínas"
                       type="number"
                       step="any"
                       min="0"
@@ -934,11 +934,11 @@ function EditLogEntryContent({
                       htmlFor="edit-entry-carbs"
                       className="block text-[10px] font-semibold text-[var(--macro-carbs)] mb-1"
                     >
-                      Carbs (g)
+                      Hidratos (g)
                     </label>
                     <input
                       id="edit-entry-carbs"
-                      aria-label="Carbs"
+                      aria-label="Hidratos"
                       type="number"
                       step="any"
                       min="0"
@@ -952,11 +952,11 @@ function EditLogEntryContent({
                       htmlFor="edit-entry-fat"
                       className="block text-[10px] font-semibold text-[var(--macro-fat)] mb-1"
                     >
-                      Fat (g)
+                      Grasas (g)
                     </label>
                     <input
                       id="edit-entry-fat"
-                      aria-label="Fat"
+                      aria-label="Grasas"
                       type="number"
                       step="any"
                       min="0"
@@ -970,11 +970,11 @@ function EditLogEntryContent({
                       htmlFor="edit-entry-fiber"
                       className="block text-[10px] font-semibold text-[var(--macro-fiber)] mb-1"
                     >
-                      Fiber (g)
+                      Fibra (g)
                     </label>
                     <input
                       id="edit-entry-fiber"
-                      aria-label="Fiber"
+                      aria-label="Fibra"
                       type="number"
                       step="any"
                       min="0"
@@ -996,11 +996,11 @@ function EditLogEntryContent({
                 className="flex items-center gap-2 text-xs font-semibold text-foreground shrink-0"
               >
                 <Calendar className="w-3.5 h-3.5 text-[var(--macro-calories)]" aria-hidden="true" />
-                <span>Log Date</span>
+                <span>Fecha</span>
               </label>
               <input
                 id="edit-entry-date"
-                aria-label="Log date"
+                aria-label="Fecha del registro"
                 type="date"
                 value={logDate}
                 onChange={(e) => setLogDate(e.target.value)}
@@ -1014,15 +1014,15 @@ function EditLogEntryContent({
                 className="flex items-center gap-1.5 text-xs font-semibold text-foreground"
               >
                 <StickyNote className="w-3.5 h-3.5 text-muted-foreground" aria-hidden="true" />
-                <span>Note (Optional)</span>
+                <span>Nota (opcional)</span>
               </label>
               <textarea
                 id="edit-entry-note"
-                aria-label="Note"
+                aria-label="Nota"
                 rows={2}
                 value={note}
                 onChange={(e) => setNote(e.target.value)}
-                placeholder="Add context (e.g. post-workout, air-fried, brand variant)..."
+                placeholder="Añade contexto (p. ej. post-entreno, a la freidora de aire, marca)…"
                 className="w-full px-3 py-2 text-base sm:text-xs rounded-xl bg-card border border-border focus:outline-none focus:ring-2 focus:ring-ring text-foreground placeholder:text-muted-foreground/55 resize-none"
               />
             </div>
@@ -1047,7 +1047,7 @@ function EditLogEntryContent({
             className="tactile-press w-full py-2.5 px-4 rounded-full bg-foreground text-background font-semibold text-xs hover:opacity-90 disabled:opacity-50 flex items-center justify-center gap-1.5 shadow-xs"
           >
             <Check className="w-3.5 h-3.5" aria-hidden="true" />
-            <span>Save Changes</span>
+            <span>Guardar cambios</span>
           </button>
         </form>
       </motion.div>

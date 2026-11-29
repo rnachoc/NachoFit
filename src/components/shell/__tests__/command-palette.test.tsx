@@ -26,10 +26,10 @@ describe('CommandPalette', () => {
   it('includes Go to Trends (/trends) link and Log Weight action opening weight sheet', () => {
     render(<CommandPalette />);
 
-    const trendsLink = screen.getByRole('option', { name: /go to trends/i });
+    const trendsLink = screen.getByRole('option', { name: /Ir a Tendencias/i });
     expect(trendsLink).toHaveAttribute('href', '/trends');
 
-    const logWeightBtn = screen.getByRole('option', { name: /log weight/i });
+    const logWeightBtn = screen.getByRole('option', { name: /Registrar peso/i });
     fireEvent.click(logWeightBtn);
 
     expect(useLoggerStore.getState().activeSheet).toBe('weight');
@@ -80,7 +80,7 @@ describe('CommandPalette', () => {
 
     render(<CommandPalette />);
 
-    const copyBtn = screen.getByRole('option', { name: /copy yesterday's logs/i });
+    const copyBtn = screen.getByRole('option', { name: /Copiar lo de ayer/i });
     fireEvent.click(copyBtn);
 
     await waitFor(async () => {
@@ -95,7 +95,7 @@ describe('CommandPalette', () => {
 
     const toast = useLoggerStore.getState().undoToast;
     expect(toast).not.toBeNull();
-    expect(toast?.message).toBe('Copied 2 items from yesterday');
+    expect(toast?.message).toBe('Copiados 2 elementos de ayer');
 
     await toast!.onUndo();
 
@@ -111,13 +111,13 @@ describe('CommandPalette', () => {
   it("reports when yesterday has no logs without throwing", async () => {
     render(<CommandPalette />);
 
-    const copyBtn = screen.getByRole('option', { name: /copy yesterday's logs/i });
+    const copyBtn = screen.getByRole('option', { name: /Copiar lo de ayer/i });
     fireEvent.click(copyBtn);
 
     await waitFor(() => {
       const toast = useLoggerStore.getState().undoToast;
       expect(toast).not.toBeNull();
-      expect(toast?.message).toBe('No entries found for yesterday');
+      expect(toast?.message).toBe('Ayer no hay nada registrado');
     });
   });
 });

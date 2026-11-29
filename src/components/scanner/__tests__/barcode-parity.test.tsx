@@ -48,8 +48,8 @@ describe('Task 8: Barcode Countable Servings Parity & Standalone CustomFoodModal
 
     const onClose = vi.fn();
     render(<BarcodeScannerDrawer open date="2026-11-20" onClose={onClose} />);
-    fireEvent.change(screen.getByLabelText(/^barcode$/i), { target: { value: '480001' } });
-    fireEvent.click(screen.getByRole('button', { name: /look up/i }));
+    fireEvent.change(screen.getByLabelText(/^Código de barras$/i), { target: { value: '480001' } });
+    fireEvent.click(screen.getByRole('button', { name: /Buscar/i }));
 
     await waitFor(() =>
       expect(screen.getByRole('button', { name: /pack \(25g\)/i })).toBeInTheDocument()
@@ -58,17 +58,17 @@ describe('Task 8: Barcode Countable Servings Parity & Standalone CustomFoodModal
 
     // Switch to grams pill (100g = 480 kcal)
     fireEvent.click(screen.getByRole('button', { name: /^g$/i }));
-    expect(screen.getByLabelText(/portion amount/i)).toHaveValue(100);
+    expect(screen.getByLabelText(/Cantidad/i)).toHaveValue(100);
     expect(screen.getByText(/480 kcal/i)).toBeInTheDocument();
 
     // Switch back to pack (25g) and set 2 packs = 240 kcal
     fireEvent.click(screen.getByRole('button', { name: /pack \(25g\)/i }));
-    expect(screen.getByLabelText(/portion amount/i)).toHaveValue(1);
-    fireEvent.change(screen.getByLabelText(/portion amount/i), { target: { value: '2' } });
+    expect(screen.getByLabelText(/Cantidad/i)).toHaveValue(1);
+    fireEvent.change(screen.getByLabelText(/Cantidad/i), { target: { value: '2' } });
     expect(screen.getByText(/240 kcal/i)).toBeInTheDocument();
 
     // Log 2 packs
-    fireEvent.click(screen.getByRole('button', { name: /log food/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Registrar/i }));
     await waitFor(async () => expect(await db.foodLogs.count()).toBe(1));
     const [logged] = await db.foodLogs.toArray();
     expect(logged.amount).toBe(2);
@@ -94,22 +94,22 @@ describe('Task 8: Barcode Countable Servings Parity & Standalone CustomFoodModal
     });
 
     render(<BarcodeScannerDrawer open date="2026-11-20" onClose={vi.fn()} />);
-    fireEvent.change(screen.getByLabelText(/^barcode$/i), { target: { value: '480099' } });
-    fireEvent.click(screen.getByRole('button', { name: /look up/i }));
+    fireEvent.change(screen.getByLabelText(/^Código de barras$/i), { target: { value: '480099' } });
+    fireEvent.click(screen.getByRole('button', { name: /Buscar/i }));
 
-    const editBtn = await screen.findByRole('button', { name: /edit product/i });
+    const editBtn = await screen.findByRole('button', { name: /Editar producto/i });
     expect(editBtn).toBeInTheDocument();
     fireEvent.click(editBtn);
 
     // CustomFoodModal opens with initialFood populated
-    const nameInput = await screen.findByLabelText(/food name/i);
+    const nameInput = await screen.findByLabelText(/nombre del alimento/i);
     expect(nameInput).toHaveValue('Local Protein Bar');
 
     fireEvent.change(nameInput, { target: { value: 'Local Protein Bar Deluxe' } });
-    fireEvent.change(screen.getByLabelText(/serving weight/i), { target: { value: '50' } });
-    fireEvent.change(screen.getByLabelText(/^calories$/i), { target: { value: '220' } });
+    fireEvent.change(screen.getByLabelText(/peso de la ración/i), { target: { value: '50' } });
+    fireEvent.change(screen.getByLabelText(/^Calorías$/i), { target: { value: '220' } });
 
-    fireEvent.click(screen.getByRole('button', { name: /save food/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Guardar alimento/i }));
 
     // Hit card refreshes with updated product details and countable serving option pills
     await waitFor(() =>
@@ -126,65 +126,65 @@ describe('Task 8: Barcode Countable Servings Parity & Standalone CustomFoodModal
 
     render(<CustomFoodModal open onClose={onClose} onSaved={onSaved} />);
 
-    fireEvent.change(screen.getByLabelText(/food name/i), {
+    fireEvent.change(screen.getByLabelText(/nombre del alimento/i), {
       target: { value: 'Homemade Energy Bite' },
     });
-    fireEvent.change(screen.getByLabelText(/^brand$/i), {
+    fireEvent.change(screen.getByLabelText(/^Marca$/i), {
       target: { value: 'Home Kitchen' },
     });
-    fireEvent.change(screen.getByLabelText(/serving size/i), {
+    fireEvent.change(screen.getByLabelText(/tamaño de ración/i), {
       target: { value: '1' },
     });
-    fireEvent.change(screen.getByLabelText(/serving unit/i), {
+    fireEvent.change(screen.getByLabelText(/unidad de ración/i), {
       target: { value: 'piece' },
     });
-    fireEvent.change(screen.getByLabelText(/serving weight/i), {
+    fireEvent.change(screen.getByLabelText(/peso de la ración/i), {
       target: { value: '35' },
     });
-    fireEvent.change(screen.getByLabelText(/^calories$/i), {
+    fireEvent.change(screen.getByLabelText(/^Calorías$/i), {
       target: { value: '140' },
     });
-    fireEvent.change(screen.getByLabelText(/^protein$/i), {
+    fireEvent.change(screen.getByLabelText(/^Proteínas$/i), {
       target: { value: '8' },
     });
-    fireEvent.change(screen.getByLabelText(/^carbs$/i), {
+    fireEvent.change(screen.getByLabelText(/^Hidratos$/i), {
       target: { value: '15' },
     });
-    fireEvent.change(screen.getByLabelText(/^fat$/i), {
+    fireEvent.change(screen.getByLabelText(/^Grasas$/i), {
       target: { value: '5' },
     });
-    fireEvent.change(screen.getByLabelText(/^fiber$/i), {
+    fireEvent.change(screen.getByLabelText(/^Fibra$/i), {
       target: { value: '3' },
     });
-    fireEvent.change(screen.getByLabelText(/^sodium$/i), {
+    fireEvent.change(screen.getByLabelText(/^sodio$/i), {
       target: { value: '60' },
     });
-    fireEvent.change(screen.getByLabelText(/^potassium$/i), {
+    fireEvent.change(screen.getByLabelText(/^potasio$/i), {
       target: { value: '110' },
     });
 
     // Open collapsible Extended Nutrients section
-    fireEvent.click(screen.getByRole('button', { name: /extended nutrients/i }));
-    fireEvent.change(screen.getByLabelText(/^sugar$/i), {
+    fireEvent.click(screen.getByRole('button', { name: /otros nutrientes/i }));
+    fireEvent.change(screen.getByLabelText(/^Azúcar$/i), {
       target: { value: '6' },
     });
-    fireEvent.change(screen.getByLabelText(/added sugar/i), {
+    fireEvent.change(screen.getByLabelText(/Azúcar añadido/i), {
       target: { value: '3' },
     });
-    fireEvent.change(screen.getByLabelText(/saturated fat/i), {
+    fireEvent.change(screen.getByLabelText(/grasa saturada/i), {
       target: { value: '1.5' },
     });
-    fireEvent.change(screen.getByLabelText(/cholesterol/i), {
+    fireEvent.change(screen.getByLabelText(/Colesterol/i), {
       target: { value: '10' },
     });
-    fireEvent.change(screen.getByLabelText(/caffeine/i), {
+    fireEvent.change(screen.getByLabelText(/Cafeína/i), {
       target: { value: '25' },
     });
     fireEvent.change(screen.getByLabelText(/alcohol/i), {
       target: { value: '0' },
     });
 
-    fireEvent.click(screen.getByRole('button', { name: /save food/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Guardar alimento/i }));
 
     await waitFor(async () => expect(await db.foodsCache.count()).toBe(1));
     const [saved] = await db.foodsCache.toArray();
@@ -242,12 +242,12 @@ describe('Task 8: Barcode Countable Servings Parity & Standalone CustomFoodModal
     );
 
     // Extended section auto-opens because initialFood has sugarG
-    expect(screen.getByLabelText(/^sugar$/i)).toHaveValue(14);
+    expect(screen.getByLabelText(/^Azúcar$/i)).toHaveValue(14);
 
-    fireEvent.change(screen.getByLabelText(/food name/i), {
+    fireEvent.change(screen.getByLabelText(/nombre del alimento/i), {
       target: { value: 'Crunchy Maple Granola' },
     });
-    fireEvent.click(screen.getByRole('button', { name: /save food/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Guardar alimento/i }));
 
     await waitFor(async () => {
       const updated = await db.foodsCache.get('custom_food:granola-1');
@@ -265,23 +265,23 @@ describe('Task 8: Barcode Countable Servings Parity & Standalone CustomFoodModal
         onClose={vi.fn()}
       />
     );
-    fireEvent.change(screen.getByLabelText(/food name/i), {
+    fireEvent.change(screen.getByLabelText(/nombre del alimento/i), {
       target: { value: 'Canned Tuna Flakes' },
     });
-    fireEvent.change(screen.getByLabelText(/serving unit/i), {
+    fireEvent.change(screen.getByLabelText(/unidad de ración/i), {
       target: { value: 'can' },
     });
-    fireEvent.change(screen.getByLabelText(/serving weight/i), {
+    fireEvent.change(screen.getByLabelText(/peso de la ración/i), {
       target: { value: '150' },
     });
-    fireEvent.change(screen.getByLabelText(/^calories$/i), {
+    fireEvent.change(screen.getByLabelText(/^Calorías$/i), {
       target: { value: '180' },
     });
-    fireEvent.change(screen.getByLabelText(/^protein$/i), {
+    fireEvent.change(screen.getByLabelText(/^Proteínas$/i), {
       target: { value: '32' },
     });
 
-    fireEvent.click(screen.getByRole('button', { name: /save & log/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Guardar y registrar/i }));
 
     await waitFor(async () => {
       expect(await db.foodsCache.get('custom_barcode:480777666')).toBeDefined();
@@ -325,7 +325,7 @@ describe('Task 8: Barcode Countable Servings Parity & Standalone CustomFoodModal
     render(<CustomFoodModal open onClose={vi.fn()} />);
 
     // Type a food name first to verify form state is preserved on 401
-    fireEvent.change(screen.getByLabelText(/food name/i), {
+    fireEvent.change(screen.getByLabelText(/nombre del alimento/i), {
       target: { value: 'Draft Custom Food' },
     });
 
@@ -338,41 +338,41 @@ describe('Task 8: Barcode Countable Servings Parity & Standalone CustomFoodModal
       expect(useLoggerStore.getState().syncAuthLocked).toBe(true);
     });
     expect(screen.getByTestId('sync-unlock-card')).toBeInTheDocument();
-    expect(screen.getByLabelText(/food name/i)).toHaveValue('Draft Custom Food');
+    expect(screen.getByLabelText(/nombre del alimento/i)).toHaveValue('Draft Custom Food');
   });
 
   it('creates per100g food with countable unit (pack 25g) without undercounting 1 pack and blocks missing weight', async () => {
     render(<CustomFoodModal open onClose={vi.fn()} />);
 
-    fireEvent.change(screen.getByLabelText(/food name/i), {
+    fireEvent.change(screen.getByLabelText(/nombre del alimento/i), {
       target: { value: 'Crackers Pack' },
     });
-    fireEvent.click(screen.getByRole('button', { name: /per 100g/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Por 100 g/i }));
 
     // Unambiguous per-100g labeling and metric Serving Size lock
-    expect(screen.getByText(/nutrition values \(per 100g\)/i)).toBeInTheDocument();
-    expect(screen.getByLabelText(/serving size/i)).toHaveAttribute('readonly');
-    expect(screen.getByLabelText(/serving size/i)).toHaveValue(100);
+    expect(screen.getByText(/valores nutricionales \(por 100g\)/i)).toBeInTheDocument();
+    expect(screen.getByLabelText(/tamaño de ración/i)).toHaveAttribute('readonly');
+    expect(screen.getByLabelText(/tamaño de ración/i)).toHaveValue(100);
 
-    fireEvent.change(screen.getByLabelText(/serving unit/i), { target: { value: 'pack' } });
-    expect(screen.getByLabelText(/serving size/i)).not.toHaveAttribute('readonly');
-    fireEvent.change(screen.getByLabelText(/serving size/i), { target: { value: '1' } });
+    fireEvent.change(screen.getByLabelText(/unidad de ración/i), { target: { value: 'pack' } });
+    expect(screen.getByLabelText(/tamaño de ración/i)).not.toHaveAttribute('readonly');
+    fireEvent.change(screen.getByLabelText(/tamaño de ración/i), { target: { value: '1' } });
 
     // Missing countable serving weight in per100g mode must be blocked cleanly
-    fireEvent.change(screen.getByLabelText(/^calories$/i), { target: { value: '480' } });
-    fireEvent.click(screen.getByRole('button', { name: /save food/i }));
+    fireEvent.change(screen.getByLabelText(/^Calorías$/i), { target: { value: '480' } });
+    fireEvent.click(screen.getByRole('button', { name: /Guardar alimento/i }));
     expect(await db.foodsCache.count()).toBe(0);
-    expect(screen.getByText(/weight.*countable/i)).toBeInTheDocument();
+    expect(screen.getByText(/pesa esta ración/i)).toBeInTheDocument();
 
     // Provide 25g per pack and save per-100g nutrition
-    fireEvent.change(screen.getByLabelText(/serving weight/i), { target: { value: '25' } });
-    fireEvent.change(screen.getByLabelText(/^protein$/i), { target: { value: '8' } });
-    fireEvent.change(screen.getByLabelText(/^carbs$/i), { target: { value: '72' } });
-    fireEvent.change(screen.getByLabelText(/^fat$/i), { target: { value: '16' } });
-    fireEvent.change(screen.getByLabelText(/^fiber$/i), { target: { value: '4' } });
-    fireEvent.change(screen.getByLabelText(/^sodium$/i), { target: { value: '600' } });
+    fireEvent.change(screen.getByLabelText(/peso de la ración/i), { target: { value: '25' } });
+    fireEvent.change(screen.getByLabelText(/^Proteínas$/i), { target: { value: '8' } });
+    fireEvent.change(screen.getByLabelText(/^Hidratos$/i), { target: { value: '72' } });
+    fireEvent.change(screen.getByLabelText(/^Grasas$/i), { target: { value: '16' } });
+    fireEvent.change(screen.getByLabelText(/^Fibra$/i), { target: { value: '4' } });
+    fireEvent.change(screen.getByLabelText(/^sodio$/i), { target: { value: '600' } });
 
-    fireEvent.click(screen.getByRole('button', { name: /save food/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Guardar alimento/i }));
 
     await waitFor(async () => expect(await db.foodsCache.count()).toBe(1));
     const [saved] = await db.foodsCache.toArray();
@@ -428,12 +428,12 @@ describe('Task 8: Barcode Countable Servings Parity & Standalone CustomFoodModal
       <CustomFoodModal open initialFood={existingPackFood} onClose={vi.fn()} />
     );
 
-    expect(screen.getByText(/nutrition values \(per 100g\)/i)).toBeInTheDocument();
-    expect(screen.getByLabelText(/^calories$/i)).toHaveValue(480);
-    expect(screen.getByLabelText(/serving unit/i)).toHaveValue('pack');
-    expect(screen.getByLabelText(/serving weight/i)).toHaveValue(25);
+    expect(screen.getByText(/valores nutricionales \(por 100g\)/i)).toBeInTheDocument();
+    expect(screen.getByLabelText(/^Calorías$/i)).toHaveValue(480);
+    expect(screen.getByLabelText(/unidad de ración/i)).toHaveValue('pack');
+    expect(screen.getByLabelText(/peso de la ración/i)).toHaveValue(25);
 
-    fireEvent.click(screen.getByRole('button', { name: /save food/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Guardar alimento/i }));
 
     await waitFor(async () => {
       const updated = await db.foodsCache.get('custom_food:skyflakes-1');
@@ -451,8 +451,8 @@ describe('Task 8: Barcode Countable Servings Parity & Standalone CustomFoodModal
     unmount();
 
     render(<CustomFoodModal open initialFood={existing50gFood} onClose={vi.fn()} />);
-    expect(screen.getByLabelText(/^calories$/i)).toHaveValue(380);
-    fireEvent.click(screen.getByRole('button', { name: /save food/i }));
+    expect(screen.getByLabelText(/^Calorías$/i)).toHaveValue(380);
+    fireEvent.click(screen.getByRole('button', { name: /Guardar alimento/i }));
 
     await waitFor(async () => {
       const updated50 = await db.foodsCache.get('custom_food:oats-50');
@@ -478,10 +478,10 @@ describe('Task 8: Barcode Countable Servings Parity & Standalone CustomFoodModal
 
     render(<CustomFoodModal open initialFood={existing} onClose={vi.fn()} />);
 
-    fireEvent.change(screen.getByLabelText(/^barcode$/i), {
+    fireEvent.change(screen.getByLabelText(/^Código de barras$/i), {
       target: { value: '480555999' },
     });
-    fireEvent.click(screen.getByRole('button', { name: /save food/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Guardar alimento/i }));
 
     await waitFor(async () => {
       expect(await db.foodsCache.get('custom_barcode:480555999')).toBeDefined();
@@ -540,19 +540,19 @@ describe('Task 8: Barcode Countable Servings Parity & Standalone CustomFoodModal
     });
 
     await waitFor(() => {
-      expect(screen.getByLabelText(/food name/i)).toHaveValue('Whey Isolate Blend');
+      expect(screen.getByLabelText(/nombre del alimento/i)).toHaveValue('Whey Isolate Blend');
     });
 
-    expect(screen.getByLabelText(/serving size/i)).toHaveValue(100);
-    expect(screen.getByLabelText(/serving size/i)).toHaveAttribute('readonly');
-    expect(screen.getByLabelText(/serving unit/i)).toHaveValue('g');
-    expect(screen.getByLabelText(/serving weight/i)).toHaveValue(30);
-    expect(screen.getByLabelText(/^calories$/i)).toHaveValue(500);
-    expect(screen.getByLabelText(/^protein$/i)).toHaveValue(40);
-    expect(screen.getByLabelText(/^carbs$/i)).toHaveValue(60);
-    expect(screen.getByLabelText(/^fat$/i)).toHaveValue(10);
+    expect(screen.getByLabelText(/tamaño de ración/i)).toHaveValue(100);
+    expect(screen.getByLabelText(/tamaño de ración/i)).toHaveAttribute('readonly');
+    expect(screen.getByLabelText(/unidad de ración/i)).toHaveValue('g');
+    expect(screen.getByLabelText(/peso de la ración/i)).toHaveValue(30);
+    expect(screen.getByLabelText(/^Calorías$/i)).toHaveValue(500);
+    expect(screen.getByLabelText(/^Proteínas$/i)).toHaveValue(40);
+    expect(screen.getByLabelText(/^Hidratos$/i)).toHaveValue(60);
+    expect(screen.getByLabelText(/^Grasas$/i)).toHaveValue(10);
 
-    fireEvent.click(screen.getByRole('button', { name: /save food/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Guardar alimento/i }));
 
     await waitFor(async () => expect(await db.foodsCache.count()).toBe(1));
     const [saved] = await db.foodsCache.toArray();

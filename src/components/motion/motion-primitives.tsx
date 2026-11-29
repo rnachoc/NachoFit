@@ -216,7 +216,7 @@ export function ScrollReveal({
  */
 export function AnimatedNumber({
   value,
-  format = (n: number) => Math.round(n).toLocaleString("en-US"),
+  format = (n: number) => Math.round(n).toLocaleString("es-ES"),
   className = "",
 }: {
   value: number;

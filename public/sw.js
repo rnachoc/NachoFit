@@ -1,4 +1,4 @@
-// openCalory Vanilla PWA Service Worker (Zero-dependency, Next.js 16 Turbopack compatible)
+// Nacho Fit — Service Worker PWA (Zero-dependency, Next.js 16 Turbopack compatible)
 const CACHE_NAME = 'nachofit-v1';
 
 const PRECACHE_ASSETS = [
@@ -14,6 +14,7 @@ const PRECACHE_ASSETS = [
   '/manifest.webmanifest',
   '/icons/icon-192.png',
   '/icons/icon-512.png',
+  '/icons/apple-touch-icon.png',
   '/data/catalog-manifest.json',
   '/data/food-catalog.db.gz',
   '/data/exercises.json',

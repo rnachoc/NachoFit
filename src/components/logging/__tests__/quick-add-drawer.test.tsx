@@ -24,16 +24,16 @@ describe('QuickAddDrawer and Goals Calculator', () => {
 
   test('auto-calculates 4P+4C+9F calories and preserves manual calorie override', async () => {
     render(<QuickAddDrawer open date="2026-11-14" mealSlot="dinner" onClose={() => {}} />);
-    fireEvent.change(screen.getByLabelText(/protein/i), { target: { value: '40' } });
-    fireEvent.change(screen.getByLabelText(/carbs/i), { target: { value: '50' } });
-    fireEvent.change(screen.getByLabelText(/fat/i), { target: { value: '10' } });
-    expect(screen.getByLabelText(/calories/i)).toHaveValue(450);
+    fireEvent.change(screen.getByLabelText(/Proteínas/i), { target: { value: '40' } });
+    fireEvent.change(screen.getByLabelText(/Hidratos/i), { target: { value: '50' } });
+    fireEvent.change(screen.getByLabelText(/Grasas/i), { target: { value: '10' } });
+    expect(screen.getByLabelText(/Calorías/i)).toHaveValue(450);
 
-    fireEvent.change(screen.getByLabelText(/calories/i), { target: { value: '500' } });
-    fireEvent.change(screen.getByLabelText(/protein/i), { target: { value: '45' } });
-    expect(screen.getByLabelText(/calories/i)).toHaveValue(500);
+    fireEvent.change(screen.getByLabelText(/Calorías/i), { target: { value: '500' } });
+    fireEvent.change(screen.getByLabelText(/Proteínas/i), { target: { value: '45' } });
+    expect(screen.getByLabelText(/Calorías/i)).toHaveValue(500);
 
-    fireEvent.click(screen.getByRole('button', { name: /log quick add/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Registrar/i }));
     await waitFor(async () => expect(await db.foodLogs.count()).toBe(1));
     const [entry] = await db.foodLogs.toArray();
     expect(entry.nutritionSnapshot.calories).toBe(500);
@@ -55,36 +55,36 @@ describe('QuickAddDrawer and Goals Calculator', () => {
 
   test('"Sync to macros" button resets calorie override and recalculates', async () => {
     render(<QuickAddDrawer open date="2026-11-14" mealSlot="lunch" onClose={() => {}} />);
-    fireEvent.change(screen.getByLabelText(/protein/i), { target: { value: '40' } });
-    fireEvent.change(screen.getByLabelText(/carbs/i), { target: { value: '50' } });
-    fireEvent.change(screen.getByLabelText(/fat/i), { target: { value: '10' } });
-    expect(screen.getByLabelText(/calories/i)).toHaveValue(450);
+    fireEvent.change(screen.getByLabelText(/Proteínas/i), { target: { value: '40' } });
+    fireEvent.change(screen.getByLabelText(/Hidratos/i), { target: { value: '50' } });
+    fireEvent.change(screen.getByLabelText(/Grasas/i), { target: { value: '10' } });
+    expect(screen.getByLabelText(/Calorías/i)).toHaveValue(450);
 
     // Override calories
-    fireEvent.change(screen.getByLabelText(/calories/i), { target: { value: '600' } });
-    expect(screen.getByLabelText(/calories/i)).toHaveValue(600);
+    fireEvent.change(screen.getByLabelText(/Calorías/i), { target: { value: '600' } });
+    expect(screen.getByLabelText(/Calorías/i)).toHaveValue(600);
 
-    // Click "Sync to macros"
-    const syncBtn = screen.getByRole('button', { name: /sync to macros/i });
+    // Click "Calcular desde macros"
+    const syncBtn = screen.getByRole('button', { name: /Calcular desde macros/i });
     fireEvent.click(syncBtn);
-    expect(screen.getByLabelText(/calories/i)).toHaveValue(450);
+    expect(screen.getByLabelText(/Calorías/i)).toHaveValue(450);
 
     // Changing protein now auto-updates calories again
-    fireEvent.change(screen.getByLabelText(/protein/i), { target: { value: '50' } });
+    fireEvent.change(screen.getByLabelText(/Proteínas/i), { target: { value: '50' } });
     // 50*4 + 50*4 + 10*9 = 200 + 200 + 90 = 490
-    expect(screen.getByLabelText(/calories/i)).toHaveValue(490);
+    expect(screen.getByLabelText(/Calorías/i)).toHaveValue(490);
   });
 
   test('clamps negative, empty, or 0 inputs safely to 0 without NaN', async () => {
     const handleClose = vi.fn();
     render(<QuickAddDrawer open date="2026-11-14" mealSlot="breakfast" onClose={handleClose} />);
 
-    fireEvent.change(screen.getByLabelText(/protein/i), { target: { value: '-15' } });
-    fireEvent.change(screen.getByLabelText(/carbs/i), { target: { value: '' } });
-    fireEvent.change(screen.getByLabelText(/fat/i), { target: { value: '0' } });
-    expect(screen.getByLabelText(/calories/i)).toHaveValue(0);
+    fireEvent.change(screen.getByLabelText(/Proteínas/i), { target: { value: '-15' } });
+    fireEvent.change(screen.getByLabelText(/Hidratos/i), { target: { value: '' } });
+    fireEvent.change(screen.getByLabelText(/Grasas/i), { target: { value: '0' } });
+    expect(screen.getByLabelText(/Calorías/i)).toHaveValue(0);
 
-    fireEvent.click(screen.getByRole('button', { name: /log quick add/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Registrar/i }));
     await waitFor(async () => expect(await db.foodLogs.count()).toBe(1));
     const [entry] = await db.foodLogs.toArray();
     expect(entry.nutritionSnapshot.calories).toBe(0);
@@ -166,12 +166,12 @@ describe('QuickAddDrawer and Goals Calculator', () => {
 
     render(<QuickAddDrawer open date="2026-11-14" mealSlot="lunch" onClose={handleClose} />);
 
-    fireEvent.change(screen.getByLabelText(/protein/i), { target: { value: '25' } });
-    fireEvent.click(screen.getByRole('button', { name: /log quick add/i }));
+    fireEvent.change(screen.getByLabelText(/Proteínas/i), { target: { value: '25' } });
+    fireEvent.click(screen.getByRole('button', { name: /Registrar/i }));
 
     await waitFor(() => {
       expect(screen.getByRole('alert')).toBeInTheDocument();
-      expect(screen.getByText(/unable to save log entry offline/i)).toBeInTheDocument();
+      expect(screen.getByText(/no se pudo guardar el registro/i)).toBeInTheDocument();
     });
 
     expect(handleClose).not.toHaveBeenCalled();
@@ -183,18 +183,18 @@ describe('QuickAddDrawer and Goals Calculator', () => {
       <QuickAddDrawer open date="2026-11-14" mealSlot="lunch" onClose={onClose} />
     );
 
-    fireEvent.change(screen.getByLabelText(/description/i), { target: { value: 'Whey Isolate' } });
-    fireEvent.change(screen.getByLabelText(/protein/i), { target: { value: '30' } });
-    expect(screen.getByLabelText(/calories/i)).toHaveValue(120);
+    fireEvent.change(screen.getByLabelText(/descripción/i), { target: { value: 'Whey Isolate' } });
+    fireEvent.change(screen.getByLabelText(/Proteínas/i), { target: { value: '30' } });
+    expect(screen.getByLabelText(/Calorías/i)).toHaveValue(120);
 
     unmount();
 
     render(<QuickAddDrawer open date="2026-11-14" mealSlot="lunch" onClose={onClose} />);
-    expect(screen.getByLabelText(/description/i)).toHaveValue('Whey Isolate');
-    expect(screen.getByLabelText(/protein/i)).toHaveValue(30);
-    expect(screen.getByLabelText(/calories/i)).toHaveValue(120);
+    expect(screen.getByLabelText(/descripción/i)).toHaveValue('Whey Isolate');
+    expect(screen.getByLabelText(/Proteínas/i)).toHaveValue(30);
+    expect(screen.getByLabelText(/Calorías/i)).toHaveValue(120);
 
-    fireEvent.click(screen.getByRole('button', { name: /log quick add/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Registrar/i }));
     await waitFor(async () => expect(await db.foodLogs.count()).toBe(1));
     expect(window.localStorage.getItem('macro_quick_add_draft_v1')).toBeNull();
   });

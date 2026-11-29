@@ -135,7 +135,7 @@ export default function RecipesPage() {
     );
   }, [customFoods, customFoodSearchQuery]);
 
-  const markFeedback = (id: string, text = 'Logged!') => {
+  const markFeedback = (id: string, text = '¡Registrado!') => {
     setLoggedFeedback((prev) => ({
       ...prev,
       [id]: text,
@@ -182,7 +182,7 @@ export default function RecipesPage() {
       await db.customRecipes.delete(recipe.id);
       triggerHaptic(12);
       showUndoToast({
-        message: `Removed recipe "${recipe.name}"`,
+        message: `Receta "${recipe.name}" eliminada`,
         onUndo: async () => {
           await db.customRecipes.put(snapshot);
         },
@@ -252,9 +252,9 @@ export default function RecipesPage() {
 
       await db.foodLogs.put(entry);
       triggerHaptic(10);
-      markFeedback(food.id, 'Logged!');
+      markFeedback(food.id, '¡Registrado!');
       showUndoToast({
-        message: `Logged "${food.name}"`,
+        message: `Registrado "${food.name}"`,
         onUndo: async () => {
           await db.foodLogs.delete(entry.id);
         },
@@ -277,7 +277,7 @@ export default function RecipesPage() {
       await db.foodsCache.delete(food.id);
       triggerHaptic(12);
       showUndoToast({
-        message: `Removed "${food.name}"`,
+        message: `Eliminado "${food.name}"`,
         onUndo: async () => {
           await db.foodsCache.put(snapshot);
         },
@@ -295,10 +295,10 @@ export default function RecipesPage() {
         <header className="flex items-center justify-between gap-3">
           <div className="min-w-0">
             <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-foreground leading-tight truncate">
-              Recipes
+              Recetas
             </h1>
             <p className="text-xs text-muted-foreground mt-0.5 truncate">
-              Saved recipes &amp; custom foods
+              Recetas guardadas y alimentos personalizados
             </p>
           </div>
           <div className="flex items-center gap-2 shrink-0">
@@ -309,7 +309,7 @@ export default function RecipesPage() {
                 className="touch-target tactile-press shrink-0 flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-foreground hover:opacity-90 text-background text-xs font-semibold shadow-xs"
               >
                 <Plus className="w-3.5 h-3.5" aria-hidden="true" />
-                <span>New Recipe</span>
+                <span>Nueva receta</span>
               </button>
             ) : (
               <button
@@ -318,7 +318,7 @@ export default function RecipesPage() {
                 className="touch-target tactile-press shrink-0 flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-foreground hover:opacity-90 text-background text-xs font-semibold shadow-xs"
               >
                 <Plus className="w-3.5 h-3.5" aria-hidden="true" />
-                <span>Create Custom Food</span>
+                <span>Crear alimento personalizado</span>
               </button>
             )}
             <SettingsHeaderLink />
@@ -330,7 +330,7 @@ export default function RecipesPage() {
         <StaggerItem className="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
           <div
             role="tablist"
-            aria-label="Recipes and Custom Foods tabs"
+            aria-label="Pestañas de recetas y alimentos"
             className="grid grid-cols-2 gap-1 p-1 bg-card border border-border/50 liquid-input-well rounded-full w-full md:w-auto md:min-w-[320px] shrink-0 overflow-hidden"
           >
             <button
@@ -356,7 +356,7 @@ export default function RecipesPage() {
                 />
               )}
               <span className="relative z-10 truncate">
-                Recipes{recipes ? ` (${recipes.length})` : ''}
+                Recetas{recipes ? ` (${recipes.length})` : ''}
               </span>
             </button>
             <button
@@ -382,7 +382,7 @@ export default function RecipesPage() {
                 />
               )}
               <span className="relative z-10 truncate">
-                Custom Foods
+                Alimentos
                 {customFoods ? ` (${customFoods.length})` : ''}
               </span>
             </button>
@@ -399,8 +399,8 @@ export default function RecipesPage() {
                 <>
                   <input
                     type="text"
-                    aria-label="Search saved recipes"
-                    placeholder="Search saved recipes..."
+                    aria-label="Buscar recetas guardadas"
+                    placeholder="Buscar recetas…"
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
                     className="w-full h-11 bg-card border border-border/50 rounded-2xl pl-10 pr-10 text-base sm:text-sm text-foreground placeholder:text-muted-foreground focus:outline-hidden focus:ring-2 focus:ring-ring transition-shadow"
@@ -409,7 +409,7 @@ export default function RecipesPage() {
                     <button
                       type="button"
                       onClick={() => setSearchQuery('')}
-                      aria-label="Clear recipe search"
+                      aria-label="Borrar búsqueda de recetas"
                       className="touch-target tactile-press absolute right-2.5 top-1/2 -translate-y-1/2 p-1 rounded-full text-muted-foreground hover:text-foreground hover:bg-surface-sub"
                     >
                       <X className="w-4 h-4" aria-hidden="true" />
@@ -420,8 +420,8 @@ export default function RecipesPage() {
                 <>
                   <input
                     type="text"
-                    aria-label="Search custom foods and barcodes"
-                    placeholder="Search custom foods or barcodes..."
+                    aria-label="Buscar alimentos personalizados y códigos"
+                    placeholder="Buscar alimentos o códigos…"
                     value={customFoodSearchQuery}
                     onChange={(e) => setCustomFoodSearchQuery(e.target.value)}
                     className="w-full h-11 bg-card border border-border/50 rounded-2xl pl-10 pr-10 text-base sm:text-sm text-foreground placeholder:text-muted-foreground focus:outline-hidden focus:ring-2 focus:ring-ring transition-shadow"
@@ -430,7 +430,7 @@ export default function RecipesPage() {
                     <button
                       type="button"
                       onClick={() => setCustomFoodSearchQuery('')}
-                      aria-label="Clear custom food search"
+                      aria-label="Borrar búsqueda de alimentos"
                       className="touch-target tactile-press absolute right-2.5 top-1/2 -translate-y-1/2 p-1 rounded-full text-muted-foreground hover:text-foreground hover:bg-surface-sub"
                     >
                       <X className="w-4 h-4" aria-hidden="true" />
@@ -442,7 +442,7 @@ export default function RecipesPage() {
             {activeTab === 'recipes' && recipes && recipes.length > 0 && (
               <div className="hidden sm:flex items-center h-11 px-3.5 rounded-2xl bg-card border border-border/50 text-xs font-medium text-muted-foreground tabular-nums shrink-0">
                 {filteredRecipes.length}{' '}
-                {filteredRecipes.length === 1 ? 'recipe' : 'recipes'}
+                {filteredRecipes.length === 1 ? 'receta' : 'recetas'}
               </div>
             )}
           </div>
@@ -490,18 +490,18 @@ export default function RecipesPage() {
                               {recipe.ingredients?.length || 0} ingredient
                               {recipe.ingredients?.length === 1 ? '' : 's'}
                             </span>
-                            <span>Â·</span>
+                            <span>·</span>
                             <span>
                               {recipe.basis === 'perServing'
-                                ? `${recipe.defaultServings} serving${recipe.defaultServings > 1 ? 's' : ''}`
-                                : 'per 100g'}
+                                ? `${recipe.defaultServings} ${recipe.defaultServings > 1 ? 'raciones' : 'ración'}`
+                                : 'por 100 g'}
                             </span>
-                            <span>Â·</span>
-                            <span>{recipe.totalGrams}g raw</span>
+                            <span>·</span>
+                            <span>{recipe.totalGrams} g crudo</span>
                           </div>
                           {hasCookedWeight && (
                             <span className="inline-flex items-center px-2 py-0.5 rounded-full bg-surface-sub text-[10px] font-semibold text-foreground tabular-nums">
-                              {recipe.cookedWeightGrams}g cooked yield (
+                              {recipe.cookedWeightGrams} g cocinado (
                               {recipe.totalGrams > 0
                                 ? Math.round(
                                     (recipe.cookedWeightGrams! /
@@ -520,8 +520,8 @@ export default function RecipesPage() {
                             aria-pressed={isPinned}
                             aria-label={
                               isPinned
-                                ? `Unpin ${recipe.name}`
-                                : `Pin ${recipe.name}`
+                                ? `Quitar ${recipe.name} de fijados`
+                                : `Fijar ${recipe.name}`
                             }
                             onClick={() => void handleTogglePinRecipe(recipe)}
                             className={`touch-target macro-spring active:scale-90 p-2 rounded-full transition-colors ${
@@ -535,7 +535,7 @@ export default function RecipesPage() {
                           <button
                             type="button"
                             onClick={() => handleOpenEditRecipe(recipe)}
-                            aria-label={`Edit recipe ${recipe.name}`}
+                            aria-label={`Editar receta ${recipe.name}`}
                             className="touch-target macro-spring active:scale-90 p-2 rounded-full text-muted-foreground hover:text-foreground hover:bg-surface-sub"
                           >
                             <Edit className="w-3.5 h-3.5" aria-hidden="true" />
@@ -544,7 +544,7 @@ export default function RecipesPage() {
                           <button
                             type="button"
                             onClick={() => void handleDeleteRecipe(recipe)}
-                            aria-label={`Delete recipe ${recipe.name}`}
+                            aria-label={`Borrar receta ${recipe.name}`}
                             className="touch-target tactile-press p-2 rounded-full text-muted-foreground/75 hover:text-foreground hover:bg-surface-sub transition-colors"
                           >
                             <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
@@ -557,7 +557,7 @@ export default function RecipesPage() {
                         <div className="min-w-0">
                           <span className="text-[11px] text-muted-foreground font-medium">
                             Per{' '}
-                            {recipe.basis === 'perServing' ? 'Serving' : '100g'}
+                            {recipe.basis === 'perServing' ? 'Ración' : '100g'}
                           </span>
                           <div className="text-base font-bold text-[var(--macro-calories)] tabular-nums truncate">
                             {recipe.nutrientsPerBasis.calories} kcal
@@ -569,7 +569,7 @@ export default function RecipesPage() {
                               {recipe.nutrientsPerBasis.protein}g
                             </span>
                             <span className="block text-[10px] text-muted-foreground">
-                              Pro
+                              Prot
                             </span>
                           </div>
                           <div className="text-right">
@@ -577,7 +577,7 @@ export default function RecipesPage() {
                               {recipe.nutrientsPerBasis.carbs}g
                             </span>
                             <span className="block text-[10px] text-muted-foreground">
-                              Carb
+                              HC
                             </span>
                           </div>
                           <div className="text-right">
@@ -585,7 +585,7 @@ export default function RecipesPage() {
                               {recipe.nutrientsPerBasis.fat}g
                             </span>
                             <span className="block text-[10px] text-muted-foreground">
-                              Fat
+                              Grasa
                             </span>
                           </div>
                           <div className="text-right">
@@ -593,7 +593,7 @@ export default function RecipesPage() {
                               {recipe.nutrientsPerBasis.fiber ?? 0}g
                             </span>
                             <span className="block text-[10px] text-muted-foreground">
-                              Fib
+                              Fibra
                             </span>
                           </div>
                         </div>
@@ -607,11 +607,11 @@ export default function RecipesPage() {
                                 .map((ing) => ing.name)
                                 .filter(Boolean)
                                 .slice(0, 4)
-                                .join(' Â· ') +
+                                .join(' · ') +
                               (recipe.ingredients.length > 4
                                 ? ` +${recipe.ingredients.length - 4}`
                                 : '')
-                            : `${recipe.totalGrams}g total`}
+                            : `${recipe.totalGrams} g en total`}
                         </div>
                         <div className="flex items-center gap-2 shrink-0">
                           {feedback && (
@@ -623,11 +623,11 @@ export default function RecipesPage() {
                           <button
                             type="button"
                             onClick={() => setPortionPickerRecipe(recipe)}
-                            aria-label={`Log ${recipe.name}`}
+                            aria-label={`Registrar ${recipe.name}`}
                             className="touch-target tactile-press flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-foreground hover:opacity-90 text-background text-xs font-semibold shadow-xs"
                           >
                             <Utensils className="w-3.5 h-3.5" aria-hidden="true" />
-                            <span>Log</span>
+                            <span>Registrar</span>
                           </button>
                         </div>
                       </div>
@@ -683,12 +683,12 @@ export default function RecipesPage() {
                 </svg>
                 <div>
                   <h2 className="text-base sm:text-lg font-bold text-foreground">
-                    {searchQuery ? 'No matching recipes' : 'Recipe Book Empty'}
+                    {searchQuery ? 'Ninguna receta coincide' : 'Aún no hay recetas'}
                   </h2>
                   <p className="text-xs sm:text-sm text-muted-foreground max-w-md mx-auto mt-1.5 leading-relaxed">
                     {searchQuery
-                      ? 'Try a different recipe name or create a new recipe with this title.'
-                      : 'Build custom composite meals with calculated macro targets and serving portions. Stored 100% offline in IndexedDB.'}
+                      ? 'Prueba otro nombre o crea una receta nueva con este título.'
+                      : 'Crea tus platos con macros calculados y raciones. Se guardan en tu dispositivo y se sincronizan si lo activas.'}
                   </p>
                 </div>
                 <div>
@@ -698,7 +698,7 @@ export default function RecipesPage() {
                     className="tactile-press inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-foreground hover:opacity-90 text-background text-xs font-semibold shadow-xs"
                   >
                     <Plus className="w-4 h-4" aria-hidden="true" />
-                    <span>New Recipe</span>
+                    <span>Nueva receta</span>
                   </button>
                 </div>
               </div>
@@ -718,7 +718,7 @@ export default function RecipesPage() {
                     item.source === 'custom_barcode' || Boolean(item.barcode);
                   const basisLabel =
                     item.basis === 'perServing'
-                      ? `${item.servingSize || 1} ${item.servingUnit || 'serving'}${
+                      ? `${item.servingSize || 1} ${item.servingUnit || 'ración'}${
                           item.servingWeightGrams
                             ? ` (${item.servingWeightGrams}g)`
                             : ''
@@ -760,7 +760,7 @@ export default function RecipesPage() {
                                     className="w-3 h-3 text-muted-foreground"
                                     aria-hidden="true"
                                   />
-                                  <span>Custom Food</span>
+                                  <span>Alimento personalizado</span>
                                 </>
                               )}
                             </span>
@@ -773,8 +773,8 @@ export default function RecipesPage() {
                             aria-pressed={isPinned}
                             aria-label={
                               isPinned
-                                ? `Unpin ${item.name}`
-                                : `Pin ${item.name}`
+                                ? `Quitar ${item.name} de fijados`
+                                : `Fijar ${item.name}`
                             }
                             onClick={() =>
                               void handleTogglePinCustomFood(item)
@@ -790,7 +790,7 @@ export default function RecipesPage() {
                           <button
                             type="button"
                             onClick={() => handleOpenEditCustomFood(item)}
-                            aria-label={`Edit ${item.name}`}
+                            aria-label={`Editar ${item.name}`}
                             className="touch-target macro-spring active:scale-90 p-2 rounded-full text-muted-foreground hover:text-foreground hover:bg-surface-sub"
                           >
                             <Edit className="w-3.5 h-3.5" aria-hidden="true" />
@@ -798,7 +798,7 @@ export default function RecipesPage() {
                           <button
                             type="button"
                             onClick={() => void handleDeleteCustomFood(item)}
-                            aria-label={`Delete ${item.name}`}
+                            aria-label={`Borrar ${item.name}`}
                             className="touch-target tactile-press p-2 rounded-full text-muted-foreground hover:text-foreground hover:bg-surface-sub"
                           >
                             <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
@@ -822,7 +822,7 @@ export default function RecipesPage() {
                               {item.nutrientsPerBasis.protein}g
                             </span>
                             <span className="block text-[10px] text-muted-foreground">
-                              Pro
+                              Prot
                             </span>
                           </div>
                           <div className="text-right">
@@ -830,7 +830,7 @@ export default function RecipesPage() {
                               {item.nutrientsPerBasis.carbs}g
                             </span>
                             <span className="block text-[10px] text-muted-foreground">
-                              Carb
+                              HC
                             </span>
                           </div>
                           <div className="text-right">
@@ -838,7 +838,7 @@ export default function RecipesPage() {
                               {item.nutrientsPerBasis.fat}g
                             </span>
                             <span className="block text-[10px] text-muted-foreground">
-                              Fat
+                              Grasa
                             </span>
                           </div>
                           <div className="text-right">
@@ -846,7 +846,7 @@ export default function RecipesPage() {
                               {item.nutrientsPerBasis.fiber ?? 0}g
                             </span>
                             <span className="block text-[10px] text-muted-foreground">
-                              Fib
+                              Fibra
                             </span>
                           </div>
                         </div>
@@ -863,11 +863,11 @@ export default function RecipesPage() {
                         <button
                           type="button"
                           onClick={() => void handleLogCustomFood(item)}
-                          aria-label={`Log ${item.name}`}
+                          aria-label={`Registrar ${item.name}`}
                           className="touch-target tactile-press flex items-center gap-1.5 px-4 py-2 rounded-full bg-foreground hover:opacity-90 text-background text-xs font-semibold shadow-xs"
                         >
                           <Utensils className="w-3.5 h-3.5" aria-hidden="true" />
-                          <span>Log</span>
+                          <span>Registrar</span>
                         </button>
                       </div>
                     </div>
@@ -879,13 +879,13 @@ export default function RecipesPage() {
                 <div>
                   <h2 className="text-base sm:text-lg font-bold text-foreground">
                     {customFoodSearchQuery
-                      ? 'No matching custom foods'
-                      : 'No Custom Foods or Barcodes Yet'}
+                      ? 'Ningún alimento coincide'
+                      : 'Aún no hay alimentos personalizados'}
                   </h2>
                   <p className="text-xs sm:text-sm text-muted-foreground max-w-md mx-auto mt-1.5 leading-relaxed">
                     {customFoodSearchQuery
-                      ? 'Try a different search term or create a new custom food.'
-                      : 'Create standalone custom foods or barcode products with optional AI Nutrition Label OCR.'}
+                      ? 'Prueba otra búsqueda o crea un alimento nuevo.'
+                      : 'Crea alimentos o productos con código de barras; opcionalmente lee la etiqueta nutricional con IA.'}
                   </p>
                 </div>
                 <div>
@@ -895,7 +895,7 @@ export default function RecipesPage() {
                     className="tactile-press inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-foreground hover:opacity-90 text-background text-xs font-semibold shadow-xs"
                   >
                     <Plus className="w-4 h-4" aria-hidden="true" />
-                    <span>Create Custom Food</span>
+                    <span>Crear alimento personalizado</span>
                   </button>
                 </div>
               </div>
@@ -918,7 +918,7 @@ export default function RecipesPage() {
           onClose={() => setPortionPickerRecipe(null)}
           onLogged={() => {
             if (portionPickerRecipe) {
-              markFeedback(portionPickerRecipe.id, 'Logged!');
+              markFeedback(portionPickerRecipe.id, '¡Registrado!');
             }
           }}
         />

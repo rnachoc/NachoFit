@@ -110,7 +110,7 @@ describe('ThemeProvider', () => {
 
     // 5. Toggle from dark to light using ThemeSwitcher button and verify root classes
     expect(document.documentElement.classList.contains('dark')).toBe(true);
-    const lightBtn = screen.getByRole('button', { name: /light/i });
+    const lightBtn = screen.getByRole('button', { name: /Claro/i });
     act(() => {
       fireEvent.click(lightBtn);
     });
@@ -118,7 +118,7 @@ describe('ThemeProvider', () => {
     expect(document.documentElement.classList.contains('dark')).toBe(false);
 
     // Toggle back to dark
-    const darkBtn = screen.getByRole('button', { name: /dark/i });
+    const darkBtn = screen.getByRole('button', { name: /Oscuro/i });
     act(() => {
       fireEvent.click(darkBtn);
     });

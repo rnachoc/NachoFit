@@ -29,7 +29,7 @@ function formatSignedDelta(delta: number): string {
 function formatWeeklyRate(rateKg: number, unit: 'kg' | 'lb'): string {
   const val = toUnit(rateKg, unit);
   const sign = val > 0 ? '+' : '';
-  return `${sign}${val.toFixed(2)} ${unit}/wk`;
+  return `${sign}${val.toFixed(2).replace('.', ',')} ${unit}/sem`;
 }
 
 export function WeeklyCheckInCard({
@@ -56,7 +56,7 @@ export function WeeklyCheckInCard({
       await db.userGoals.put(updated);
       triggerHaptic(12);
       showUndoToast({
-        message: `Updated daily target to ${formatInt(proposal.proposedCalories)} kcal`,
+        message: `Objetivo diario actualizado a ${formatInt(proposal.proposedCalories)} kcal`,
         onUndo: async () => {
           await db.userGoals.put(previousSnapshot);
         },
@@ -90,7 +90,7 @@ export function WeeklyCheckInCard({
 
   return (
     <section
-      aria-label="Weekly Adaptive Check-In"
+      aria-label="Revisión semanal adaptativa"
       data-testid="weekly-checkin-card"
       className={`bg-card border border-border/60 rounded-2xl p-4 sm:p-5 space-y-4 ${className}`}
     >
@@ -103,14 +103,14 @@ export function WeeklyCheckInCard({
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2">
               <h2 className="text-base font-bold tracking-tight text-foreground">
-                Weekly Check-In Ready
+                Revisión semanal lista
               </h2>
               <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold tabular-nums bg-surface-sub border border-border/50 text-foreground">
                 {formatSignedDelta(proposal.deltaCalories)}
               </span>
             </div>
             <p className="text-xs text-muted-foreground mt-0.5">
-              Based on your observed expenditure and smoothed weight trend
+              Basada en tu gasto observado y la tendencia de tu peso
             </p>
           </div>
         </div>
@@ -123,7 +123,7 @@ export function WeeklyCheckInCard({
             className="touch-target tactile-press inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-surface-sub border border-border/60 text-xs font-semibold text-muted-foreground hover:text-foreground hover:bg-surface-elevated disabled:opacity-50"
           >
             <X className="w-3.5 h-3.5" aria-hidden="true" />
-            <span>Dismiss</span>
+            <span>Descartar</span>
           </button>
           <button
             type="button"
@@ -132,7 +132,7 @@ export function WeeklyCheckInCard({
             className="touch-target tactile-press inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-foreground text-background text-xs font-semibold hover:opacity-90 disabled:opacity-50"
           >
             <Check className="w-3.5 h-3.5" aria-hidden="true" />
-            <span>Accept</span>
+            <span>Aceptar</span>
           </button>
         </div>
       </div>
@@ -141,7 +141,7 @@ export function WeeklyCheckInCard({
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
         <div className="rounded-xl bg-surface-sub/80 border border-border/40 px-3.5 py-2.5">
           <div className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
-            Observed TDEE
+            Gasto observado
           </div>
           <div className="text-lg font-bold tabular-nums text-foreground mt-0.5">
             {formatInt(proposal.observedTdee)}{' '}
@@ -151,7 +151,7 @@ export function WeeklyCheckInCard({
 
         <div className="rounded-xl bg-surface-sub/80 border border-border/40 px-3.5 py-2.5">
           <div className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
-            Weekly Trend Rate
+            Ritmo semanal
           </div>
           <div className="text-lg font-bold tabular-nums text-foreground mt-0.5">
             {formatWeeklyRate(proposal.weeklyRateKg, unit)}
@@ -160,7 +160,7 @@ export function WeeklyCheckInCard({
 
         <div className="rounded-xl bg-surface-sub/80 border border-border/40 px-3.5 py-2.5">
           <div className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
-            Daily Target
+            Objetivo diario
           </div>
           <div className="flex items-center gap-1.5 text-lg font-bold tabular-nums text-foreground mt-0.5">
             <span className="text-muted-foreground font-semibold text-sm">
@@ -178,7 +178,7 @@ export function WeeklyCheckInCard({
       {/* Proposed Macros Strip */}
       <div className="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-border/40 text-xs tabular-nums">
         <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
-          <span className="text-muted-foreground font-medium">Proposed targets:</span>
+          <span className="text-muted-foreground font-medium">Objetivos propuestos:</span>
           <span>
             <span className="font-semibold" style={{ color: 'var(--macro-protein)' }}>
               {Math.round(proposedMacros.proteinG)}g
@@ -201,13 +201,13 @@ export function WeeklyCheckInCard({
             <span className="font-semibold" style={{ color: 'var(--macro-fiber)' }}>
               {Math.round(proposedMacros.fiberG)}g
             </span>{' '}
-            <span className="text-muted-foreground">Fiber</span>
+            <span className="text-muted-foreground">Fibra</span>
           </span>
         </div>
 
         {proposal.preservesCycling && (
           <span className="text-[11px] text-muted-foreground">
-            Shifts all 7 days equally while preserving weekly calorie cycling
+            Ajusta los 7 días por igual manteniendo tu ciclado semanal
           </span>
         )}
       </div>

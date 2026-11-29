@@ -71,7 +71,7 @@ function MacroColumnBar({
           className="sr-only"
           max={100}
           value={clampedPct}
-          aria-label={`${label} progress`}
+          aria-label={`Progreso de ${label}`}
         />
         <motion.div
           aria-hidden="true"
@@ -139,19 +139,19 @@ export function MacroBentoGrid({
 
   const centerSubLabel =
     mode === 'consumed'
-      ? 'Consumed'
+      ? 'Consumido'
       : calories.overTarget
-      ? 'Surplus'
-      : 'Remaining';
+      ? 'Por encima'
+      : 'Restante';
 
   const leftFlankText = calories.overTarget
     ? `+${calories.delta.toLocaleString()}`
     : calories.remaining.toLocaleString();
-  const leftFlankLabel = calories.overTarget ? 'Surplus' : 'Remaining';
+  const leftFlankLabel = calories.overTarget ? 'Por encima' : 'Restante';
 
   return (
     <section
-      aria-label="Daily Nutrition Summary"
+      aria-label="Resumen nutricional del día"
       onTouchStart={(e) => {
         swipeStartX.current = e.touches[0]?.clientX ?? null;
       }}
@@ -168,19 +168,19 @@ export function MacroBentoGrid({
       {/* Top Card Header + Slide Switcher Dots (Pics 1 & 4) */}
       <div className="flex items-center justify-between gap-2 min-w-0">
         <h2 className="flex-1 text-base font-bold tracking-tight text-foreground truncate min-w-0">
-          {heroView === 'daily' ? 'Daily Nutrition' : 'Nutrition & Targets'}
+          {heroView === 'daily' ? 'Nutrición de hoy' : 'Nutrición y objetivos'}
         </h2>
 
         <SegmentedControl
           role="tablist"
-          ariaLabel="Nutrition hero view"
+          ariaLabel="Vista del resumen"
           value={heroView}
           onChange={switchHeroView}
           className="bg-surface-sub/90 p-1 shrink-0"
           buttonClassName="px-3 py-1.5 sm:py-1 text-xs sm:text-[11px]"
           options={[
-            { value: 'daily', id: 'hero-daily-tab', label: 'Today' },
-            { value: 'weekly', id: 'hero-weekly-tab', label: '7-Day' },
+            { value: 'daily', id: 'hero-daily-tab', label: 'Hoy' },
+            { value: 'weekly', id: 'hero-weekly-tab', label: '7 días' },
           ]}
         />
       </div>
@@ -223,7 +223,7 @@ export function MacroBentoGrid({
               <svg
                 viewBox={`0 0 ${size} ${size}`}
                 className="w-full h-full overflow-visible"
-                aria-label={`Calorie intake ${calories.consumed} of ${calories.target} kcal`}
+                aria-label={`Calorías consumidas: ${calories.consumed} de ${calories.target} kcal`}
               >
                 {/* Matte Track */}
                 <circle
@@ -295,7 +295,7 @@ export function MacroBentoGrid({
                 <AnimatedNumber value={calories.target} />
               </div>
               <div className="text-xs font-medium text-muted-foreground mt-0.5">
-                Target
+                Objetivo
               </div>
             </div>
           </div>
@@ -303,21 +303,21 @@ export function MacroBentoGrid({
           {/* 3-Column Macro Slim Progress Row (Protein, Fat, Carbs) */}
           <div className="grid grid-cols-3 gap-2 sm:gap-3.5 min-w-0">
             <MacroColumnBar
-              label="Protein"
+              label="Proteínas"
               metric={protein}
               fillVar="var(--macro-protein)"
               mode={mode}
               delay={0.08}
             />
             <MacroColumnBar
-              label="Fat"
+              label="Grasas"
               metric={fat}
               fillVar="var(--macro-fat)"
               mode={mode}
               delay={0.16}
             />
             <MacroColumnBar
-              label="Carbs"
+              label="Hidratos"
               metric={carbs}
               fillVar="var(--macro-carbs)"
               mode={mode}
@@ -328,7 +328,7 @@ export function MacroBentoGrid({
           {/* Fiber subtle secondary line */}
           <div className="flex items-center justify-center text-xs text-muted-foreground tabular-nums">
             <span>
-              Fiber:{' '}
+              Fibra:{' '}
               <strong className="text-foreground font-semibold">
                 {mode === 'consumed'
                   ? fiber.consumed.toLocaleString()
@@ -402,7 +402,7 @@ export function MacroBentoGrid({
                         ? 'border border-foreground/45 bg-surface-sub/45'
                         : 'border border-transparent hover:bg-surface-sub/35'
                     }`}
-                    aria-label={`Select ${day.date}`}
+                    aria-label={`Seleccionar ${day.date}`}
                   >
                     {[
                       { pct: calPct, color: 'var(--macro-calories)' },
@@ -443,7 +443,7 @@ export function MacroBentoGrid({
                   <span className="text-[11px] font-normal text-muted-foreground">kcal</span>
                 </div>
                 <div className="text-[11px] text-muted-foreground">
-                  of {calories.target.toLocaleString()}
+                  de {calories.target.toLocaleString()}
                 </div>
               </div>
               <div>
@@ -455,7 +455,7 @@ export function MacroBentoGrid({
                     : protein.remaining.toLocaleString()}{' '}
                   <span className="text-[11px] font-semibold text-[var(--macro-protein)]">P</span>
                 </div>
-                <div className="text-[11px] text-muted-foreground">of {protein.target.toLocaleString()}g</div>
+                <div className="text-[11px] text-muted-foreground">de {protein.target.toLocaleString()}g</div>
               </div>
               <div>
                 <div className="text-xs font-bold text-foreground">
@@ -464,9 +464,9 @@ export function MacroBentoGrid({
                     : fat.overTarget
                     ? `+${fat.delta.toLocaleString()}`
                     : fat.remaining.toLocaleString()}{' '}
-                  <span className="text-[11px] font-semibold text-[var(--macro-fat)]">F</span>
+                  <span className="text-[11px] font-semibold text-[var(--macro-fat)]">G</span>
                 </div>
-                <div className="text-[11px] text-muted-foreground">of {fat.target.toLocaleString()}g</div>
+                <div className="text-[11px] text-muted-foreground">de {fat.target.toLocaleString()}g</div>
               </div>
               <div>
                 <div className="text-xs font-bold text-foreground">
@@ -475,9 +475,9 @@ export function MacroBentoGrid({
                     : carbs.overTarget
                     ? `+${carbs.delta.toLocaleString()}`
                     : carbs.remaining.toLocaleString()}{' '}
-                  <span className="text-[11px] font-semibold text-[var(--macro-carbs)]">C</span>
+                  <span className="text-[11px] font-semibold text-[var(--macro-carbs)]">H</span>
                 </div>
-                <div className="text-[11px] text-muted-foreground">of {carbs.target.toLocaleString()}g</div>
+                <div className="text-[11px] text-muted-foreground">de {carbs.target.toLocaleString()}g</div>
               </div>
             </div>
           </div>
@@ -488,7 +488,7 @@ export function MacroBentoGrid({
       <div className="flex justify-center pt-1">
         <SegmentedControl
           role="group"
-          ariaLabel="Nutrition metric display mode"
+          ariaLabel="Modo de visualización"
           value={mode}
           onChange={(next) => {
             triggerHaptic(6);
@@ -497,8 +497,8 @@ export function MacroBentoGrid({
           className="bg-surface-sub p-1"
           buttonClassName="px-4 py-2 sm:py-1.5 text-xs"
           options={[
-            { value: 'consumed', label: 'Consumed' },
-            { value: 'remaining', label: 'Remaining' },
+            { value: 'consumed', label: 'Consumido' },
+            { value: 'remaining', label: 'Restante' },
           ]}
         />
       </div>

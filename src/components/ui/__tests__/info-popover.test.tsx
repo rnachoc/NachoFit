@@ -12,14 +12,14 @@ describe('InfoPopover', () => {
     const { container } = render(
       <div data-testid="bento-card" className="bg-card overflow-hidden">
         <InfoPopover
-          label="Weekly Calorie Bank"
+          label="Balance semanal"
           description="Tracks your cumulative calorie balance across the week."
         />
       </div>
     );
 
     const trigger = screen.getByRole('button', {
-      name: /what is weekly calorie bank\?/i,
+      name: /¿qué es balance semanal\?/i,
     });
     expect(trigger).toHaveAttribute('aria-expanded', 'false');
 
@@ -27,7 +27,7 @@ describe('InfoPopover', () => {
 
     const tooltip = screen.getByRole('tooltip');
     expect(tooltip).toBeInTheDocument();
-    expect(tooltip).toHaveTextContent('Weekly Calorie Bank');
+    expect(tooltip).toHaveTextContent('Balance semanal');
     expect(tooltip).toHaveTextContent(
       'Tracks your cumulative calorie balance across the week.'
     );
@@ -49,7 +49,7 @@ describe('InfoPopover', () => {
     render(
       <div>
         <InfoPopover
-          label="Observed TDEE"
+          label="Gasto observado"
           description="Rolling 21-day expenditure estimate."
           align="right"
         />
@@ -58,7 +58,7 @@ describe('InfoPopover', () => {
     );
 
     const trigger = screen.getByRole('button', {
-      name: /what is observed tdee\?/i,
+      name: /¿qué es gasto observado\?/i,
     });
     fireEvent.click(trigger);
     expect(screen.getByRole('tooltip')).toBeInTheDocument();

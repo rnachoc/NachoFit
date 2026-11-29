@@ -41,11 +41,11 @@ export function AiHealthStatusCard() {
           configured: false,
           model: '',
           reachable: false,
-          error: `Health check returned status ${res.status}`,
+          error: `La comprobación devolvió el estado ${res.status}`,
         });
       }
     } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : 'Network request failed';
+      const msg = err instanceof Error ? err.message : 'Falló la petición de red';
       setStatus({
         configured: false,
         model: '',
@@ -88,8 +88,8 @@ export function AiHealthStatusCard() {
             <Sparkles className="w-4 h-4" aria-hidden="true" />
           </div>
           <div className="min-w-0">
-            <h2 className="text-base font-bold text-foreground tracking-tight">AI Meal &amp; Label Scanning</h2>
-            <p className="text-xs text-muted-foreground">Optional server-hosted vision model</p>
+            <h2 className="text-base font-bold text-foreground tracking-tight">IA para fotos y etiquetas</h2>
+            <p className="text-xs text-muted-foreground">Modelo de visión opcional en tu servidor</p>
           </div>
         </div>
 
@@ -100,7 +100,7 @@ export function AiHealthStatusCard() {
           className="touch-target tactile-press inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-surface-sub text-foreground hover:bg-surface-elevated disabled:opacity-50 shrink-0"
         >
           <RefreshCw className={`w-3.5 h-3.5 ${isLoading ? 'animate-spin' : ''}`} aria-hidden="true" />
-          <span>{isLoading ? 'Checking...' : 'Test AI Connection'}</span>
+          <span>{isLoading ? 'Comprobando…' : 'Probar conexión IA'}</span>
         </button>
       </div>
 
@@ -119,23 +119,23 @@ export function AiHealthStatusCard() {
       {!(authLocked || syncAuthLocked) && status && (
         <div className="bg-surface-sub rounded-xl p-3 space-y-2 text-xs">
           <div className="flex items-center justify-between">
-            <span className="text-muted-foreground">Configured in Server:</span>
+            <span className="text-muted-foreground">Configurada en el servidor:</span>
             {status.configured ? (
               <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-[var(--macro-carbs)]">
                 <CheckCircle2 className="w-3.5 h-3.5" aria-hidden="true" />
-                <span>Yes</span>
+                <span>Sí</span>
               </span>
             ) : (
               <span className="inline-flex items-center gap-1 text-[11px] font-medium text-[var(--neutral-over)]">
                 <AlertTriangle className="w-3.5 h-3.5" aria-hidden="true" />
-                <span>Not configured</span>
+                <span>No configurada</span>
               </span>
             )}
           </div>
 
           {status.model && (
             <div className="flex items-center justify-between">
-              <span className="text-muted-foreground">Model:</span>
+              <span className="text-muted-foreground">Modelo:</span>
               <span className="font-mono text-[11px] text-foreground bg-card px-2 py-0.5 rounded-md">
                 {status.model}
               </span>
@@ -143,19 +143,19 @@ export function AiHealthStatusCard() {
           )}
 
           <div className="flex items-center justify-between">
-            <span className="text-muted-foreground">Endpoint Reachability:</span>
+            <span className="text-muted-foreground">Conexión con el proveedor:</span>
             {status.reachable ? (
               <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-[var(--macro-carbs)]">
                 <CheckCircle2 className="w-3.5 h-3.5" aria-hidden="true" />
-                <span>Reachable</span>
+                <span>Accesible</span>
               </span>
             ) : hasTested ? (
               <span className="inline-flex items-center gap-1 text-[11px] font-medium text-[var(--neutral-over)]">
                 <AlertTriangle className="w-3.5 h-3.5" aria-hidden="true" />
-                <span>Unreachable</span>
+                <span>No accesible</span>
               </span>
             ) : (
-              <span className="text-[11px] text-muted-foreground">Untested</span>
+              <span className="text-[11px] text-muted-foreground">Sin probar</span>
             )}
           </div>
 
@@ -163,7 +163,7 @@ export function AiHealthStatusCard() {
             <div className="pt-1 text-[11px] text-[var(--neutral-over)] bg-card p-2.5 rounded-xl space-y-1">
               <p className="break-all">{status.error}</p>
               <p className="text-muted-foreground">
-                Verify <span className="font-mono">AI_BASE_URL</span>, <span className="font-mono">AI_API_KEY</span>, and <span className="font-mono">AI_MODEL</span> on your server, then retry Test Connection.
+                Revisa <span className="font-mono">AI_BASE_URL</span>, <span className="font-mono">AI_API_KEY</span> y <span className="font-mono">AI_MODEL</span> en tu servidor y vuelve a probar la conexión.
               </p>
             </div>
           )}
@@ -175,17 +175,17 @@ export function AiHealthStatusCard() {
         <summary className="cursor-pointer font-semibold text-foreground select-none list-none flex items-center justify-between gap-2">
           <span className="inline-flex items-center gap-1.5">
             <ShieldCheck className="w-3.5 h-3.5 text-[var(--macro-carbs)] shrink-0" aria-hidden="true" />
-            <span>Developer / Self-Hosting Setup</span>
+            <span>Configuración técnica</span>
           </span>
-          <span className="text-[10px] text-muted-foreground group-open:hidden">Show</span>
-          <span className="text-[10px] text-muted-foreground hidden group-open:inline">Hide</span>
+          <span className="text-[10px] text-muted-foreground group-open:hidden">Mostrar</span>
+          <span className="text-[10px] text-muted-foreground hidden group-open:inline">Ocultar</span>
         </summary>
         <p className="pt-2 leading-relaxed">
-          Configured safely via server environment variables (<code className="text-[10px] bg-card px-1.5 py-0.5 rounded font-mono">.env.local</code>):{' '}
+          Se configura de forma segura con variables de entorno del servidor (<code className="text-[10px] bg-card px-1.5 py-0.5 rounded font-mono">.env.local</code>):{' '}
           <span className="font-mono text-[10px] text-foreground">AI_BASE_URL</span>,{' '}
           <span className="font-mono text-[10px] text-foreground">AI_API_KEY</span>,{' '}
-          <span className="font-mono text-[10px] text-foreground">AI_MODEL</span>, and optional{' '}
-          <span className="font-mono text-[10px] text-foreground">AI_CUSTOM_HEADERS</span>. Client browsers never store or expose credentials.
+          <span className="font-mono text-[10px] text-foreground">AI_MODEL</span> y, opcionalmente,{' '}
+          <span className="font-mono text-[10px] text-foreground">AI_CUSTOM_HEADERS</span>. El navegador nunca guarda ni ve las claves.
         </p>
       </details>
     </section>

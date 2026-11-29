@@ -21,7 +21,7 @@ const weights: DailyWeightPoint[] = [
 describe('WeightTrendChart', () => {
   it('renders a calm empty state with no points', () => {
     render(<WeightTrendChart points={[]} unit="kg" />);
-    expect(screen.getByText(/no weigh-ins/i)).toBeInTheDocument();
+    expect(screen.getByText(/aún no hay pesos/i)).toBeInTheDocument();
     expect(document.querySelector('svg')).toBeNull();
   });
 
@@ -115,7 +115,7 @@ describe('TdeeChart', () => {
     expect(bars[1]).toHaveAttribute('aria-valuemax', '4');
     expect(bars[2]).toHaveAttribute('aria-valuenow', '2');
     expect(bars[2]).toHaveAttribute('aria-valuemax', '10');
-    expect(screen.getByText(/calibrating/i)).toBeInTheDocument();
+    expect(screen.getByText(/calibrando/i)).toBeInTheDocument();
   });
 
   it('handles ready state with an empty series and single point', () => {
@@ -154,7 +154,7 @@ function day(date: string, calories: number, target = 2000, logged = true): Rang
 describe('IntakeTrendChart', () => {
   it('renders empty state when no day is logged', () => {
     render(<IntakeTrendChart days={[day('2026-03-01', 0, 2000, false)]} mode="calories" />);
-    expect(screen.getByText(/no logged days/i)).toBeInTheDocument();
+    expect(screen.getByText(/aún no hay días registrados/i)).toBeInTheDocument();
   });
 
   it('renders one column and one target notch per day (calories)', () => {

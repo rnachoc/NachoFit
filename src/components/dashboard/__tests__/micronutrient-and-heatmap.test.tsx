@@ -110,16 +110,16 @@ describe('MicronutrientPanel', () => {
     expect(screen.queryByText(/k:na ratio/i)).toBeNull();
 
     // Switch to Extended tab and check zero-target nutrients render cleanly without / 0 or NaN
-    fireEvent.click(screen.getByRole('button', { name: /extended/i }));
-    const caffeineBtn = screen.getByRole('button', { name: /caffeine/i });
+    fireEvent.click(screen.getByRole('button', { name: /Otros/i }));
+    const caffeineBtn = screen.getByRole('button', { name: /Cafeína/i });
     expect(caffeineBtn).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /^sugar/i })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /^Azúcar(?! añadido)/i })).toBeInTheDocument();
     expect(document.body.textContent).not.toContain('NaN');
     expect(document.body.textContent).not.toContain('/ 0 g');
 
     // Clicking Caffeine opens Top Contributors dialog with ranked today contributors
     fireEvent.click(caffeineBtn);
-    const dialog = screen.getByRole('dialog', { name: /top contributors/i });
+    const dialog = screen.getByRole('dialog', { name: /principales fuentes/i });
     expect(dialog).toBeInTheDocument();
     expect(dialog.textContent).toMatch(/Double Espresso/);
     expect(dialog.textContent).toMatch(/2×/);
@@ -130,13 +130,13 @@ describe('MicronutrientPanel', () => {
 
     // Escape closes the dialog
     fireEvent.keyDown(window, { key: 'Escape' });
-    expect(screen.queryByRole('dialog', { name: /top contributors/i })).toBeNull();
+    expect(screen.queryByRole('dialog', { name: /principales fuentes/i })).toBeNull();
 
     // Toggle to 7D Avg and uses weeklyLogs for contributors
-    fireEvent.click(screen.getByRole('button', { name: /7d avg/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Media 7 d/i }));
 
-    fireEvent.click(screen.getByRole('button', { name: /caffeine/i }));
-    const weeklyDialog = screen.getByRole('dialog', { name: /top contributors/i });
+    fireEvent.click(screen.getByRole('button', { name: /Cafeína/i }));
+    const weeklyDialog = screen.getByRole('dialog', { name: /principales fuentes/i });
     expect(weeklyDialog.textContent).toMatch(/Cold Brew Coffee/);
     expect(weeklyDialog.textContent).toMatch(/210/);
   });
@@ -150,12 +150,12 @@ describe('MicronutrientPanel', () => {
     );
 
     // Toggle should not render when weeklyMicros is omitted
-    expect(screen.queryByRole('button', { name: /7d avg/i })).toBeNull();
+    expect(screen.queryByRole('button', { name: /Media 7 d/i })).toBeNull();
 
-    fireEvent.click(screen.getByRole('button', { name: /extended/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Otros/i }));
     fireEvent.click(screen.getByRole('button', { name: /alcohol/i }));
-    const dialog = screen.getByRole('dialog', { name: /top contributors/i });
-    expect(dialog.textContent).toMatch(/no logged foods contributed/i);
+    const dialog = screen.getByRole('dialog', { name: /principales fuentes/i });
+    expect(dialog.textContent).toMatch(/ningún alimento registrado aporta/i);
   });
 });
 
@@ -205,7 +205,7 @@ describe('HabitsAnalyticsGrid', () => {
       />
     );
 
-    const heatmap = screen.getByRole('group', { name: /food logging 30-day heatmap/i });
+    const heatmap = screen.getByRole('group', { name: /mapa de 30 días/i });
     const dotBtn = within(heatmap).getByRole('button', { name: /2026-11-18/i });
     // Dots must not be wrapped inside an anchor link
     expect(dotBtn.closest('a')).toBeNull();
@@ -214,7 +214,7 @@ describe('HabitsAnalyticsGrid', () => {
     expect(onSelectDate).toHaveBeenCalledWith('2026-11-18');
 
     // Streak (last 4 days logged: 17..20 -> 4 day streak) & 30-day consistency (6/30 = 20%)
-    expect(screen.getByText(/4 day streak/i)).toBeInTheDocument();
+    expect(screen.getByText(/4 días seguidos/i)).toBeInTheDocument();
     expect(screen.getByText(/20%/i)).toBeInTheDocument();
 
     // Shading intensities inside the 30-day heatmap

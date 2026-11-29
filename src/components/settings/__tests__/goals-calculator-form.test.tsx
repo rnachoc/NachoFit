@@ -20,19 +20,19 @@ describe('GoalsCalculatorForm', () => {
     render(<GoalsCalculatorForm />);
 
     // Check presence of form inputs
-    expect(screen.getByLabelText(/biological sex/i)).toBeInTheDocument();
-    expect(screen.getByLabelText(/age/i)).toBeInTheDocument();
-    expect(screen.getByLabelText(/weight/i)).toBeInTheDocument();
-    expect(screen.getByLabelText(/height/i)).toBeInTheDocument();
+    expect(screen.getByLabelText(/Sexo biológico/i)).toBeInTheDocument();
+    expect(screen.getByLabelText(/^edad/i)).toBeInTheDocument();
+    expect(screen.getByLabelText(/Peso/i)).toBeInTheDocument();
+    expect(screen.getByLabelText(/^altura/i)).toBeInTheDocument();
 
     // Fill in custom profile
-    fireEvent.change(screen.getByLabelText(/biological sex/i), { target: { value: 'female' } });
-    fireEvent.change(screen.getByLabelText(/age/i), { target: { value: '28' } });
-    fireEvent.change(screen.getByLabelText(/weight/i), { target: { value: '60' } });
-    fireEvent.change(screen.getByLabelText(/height/i), { target: { value: '165' } });
+    fireEvent.change(screen.getByLabelText(/Sexo biológico/i), { target: { value: 'female' } });
+    fireEvent.change(screen.getByLabelText(/^edad/i), { target: { value: '28' } });
+    fireEvent.change(screen.getByLabelText(/Peso/i), { target: { value: '60' } });
+    fireEvent.change(screen.getByLabelText(/^altura/i), { target: { value: '165' } });
 
     // Save button click
-    const saveBtn = screen.getByRole('button', { name: /save nutrition goals/i });
+    const saveBtn = screen.getByRole('button', { name: /guardar objetivos/i });
     fireEvent.click(saveBtn);
 
     await waitFor(async () => {
@@ -70,9 +70,9 @@ describe('GoalsCalculatorForm', () => {
     render(<GoalsCalculatorForm />);
 
     await waitFor(() => {
-      expect(screen.getByLabelText(/weight/i)).toHaveValue(85);
-      expect(screen.getByLabelText(/age/i)).toHaveValue(35);
-      expect(screen.getByLabelText(/height/i)).toHaveValue(182);
+      expect(screen.getByLabelText(/Peso/i)).toHaveValue(85);
+      expect(screen.getByLabelText(/^edad/i)).toHaveValue(35);
+      expect(screen.getByLabelText(/^altura/i)).toHaveValue(182);
     });
   });
 
@@ -106,7 +106,7 @@ describe('GoalsCalculatorForm', () => {
     render(<GoalsCalculatorForm />);
 
     await waitFor(() => {
-      expect(screen.getByText(/coached/i)).toBeInTheDocument();
+      expect(screen.getByText(/Guiado/i)).toBeInTheDocument();
       expect(screen.getByText(/2,350 kcal/i)).toBeInTheDocument();
     });
 
@@ -114,7 +114,7 @@ describe('GoalsCalculatorForm', () => {
     fireEvent.click(screen.getByRole('button', { name: /^lb$/i }));
 
     // Save preferences without clicking Recalculate
-    fireEvent.click(screen.getByRole('button', { name: /save nutrition goals/i }));
+    fireEvent.click(screen.getByRole('button', { name: /guardar objetivos/i }));
 
     await waitFor(async () => {
       const saved = await db.userGoals.get('active');
@@ -168,13 +168,13 @@ describe('GoalsCalculatorForm', () => {
     render(<GoalsCalculatorForm />);
 
     await waitFor(() => {
-      expect(screen.getByLabelText(/weight/i)).toHaveValue(80);
+      expect(screen.getByLabelText(/Peso/i)).toHaveValue(80);
     });
 
     fireEvent.click(
-      screen.getByRole('button', { name: /recalculate from mifflin-st jeor/i })
+      screen.getByRole('button', { name: /Recalcular con Mifflin-St Jeor/i })
     );
-    fireEvent.click(screen.getByRole('button', { name: /save nutrition goals/i }));
+    fireEvent.click(screen.getByRole('button', { name: /guardar objetivos/i }));
 
     await waitFor(async () => {
       const saved = await db.userGoals.get('active');
@@ -190,48 +190,48 @@ describe('GoalsCalculatorForm', () => {
     render(<GoalsCalculatorForm />);
 
     // Switch to Custom Targets mode
-    fireEvent.click(screen.getByRole('tab', { name: /custom targets/i }));
+    fireEvent.click(screen.getByRole('tab', { name: /Manual/i }));
 
-    fireEvent.change(screen.getByLabelText(/daily calories/i), {
+    fireEvent.change(screen.getByLabelText(/calorías diarias/i), {
       target: { value: '2150' },
     });
-    fireEvent.change(screen.getByLabelText(/^protein \(g\)$/i), {
+    fireEvent.change(screen.getByLabelText(/^Proteínas \(g\)$/i), {
       target: { value: '165' },
     });
-    fireEvent.change(screen.getByLabelText(/^carbs \(g\)$/i), {
+    fireEvent.change(screen.getByLabelText(/^Hidratos \(g\)$/i), {
       target: { value: '220' },
     });
-    fireEvent.change(screen.getByLabelText(/^fat \(g\)$/i), {
+    fireEvent.change(screen.getByLabelText(/^Grasas \(g\)$/i), {
       target: { value: '65' },
     });
-    fireEvent.change(screen.getByLabelText(/^fiber \(g\)$/i), {
+    fireEvent.change(screen.getByLabelText(/^Fibra \(g\)$/i), {
       target: { value: '32' },
     });
 
     // Set shared goal rate
-    fireEvent.change(screen.getByLabelText(/goal rate/i), {
+    fireEvent.change(screen.getByLabelText(/ritmo objetivo/i), {
       target: { value: '-250' },
     });
 
     // Open Weekly Calorie Cycling editor and enable cycling
-    fireEvent.click(screen.getByRole('button', { name: /weekly calorie cycling/i }));
-    fireEvent.click(screen.getByLabelText(/enable weekly calorie cycling/i));
-    fireEvent.click(screen.getByRole('button', { name: /higher weekend/i }));
-    fireEvent.change(screen.getByLabelText(/fri calories/i), {
+    fireEvent.click(screen.getByRole('button', { name: /Ciclado semanal de calorías/i }));
+    fireEvent.click(screen.getByLabelText(/Activar ciclado semanal/i));
+    fireEvent.click(screen.getByRole('button', { name: /más el finde/i }));
+    fireEvent.change(screen.getByLabelText(/vie calorías/i), {
       target: { value: '2450' },
     });
 
     // Open Custom Micronutrient Targets editor and customize Sodium + Caffeine
-    fireEvent.click(screen.getByRole('button', { name: /custom micronutrient targets/i }));
-    fireEvent.change(screen.getByLabelText(/sodium \(mg\)/i), {
+    fireEvent.click(screen.getByRole('button', { name: /Objetivos de micronutrientes/i }));
+    fireEvent.change(screen.getByLabelText(/Sodio \(mg\)/i), {
       target: { value: '2000' },
     });
-    fireEvent.change(screen.getByLabelText(/caffeine \(mg\)/i), {
+    fireEvent.change(screen.getByLabelText(/Cafeína \(mg\)/i), {
       target: { value: '300' },
     });
 
     // Save
-    fireEvent.click(screen.getByRole('button', { name: /save nutrition goals/i }));
+    fireEvent.click(screen.getByRole('button', { name: /guardar objetivos/i }));
 
     await waitFor(async () => {
       const saved = await db.userGoals.get('active');
@@ -270,17 +270,17 @@ describe('GoalsCalculatorForm', () => {
 
     render(<GoalsCalculatorForm />);
 
-    fireEvent.click(screen.getByRole('button', { name: /custom micronutrient targets/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Objetivos de micronutrientes/i }));
 
     await waitFor(() => {
-      expect(screen.getByLabelText(/sodium \(mg\)/i)).toHaveValue(1500);
-      expect(screen.getByLabelText(/caffeine \(mg\)/i)).toHaveValue(150);
+      expect(screen.getByLabelText(/Sodio \(mg\)/i)).toHaveValue(1500);
+      expect(screen.getByLabelText(/Cafeína \(mg\)/i)).toHaveValue(150);
     });
 
-    fireEvent.click(screen.getByRole('button', { name: /reset to adult rda defaults/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Restablecer CDR de adulto/i }));
 
-    expect(screen.getByLabelText(/sodium \(mg\)/i)).toHaveValue(2300);
-    expect(screen.getByLabelText(/caffeine \(mg\)/i)).toHaveValue(400);
+    expect(screen.getByLabelText(/Sodio \(mg\)/i)).toHaveValue(2300);
+    expect(screen.getByLabelText(/Cafeína \(mg\)/i)).toHaveValue(400);
   });
 
   it('does not lock onto 2000 kcal seed from ensureDefaultUserGoals and saves computed Mifflin-St Jeor targets', async () => {
@@ -317,11 +317,11 @@ describe('GoalsCalculatorForm', () => {
       );
     });
 
-    fireEvent.change(screen.getByLabelText(/biological sex/i), { target: { value: 'female' } });
-    fireEvent.change(screen.getByLabelText(/age/i), { target: { value: '28' } });
-    fireEvent.change(screen.getByLabelText(/weight/i), { target: { value: '60' } });
-    fireEvent.change(screen.getByLabelText(/height/i), { target: { value: '165' } });
-    fireEvent.change(screen.getByLabelText(/goal rate/i), { target: { value: '-250' } });
+    fireEvent.change(screen.getByLabelText(/Sexo biológico/i), { target: { value: 'female' } });
+    fireEvent.change(screen.getByLabelText(/^edad/i), { target: { value: '28' } });
+    fireEvent.change(screen.getByLabelText(/Peso/i), { target: { value: '60' } });
+    fireEvent.change(screen.getByLabelText(/^altura/i), { target: { value: '165' } });
+    fireEvent.change(screen.getByLabelText(/ritmo objetivo/i), { target: { value: '-250' } });
 
     await waitFor(() => {
       expect(screen.getByTestId('active-targets-calories')).toHaveTextContent(
@@ -329,7 +329,7 @@ describe('GoalsCalculatorForm', () => {
       );
     });
 
-    fireEvent.click(screen.getByRole('button', { name: /save nutrition goals/i }));
+    fireEvent.click(screen.getByRole('button', { name: /guardar objetivos/i }));
 
     await waitFor(async () => {
       const saved = await db.userGoals.get('active');
@@ -365,20 +365,20 @@ describe('GoalsCalculatorForm', () => {
       expect(screen.getByTestId('active-targets-calories')).toHaveTextContent(/2,350 kcal/i);
     });
 
-    fireEvent.click(screen.getByRole('button', { name: /weekly calorie cycling/i }));
-    fireEvent.click(screen.getByLabelText(/enable weekly calorie cycling/i));
+    fireEvent.click(screen.getByRole('button', { name: /Ciclado semanal de calorías/i }));
+    fireEvent.click(screen.getByLabelText(/Activar ciclado semanal/i));
 
     // Initializes from active 2350 kcal (not 2000 kcal placeholder) even when hasSavedGoals is true
-    expect(screen.getByLabelText(/mon calories/i)).toHaveValue(2350);
+    expect(screen.getByLabelText(/lun calorías/i)).toHaveValue(2350);
 
     // Edit Mon to 2700 -> 7-day average becomes (2350 * 6 + 2700) / 7 = 2400 kcal
-    fireEvent.change(screen.getByLabelText(/mon calories/i), { target: { value: '2700' } });
+    fireEvent.change(screen.getByLabelText(/lun calorías/i), { target: { value: '2700' } });
 
     await waitFor(() => {
       expect(screen.getByTestId('active-targets-calories')).toHaveTextContent(/2,400 kcal/i);
     });
 
-    fireEvent.click(screen.getByRole('button', { name: /save nutrition goals/i }));
+    fireEvent.click(screen.getByRole('button', { name: /guardar objetivos/i }));
 
     await waitFor(async () => {
       const saved = await db.userGoals.get('active');

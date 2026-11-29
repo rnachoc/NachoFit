@@ -81,19 +81,19 @@ export function formatHumanDate(iso: string): string {
   if (parts.length !== 3 || parts.some(isNaN)) return iso;
   const [y, m, day] = parts;
   const dateObj = new Date(y, m - 1, day);
-  const monthName = dateObj.toLocaleDateString('en-US', { month: 'short' });
+  const monthName = dateObj.toLocaleDateString('es-ES', { month: 'short' });
   const todayIso = getTodayIsoDate();
   if (iso === todayIso) {
-    return `Today, ${monthName} ${day}`;
+    return `Hoy, ${day} ${monthName}`;
   }
   const yest = new Date();
   yest.setDate(yest.getDate() - 1);
   const yestIso = `${yest.getFullYear()}-${String(yest.getMonth() + 1).padStart(2, '0')}-${String(yest.getDate()).padStart(2, '0')}`;
   if (iso === yestIso) {
-    return `Yesterday, ${monthName} ${day}`;
+    return `Ayer, ${day} ${monthName}`;
   }
-  const dayName = dateObj.toLocaleDateString('en-US', { weekday: 'short' });
-  return `${dayName}, ${monthName} ${day}`;
+  const dayName = dateObj.toLocaleDateString('es-ES', { weekday: 'short' });
+  return `${dayName}, ${day} ${monthName}`;
 }
 
 export const useLoggerStore = create<LoggerState>((set) => ({

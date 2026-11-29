@@ -157,7 +157,7 @@ function resolveConnectionConfig(): {
         ? {
             configured: true,
             mode: 'local-sqlite',
-            label: 'Local SQLite',
+            label: 'SQLite local',
           }
         : {
             configured: true,
@@ -184,7 +184,7 @@ function resolveConnectionConfig(): {
       status: {
         configured: false,
         mode: 'vercel-ephemeral',
-        label: 'Ephemeral (/tmp) — Set TURSO_DATABASE_URL',
+        label: 'Temporal (/tmp): configura TURSO_DATABASE_URL',
       },
     };
   }
@@ -194,7 +194,7 @@ function resolveConnectionConfig(): {
     status: {
       configured: true,
       mode: 'local-sqlite',
-      label: 'Local SQLite (opencalory.db)',
+      label: 'SQLite local (opencalory.db)',
     },
   };
 }

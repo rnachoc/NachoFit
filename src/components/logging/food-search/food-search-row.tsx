@@ -86,7 +86,7 @@ export const FoodSearchRow = React.memo(function FoodSearchRow({
           ) : null}
           {entry.lastAmount !== undefined && entry.lastUnit && (
             <span className="text-[10px] px-1.5 py-0.5 rounded-md bg-card border border-border text-muted-foreground tabular-nums">
-              Last: {entry.lastAmount} {entry.lastUnit}
+              Última: {entry.lastAmount} {entry.lastUnit}
             </span>
           )}
         </div>
@@ -120,7 +120,7 @@ export const FoodSearchRow = React.memo(function FoodSearchRow({
         <button
           type="button"
           onClick={(e) => onTogglePin(e, entry)}
-          aria-label={isPinned ? `Unpin ${itemName}` : `Pin ${itemName}`}
+          aria-label={isPinned ? `Quitar ${itemName} de fijados` : `Fijar ${itemName}`}
           aria-pressed={isPinned}
           className={`touch-target p-1.5 rounded-full border transition-colors ${
             isPinned
@@ -133,7 +133,7 @@ export const FoodSearchRow = React.memo(function FoodSearchRow({
         <button
           type="button"
           onClick={(e) => onQuickLog(e, entry)}
-          aria-label={`Quick log ${itemName}`}
+          aria-label={`Registrar rápido ${itemName}`}
           className="touch-target p-1.5 rounded-full bg-card border border-border text-muted-foreground hover:bg-foreground hover:text-background hover:border-foreground transition-colors"
         >
           <Plus className="w-4 h-4" aria-hidden="true" />

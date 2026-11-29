@@ -51,7 +51,7 @@ export async function GET(request: NextRequest) {
     const upstreamRes = await fetch(targetUrl.toString(), {
       method: 'GET',
       headers: {
-        'User-Agent': 'openCalory/1.0 (https://opencalory.local)',
+        'User-Agent': 'NachoFit/1.0 (app personal)',
         Accept: 'application/json',
       },
       signal: controller.signal,

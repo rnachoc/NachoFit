@@ -12,7 +12,7 @@ export function ThemeSwitcher() {
   return (
     <SegmentedControl<Theme>
       role="group"
-      ariaLabel="Color theme"
+      ariaLabel="Tema de color"
       dataTestId="theme-switcher"
       value={theme}
       onChange={(next) => {
@@ -22,9 +22,9 @@ export function ThemeSwitcher() {
       className="bg-surface-sub p-1 border border-border w-full sm:w-auto"
       buttonClassName="flex-1 sm:flex-initial px-3 py-1.5 text-xs"
       options={[
-        { value: "dark", label: "Dark", icon: Moon },
-        { value: "light", label: "Light", icon: Sun },
-        { value: "system", label: "System", icon: Laptop },
+        { value: "dark", label: "Oscuro", icon: Moon },
+        { value: "light", label: "Claro", icon: Sun },
+        { value: "system", label: "Sistema", icon: Laptop },
       ]}
     />
   );

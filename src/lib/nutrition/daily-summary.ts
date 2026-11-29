@@ -49,26 +49,26 @@ export interface DailySummary {
 }
 
 export const RDA_MICRONUTRIENT_METADATA: Record<string, MicronutrientMeta> = {
-  sodiumMg: { key: 'sodiumMg', name: 'Sodium', unit: 'mg', category: 'mineral' },
-  potassiumMg: { key: 'potassiumMg', name: 'Potassium', unit: 'mg', category: 'mineral' },
-  calciumMg: { key: 'calciumMg', name: 'Calcium', unit: 'mg', category: 'mineral' },
-  ironMg: { key: 'ironMg', name: 'Iron', unit: 'mg', category: 'mineral' },
-  magnesiumMg: { key: 'magnesiumMg', name: 'Magnesium', unit: 'mg', category: 'mineral' },
+  sodiumMg: { key: 'sodiumMg', name: 'Sodio', unit: 'mg', category: 'mineral' },
+  potassiumMg: { key: 'potassiumMg', name: 'Potasio', unit: 'mg', category: 'mineral' },
+  calciumMg: { key: 'calciumMg', name: 'Calcio', unit: 'mg', category: 'mineral' },
+  ironMg: { key: 'ironMg', name: 'Hierro', unit: 'mg', category: 'mineral' },
+  magnesiumMg: { key: 'magnesiumMg', name: 'Magnesio', unit: 'mg', category: 'mineral' },
   zincMg: { key: 'zincMg', name: 'Zinc', unit: 'mg', category: 'mineral' },
-  vitaminAMcg: { key: 'vitaminAMcg', name: 'Vitamin A', unit: 'mcg', category: 'vitamin' },
-  vitaminCMg: { key: 'vitaminCMg', name: 'Vitamin C', unit: 'mg', category: 'vitamin' },
-  vitaminDMcg: { key: 'vitaminDMcg', name: 'Vitamin D', unit: 'mcg', category: 'vitamin' },
-  vitaminB6Mg: { key: 'vitaminB6Mg', name: 'Vitamin B6', unit: 'mg', category: 'vitamin' },
-  vitaminB12Mcg: { key: 'vitaminB12Mcg', name: 'Vitamin B12', unit: 'mcg', category: 'vitamin' },
-  folateMcg: { key: 'folateMcg', name: 'Folate', unit: 'mcg', category: 'vitamin' },
+  vitaminAMcg: { key: 'vitaminAMcg', name: 'Vitamina A', unit: 'mcg', category: 'vitamin' },
+  vitaminCMg: { key: 'vitaminCMg', name: 'Vitamina C', unit: 'mg', category: 'vitamin' },
+  vitaminDMcg: { key: 'vitaminDMcg', name: 'Vitamina D', unit: 'mcg', category: 'vitamin' },
+  vitaminB6Mg: { key: 'vitaminB6Mg', name: 'Vitamina B6', unit: 'mg', category: 'vitamin' },
+  vitaminB12Mcg: { key: 'vitaminB12Mcg', name: 'Vitamina B12', unit: 'mcg', category: 'vitamin' },
+  folateMcg: { key: 'folateMcg', name: 'Folato', unit: 'mcg', category: 'vitamin' },
 };
 
 export const EXTENDED_NUTRIENT_METADATA: Record<string, MicronutrientMeta> = {
-  sugarG: { key: 'sugarG', name: 'Sugar', unit: 'g', category: 'extended' },
-  addedSugarG: { key: 'addedSugarG', name: 'Added Sugar', unit: 'g', category: 'extended' },
-  saturatedFatG: { key: 'saturatedFatG', name: 'Saturated Fat', unit: 'g', category: 'extended' },
-  cholesterolMg: { key: 'cholesterolMg', name: 'Cholesterol', unit: 'mg', category: 'extended' },
-  caffeineMg: { key: 'caffeineMg', name: 'Caffeine', unit: 'mg', category: 'extended' },
+  sugarG: { key: 'sugarG', name: 'Azúcar', unit: 'g', category: 'extended' },
+  addedSugarG: { key: 'addedSugarG', name: 'Azúcar añadido', unit: 'g', category: 'extended' },
+  saturatedFatG: { key: 'saturatedFatG', name: 'Grasa saturada', unit: 'g', category: 'extended' },
+  cholesterolMg: { key: 'cholesterolMg', name: 'Colesterol', unit: 'mg', category: 'extended' },
+  caffeineMg: { key: 'caffeineMg', name: 'Cafeína', unit: 'mg', category: 'extended' },
   alcoholG: { key: 'alcoholG', name: 'Alcohol', unit: 'g', category: 'extended' },
 };
 

@@ -44,29 +44,29 @@ interface ActionItem {
 const ACTION_ITEMS: ActionItem[] = [
   {
     id: "ai-scan",
-    label: "AI Meal Scan",
-    sublabel: "Photo or description estimate",
+    label: "Foto de comida con IA",
+    sublabel: "Estimación por foto o descripción",
     icon: Sparkles,
     accentColor: "text-foreground liquid-pill-glass",
   },
   {
     id: "barcode",
-    label: "Barcode Scan",
-    sublabel: "Instant packaged food lookup",
+    label: "Escanear código de barras",
+    sublabel: "Busca productos envasados al instante",
     icon: ScanBarcode,
     accentColor: "text-foreground liquid-pill-glass",
   },
   {
     id: "search",
-    label: "Quick Search",
-    sublabel: "Verified USDA & custom foods",
+    label: "Búsqueda rápida",
+    sublabel: "Alimentos verificados y personalizados",
     icon: Search,
     accentColor: "text-foreground liquid-pill-glass",
   },
   {
     id: "quick-add",
-    label: "Quick Add Macros",
-    sublabel: "Direct calories and macro entry",
+    label: "Añadir macros rápido",
+    sublabel: "Introduce calorías y macros directamente",
     icon: Zap,
     accentColor: "text-foreground liquid-pill-glass",
   },
@@ -124,7 +124,7 @@ export function QuickActionDock({
     <MotionModalOverlay
       open={open}
       onClose={onClose}
-      ariaLabel="Quick Actions"
+      ariaLabel="Acciones rápidas"
       dataTestId="quick-action-dock"
       align="sheet"
       panelRef={sheetRef}
@@ -137,12 +137,12 @@ export function QuickActionDock({
       {/* Header */}
       <div className="flex items-center justify-between pb-3.5 sm:pb-4 border-b border-border">
         <h2 className="text-sm font-semibold tracking-tight text-foreground">
-          Log Food &amp; Nutrients
+          Registrar comida y nutrientes
         </h2>
         <button
           type="button"
           onClick={onClose}
-          aria-label="Close quick actions"
+          aria-label="Cerrar acciones rápidas"
           className="touch-target tactile-press p-1.5 rounded-full text-muted-foreground hover:text-foreground hover:bg-surface-sub"
         >
           <X className="w-5 h-5" aria-hidden="true" />
@@ -203,7 +203,7 @@ export function QuickActionDock({
             onAction("weight");
             onClose?.();
           }}
-          aria-label="Log Weigh-In"
+          aria-label="Registrar peso"
           initial={isTest ? false : { opacity: 0, y: 18, scale: 0.96 }}
           animate={{ opacity: 1, y: 0, scale: 1 }}
           whileHover={{ scale: 1.02, y: -2 }}
@@ -220,10 +220,10 @@ export function QuickActionDock({
             </div>
             <div className="min-w-0">
               <span className="block text-xs font-semibold text-foreground tracking-tight">
-                Log Weigh-In
+                Registrar peso
               </span>
               <span className="block text-[11px] text-muted-foreground leading-snug">
-                Record body weight &amp; trend
+                Peso corporal y tendencia
               </span>
             </div>
           </div>
