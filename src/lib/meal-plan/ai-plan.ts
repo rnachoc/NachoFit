@@ -9,7 +9,8 @@ import type { MealPlanEntry } from '@/types/training';
 import { entriesForWeek, goalsForDate, saveAiMeals, type AiMealInput } from './plan';
 
 const ORDER: WeekdayKey[] = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'];
-const CHUNK = 4;
+const CONCURRENCY = 2;
+const WEEKDAY_NAMES: Record<WeekdayKey, string> = { mon: 'lunes', tue: 'martes', wed: 'miércoles', thu: 'jueves', fri: 'viernes', sat: 'sábado', sun: 'domingo' };
 
 export interface PlanWithAiOptions {
   weekStart: string;
@@ -69,24 +70,52 @@ export async function planWeekWithAi(opts: PlanWithAiOptions): Promise<number> {
   if (days.length === 0) return 0;
 
   const avoid = new Set(weekEntries.filter((e) => e.kind === 'ai').map((e) => e.name));
+  const dayName = (date: string) => WEEKDAY_NAMES[ORDER[(new Date(`${date}T12:00:00`).getDay() + 6) % 7]];
   let saved = 0;
-  for (let i = 0; i < days.length; i += CHUNK) {
-    const chunk = days.slice(i, i + CHUNK);
-    opts.onProgress?.(`Planificando ${chunk.length === 1 ? '1 día' : `${chunk.length} días`} (${Math.min(i + CHUNK, days.length)}/${days.length})…`);
-    const data = await postPlan(
-      {
-        days: chunk,
-        profile: profileForAi(goals),
-        pantry: pantry.map(pantryItemLabel),
-        recipes: recipes.map((r) => r.name),
-        avoidTitles: [...avoid],
-        preference: opts.preference,
-      },
-      fetchImpl
-    );
+  let done = 0;
+  const failed: string[] = [];
+
+  // Un día por petición (rápido y dentro de los límites del servidor) y
+  // CONCURRENCY días a la vez. Cada día se guarda en cuanto llega.
+  const planDay = async (day: (typeof days)[number]) => {
+    const body = () => ({
+      days: [day],
+      profile: profileForAi(goals),
+      pantry: pantry.map(pantryItemLabel),
+      recipes: recipes.map((r) => r.name),
+      avoidTitles: [...avoid],
+      preference: opts.preference,
+    });
+    let data;
+    try {
+      data = await postPlan(body(), fetchImpl);
+    } catch (err) {
+      if (err instanceof Error && /clave de acceso/.test(err.message)) throw err;
+      data = await postPlan(body(), fetchImpl); // un reintento
+    }
     const meals: AiMealInput[] = data.days.flatMap((d) => d.meals.map((m) => ({ ...m, date: d.date })));
     meals.forEach((m) => avoid.add(m.title));
-    saved += (await saveAiMeals(meals, { replace: opts.replace })).length;
+    const stored = await saveAiMeals(meals, { replace: opts.replace });
+    saved += stored.length; // tras el await: dos días en paralelo no se pisan la suma
+  };
+
+  for (let i = 0; i < days.length; i += CONCURRENCY) {
+    const batch = days.slice(i, i + CONCURRENCY);
+    opts.onProgress?.(`Planificando ${batch.map((d) => dayName(d.date)).join(' y ')} (${done + batch.length}/${days.length})…`);
+    const results = await Promise.allSettled(batch.map(planDay));
+    results.forEach((r, idx) => {
+      if (r.status === 'rejected') {
+        if (r.reason instanceof Error && /clave de acceso/.test(r.reason.message)) throw r.reason;
+        failed.push(dayName(batch[idx].date));
+      }
+    });
+    done += batch.length;
+  }
+
+  if (failed.length > 0) {
+    throw new Error(
+      `${saved > 0 ? `Planificados ${days.length - failed.length} de ${days.length} días. ` : ''}No se pudo el ${failed.join(', ')}: vuelve a pulsar y se rellenarán solo los huecos.`
+    );
   }
   return saved;
 }

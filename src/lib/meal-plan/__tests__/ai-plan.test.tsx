@@ -95,20 +95,43 @@ describe('Planificación con IA', () => {
     expect(scaleDayToTarget(meals, 4000)[0].items[0].grams).toBe(135); // máximo ×1,35
   });
 
-  it('planifica la semana que viene en tandas, sin repetir platos, y lo guarda en esa semana', async () => {
+  it('planifica la semana que viene día a día, sin repetir platos, y lo guarda en esa semana', async () => {
     const next = addDaysIso(startOfWeekIso(getTodayIsoDate()), 7);
     const { spy, bodies } = mockPlanApi();
     const n = await planWeekWithAi({ weekStart: next, weekdays: ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'], replace: false, usePantry: false, fetchImpl: spy });
     expect(n).toBe(28);
-    expect(bodies).toHaveLength(2); // 4 + 3 días
+    expect(bodies).toHaveLength(7); // un día por petición
+    expect(bodies.every((b) => b.days.length === 1)).toBe(true);
     expect(bodies[0].days[0]).toMatchObject({ date: next, calories: 2400, protein: 170, slots: ['breakfast', 'lunch', 'snack', 'dinner'] });
     expect(bodies[0].profile).toMatchObject({ dietType: 'pescatarian', allergies: ['Lactosa'] });
-    expect(bodies[1].avoidTitles).toContain(`lunch ${next}`);
+    // Los días de la siguiente tanda ya evitan los platos del lunes
+    expect(bodies[2].avoidTitles).toContain(`lunch ${next}`);
 
     const all = await db.mealPlanEntries.toArray();
     expect(all.every((e) => e.weekStart === next && e.kind === 'ai' && e.items?.length === 1 && e.steps?.length === 2)).toBe(true);
     expect(entriesForWeek(all, startOfWeekIso(getTodayIsoDate()))).toHaveLength(0);
     expect(plannedTotalsForWeekday(entriesForWeek(all, next), 'mon').calories).toBe(800);
+  });
+
+  it('si un día falla lo reintenta una vez, guarda el resto y dice cuál falló', async () => {
+    const week = startOfWeekIso(getTodayIsoDate());
+    const tuesday = addDaysIso(week, 1);
+    const ok = mockPlanApi();
+    let tuesdayCalls = 0;
+    const flaky = (async (url: unknown, init?: RequestInit) => {
+      const body = JSON.parse(String(init?.body)) as { days: Array<{ date: string }> };
+      if (body.days[0].date === tuesday) {
+        tuesdayCalls++;
+        return new Response(JSON.stringify({ error: 'timeout' }), { status: 504 });
+      }
+      return (ok.spy as unknown as (u: unknown, i?: RequestInit) => Promise<Response>)(url, init);
+    }) as unknown as typeof fetch;
+    await expect(
+      planWeekWithAi({ weekStart: week, weekdays: ['mon', 'tue', 'wed'], replace: false, usePantry: false, fetchImpl: flaky })
+    ).rejects.toThrow('Planificados 2 de 3 días. No se pudo el martes');
+    expect(tuesdayCalls).toBe(2);
+    const saved = await db.mealPlanEntries.toArray();
+    expect(new Set(saved.map((e) => e.weekday))).toEqual(new Set(['mon', 'wed']));
   });
 
   it('sin "rehacer" solo rellena huecos; con "rehacer" sustituye', async () => {

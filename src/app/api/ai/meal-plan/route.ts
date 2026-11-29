@@ -10,7 +10,8 @@ import {
 } from '@/lib/ai/meal-plan-prompt';
 import { NO_STORE_HEADERS, requireSyncAuth } from '@/lib/auth/sync-auth';
 
-export const maxDuration = 60;
+// Un día de comidas puede tardar; margen amplio (el cliente pide día a día).
+export const maxDuration = 120;
 
 function strings(v: unknown, max: number): string[] {
   return Array.isArray(v)
@@ -51,7 +52,8 @@ export async function POST(request: Request) {
   try {
     const raw = await callVisionChatCompletion([{ role: 'user', content: prompt }], {
       temperature: 0.6,
-      maxTokens: 3500 * days.length,
+      maxTokens: 4000 * days.length,
+      timeoutMs: 100_000,
       signal: request.signal,
     });
     const parsed = parseAiJsonResponse(raw, AiPlanResponseSchema);
