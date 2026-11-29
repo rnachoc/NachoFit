@@ -17,6 +17,7 @@ import {
   type LoggedDayDot,
 } from '@/components/dashboard/habits-analytics-grid';
 import { MicronutrientPanel } from '@/components/dashboard/micronutrient-panel';
+import { TrainingHeatmap } from '@/components/training/training-heatmap';
 import { TodayWorkoutCard } from '@/components/training/today-workout-card';
 import { AppShell } from '@/components/shell/app-shell';
 import { SettingsHeaderLink } from '@/components/shell/settings-header-link';
@@ -542,6 +543,7 @@ export default function HomePage() {
         </AnimatePresence>
 
         <TodayWorkoutCard />
+        <TrainingHeatmap />
 
         <div style={{ viewTransitionName: 'date-stage' }} className="space-y-5 sm:space-y-6">
           {/* Top Responsive Bento Workspace: Hero (left) + Insights & Habits (right on tablet/laptop) */}

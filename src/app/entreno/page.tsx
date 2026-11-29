@@ -9,6 +9,7 @@ import { AppShell } from "@/components/shell/app-shell";
 import { SettingsHeaderLink } from "@/components/shell/settings-header-link";
 import { SegmentedControl } from "@/components/ui/segmented-control";
 import { PageStagger, StaggerItem } from "@/components/motion/motion-primitives";
+import { TrainingHeatmap } from "@/components/training/training-heatmap";
 import { RoutineEditorSheet } from "@/components/training/routine-editor-sheet";
 import { formatKg, formatSetShort } from "@/components/training/session-exercise-card";
 import { computeExerciseRecords } from "@/lib/training/records";
@@ -167,6 +168,8 @@ function TrainingPageInner() {
                 Entreno libre
               </button>
             </section>
+
+            <TrainingHeatmap />
 
             <section className={cardClass} aria-label="Semana">
               <h2 className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
