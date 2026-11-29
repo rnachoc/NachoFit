@@ -10,6 +10,22 @@
 set -euo pipefail
 
 cd "$(dirname "$0")/.."
+
+# Node instalado con nvm: cárgalo si la Terminal no lo tiene en el PATH.
+if ! command -v npx >/dev/null 2>&1; then
+  export NVM_DIR="${NVM_DIR:-$HOME/.nvm}"
+  # shellcheck disable=SC1091
+  [ -s "$NVM_DIR/nvm.sh" ] && . "$NVM_DIR/nvm.sh" >/dev/null 2>&1 || true
+fi
+if ! command -v npx >/dev/null 2>&1; then
+  latest_node_bin="$(ls -d "$HOME"/.nvm/versions/node/*/bin 2>/dev/null | sort -V | tail -n 1 || true)"
+  [ -n "$latest_node_bin" ] && export PATH="$latest_node_bin:$PATH"
+fi
+if ! command -v npx >/dev/null 2>&1; then
+  echo "No encuentro Node.js (npx). Instálalo desde https://nodejs.org y vuelve a ejecutar este script."
+  exit 1
+fi
+
 VERCEL="npx --yes vercel@68"
 
 echo "== 1/4 Iniciar sesión en Vercel =="
