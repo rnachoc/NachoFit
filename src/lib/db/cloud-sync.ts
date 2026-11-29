@@ -426,6 +426,36 @@ async function runSyncWithCentralDb(
     useLoggerStore.getState().setSyncAuthLocked(false);
   }
 
+  // Servidor sin base de datos persistente (p. ej. Vercel sin Turso): sus
+  // tablas pueden venir vacías tras un arranque en frío. Nunca se usan para
+  // sustituir los datos locales; quedan pendientes de subir.
+  if (data.configured === false) {
+    safeSetLocalStorage(DIRTY_SYNC_KEY, '1');
+    const [foodLogsCount, foodsCacheCount, recipesCount, goalsCount, weightCount, pinnedCount] = await Promise.all([
+      dbInstance.foodLogs.count(),
+      dbInstance.foodsCache.count(),
+      dbInstance.customRecipes.count(),
+      dbInstance.userGoals.count(),
+      dbInstance.weightLogs.count(),
+      dbInstance.pinnedFoods.count(),
+    ]);
+    return {
+      ok: true,
+      configured: false,
+      mode: data.mode ?? 'vercel-ephemeral',
+      label: data.label ?? 'Temporal',
+      counts: {
+        foodLogs: foodLogsCount,
+        foodsCache: foodsCacheCount,
+        customRecipes: recipesCount,
+        userGoals: goalsCount,
+        weightLogs: weightCount,
+        pinnedFoods: pinnedCount,
+      },
+      syncedAt: Date.now(),
+    };
+  }
+
   const incoming = data.tables ?? {};
   const foodLogs = incoming.foodLogs ?? [];
   const foodsCache = incoming.foodsCache ?? [];

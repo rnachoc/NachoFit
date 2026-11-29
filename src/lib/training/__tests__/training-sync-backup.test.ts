@@ -134,7 +134,23 @@ describe('Entreno: sincronización con Turso (libSQL) y copia de seguridad', () 
     expect((await db.workoutRoutines.get('r-local'))?.name).toBe('Local');
   });
 
-  it('merge del servidor: gana el updatedAt más reciente en tablas de entrenamiento', async () => {
+  it('un servidor sin base de datos persistente (Vercel sin Turso) nunca borra los datos locales', async () => {
+    await db.workoutRoutines.put(routineFixture('r-local', 'Local', 5));
+    localStorage.setItem('opencalory_central_migrated_v1', '1');
+    vi.spyOn(globalThis, 'fetch').mockImplementation(async () =>
+      new Response(
+        JSON.stringify({ ok: true, configured: false, mode: 'vercel-ephemeral', label: 'Temporal', tables: { workoutRoutines: [], foodLogs: [] } }),
+        { status: 200, headers: { 'Content-Type': 'application/json' } }
+      )
+    );
+    setCloudSyncEnabledForTests(true);
+    const result = await syncWithCentralDb(db);
+    expect(result.configured).toBe(false);
+    expect((await db.workoutRoutines.get('r-local'))?.name).toBe('Local');
+    expect(localStorage.getItem('opencalory_dirty_sync')).toBe('1');
+  });
+
+    it('merge del servidor: gana el updatedAt más reciente en tablas de entrenamiento', async () => {
     await applyTableMutation({ table: 'workoutRoutines', op: 'put', values: [routineFixture('r1', 'Nueva', 200)] });
     // Una escritura vieja que llega tarde no pisa la nueva
     await applyTableMutation({ table: 'workoutRoutines', op: 'put', values: [routineFixture('r1', 'Vieja', 100)] });
