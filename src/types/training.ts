@@ -99,15 +99,32 @@ export interface MealPlanEntry {
   id: string;
   weekday: WeekdayKey;
   mealSlot: string;
-  kind: 'recipe' | 'food';
+  /** 'ai' = plato propuesto por la IA (ingredientes y receta incluidos). */
+  kind: 'recipe' | 'food' | 'ai';
   refId: string;
   name: string;
   /** Raciones (recetas) o múltiplos de la ración base (alimentos). */
   servings: number;
   /** Nutrición de UNA ración, congelada al añadir. */
   nutritionPerServing: MacroNutrients;
+  /**
+   * Lunes (YYYY-MM-DD) de la semana a la que pertenece. Sin valor = plantilla
+   * que se repite todas las semanas (planes creados antes de esta versión).
+   */
+  weekStart?: string;
+  /** Solo platos de la IA: ingredientes con gramos y nutrición por 100 g. */
+  items?: PlanMealItem[];
+  steps?: string[];
+  summary?: string;
+  prepMinutes?: number;
   createdAt: number;
   updatedAt: number;
+}
+
+export interface PlanMealItem {
+  name: string;
+  grams: number;
+  per100g: MacroNutrients;
 }
 
 export type PantryLocation = 'fridge' | 'freezer' | 'pantry';

@@ -3,7 +3,7 @@
 import React, { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useLiveQuery } from "dexie-react-hooks";
-import { CalendarRange, Check, ChefHat, ChevronRight, Copy, Minus, NotebookPen, Plus, Search, Target, Trash2 } from "lucide-react";
+import { CalendarRange, Check, ChefHat, ChevronLeft, ChevronRight, Copy, Loader2, RefreshCw, Sparkles, Minus, NotebookPen, Plus, Search, Target, Trash2 } from "lucide-react";
 import { AppShell } from "@/components/shell/app-shell";
 import { SettingsHeaderLink } from "@/components/shell/settings-header-link";
 import { PageStagger, StaggerItem } from "@/components/motion/motion-primitives";
@@ -14,6 +14,7 @@ import {
   PLAN_MEALS,
   actualTotals,
   addRecipeToPlan,
+  entriesForWeek,
   copyPlanDay,
   entryMacros,
   goalsForDate,
@@ -27,6 +28,7 @@ import {
 } from "@/lib/meal-plan/plan";
 import { WEEKDAY_ORDER, WEEKDAY_SHORT_ES, addDaysIso, formatShortDateEs, startOfWeekIso } from "@/lib/training/weekdays";
 import { normalizeText } from "@/lib/training/catalog";
+import { planWeekWithAi, regenerateMeal } from "@/lib/meal-plan/ai-plan";
 import { getWeekdayKey } from "@/lib/nutrition/goals";
 import { getTodayIsoDate } from "@/stores/logger-store";
 import { triggerHaptic } from "@/lib/motion";
@@ -56,7 +58,8 @@ function Bar({ value, target, label, unit }: { value: number; target: number; la
 
 export default function MealPlanPage() {
   const today = getTodayIsoDate();
-  const weekStart = startOfWeekIso(today);
+  const currentWeek = startOfWeekIso(today);
+  const [weekStart, setWeekStart] = useState(currentWeek);
   const weekDates = Object.fromEntries(
     WEEKDAY_ORDER.map((d, i) => [d, addDaysIso(weekStart, i)])
   ) as Record<WeekdayKey, string>;
@@ -64,8 +67,53 @@ export default function MealPlanPage() {
   const [pickerSlot, setPickerSlot] = useState<string | null>(null);
   const [copyOpen, setCopyOpen] = useState(false);
   const [logged, setLogged] = useState<Record<string, boolean>>({});
+  const [aiScope, setAiScope] = useState<"week" | "day">("week");
+  const [aiReplace, setAiReplace] = useState(false);
+  const [aiPantry, setAiPantry] = useState(true);
+  const [aiBusy, setAiBusy] = useState<string | null>(null);
+  const [aiError, setAiError] = useState<string | null>(null);
+  const [openRecipe, setOpenRecipe] = useState<string | null>(null);
+  const [regenerating, setRegenerating] = useState<string | null>(null);
+  const [touchX, setTouchX] = useState<number | null>(null);
 
-  const entries = useLiveQuery(() => db.mealPlanEntries.toArray(), []);
+  const allEntries = useLiveQuery(() => db.mealPlanEntries.toArray(), []);
+  const entries = allEntries ? entriesForWeek(allEntries, weekStart) : undefined;
+
+  const changeWeek = (delta: number) => {
+    triggerHaptic(8);
+    const next = addDaysIso(weekStart, 7 * delta);
+    setWeekStart(next);
+    setDay(next === currentWeek ? getWeekdayKey(today) : "mon");
+  };
+  const weekLabel =
+    weekStart === currentWeek
+      ? "Esta semana"
+      : weekStart === addDaysIso(currentWeek, 7)
+        ? "Semana que viene"
+        : weekStart === addDaysIso(currentWeek, -7)
+          ? "Semana pasada"
+          : `Semana del ${formatShortDateEs(weekStart)}`;
+
+  const runAiPlan = async () => {
+    if (aiBusy) return;
+    triggerHaptic(12);
+    setAiError(null);
+    setAiBusy("Preparando…");
+    try {
+      const n = await planWeekWithAi({
+        weekStart,
+        weekdays: aiScope === "week" ? WEEKDAY_ORDER : [day],
+        replace: aiReplace,
+        usePantry: aiPantry,
+        onProgress: setAiBusy,
+      });
+      if (n === 0) setAiError(aiReplace ? "La IA no devolvió platos. Inténtalo otra vez." : "No hay huecos libres: marca «Rehacer» para cambiar lo que ya hay.");
+    } catch (err) {
+      setAiError(err instanceof Error ? err.message : String(err));
+    } finally {
+      setAiBusy(null);
+    }
+  };
   const goals = useLiveQuery(() => db.userGoals.get("active"), []);
   const weekLogs = useLiveQuery(
     () => db.foodLogs.where("date").between(weekDates.mon, weekDates.sun, true, true).toArray(),
@@ -176,8 +224,32 @@ export default function MealPlanPage() {
           </section>
         </StaggerItem>
 
-        <StaggerItem>
-          <div className="grid grid-cols-7 gap-1.5" role="tablist" aria-label="Día de la semana">
+        <StaggerItem className="space-y-2">
+          <div className="flex items-center justify-between gap-2">
+            <button type="button" onClick={() => changeWeek(-1)} aria-label="Semana anterior" className="w-10 h-10 rounded-full liquid-pill-glass flex items-center justify-center">
+              <ChevronLeft className="w-4 h-4" aria-hidden="true" />
+            </button>
+            <div className="text-center min-w-0">
+              <p className="text-sm font-bold" data-testid="week-label">{weekLabel}</p>
+              <p className="text-[11px] text-muted-foreground tabular-nums">
+                {formatShortDateEs(weekDates.mon)} – {formatShortDateEs(weekDates.sun)}
+              </p>
+            </div>
+            <button type="button" onClick={() => changeWeek(1)} aria-label="Semana siguiente" className="w-10 h-10 rounded-full liquid-pill-glass flex items-center justify-center">
+              <ChevronRight className="w-4 h-4" aria-hidden="true" />
+            </button>
+          </div>
+          <div
+            className="grid grid-cols-7 gap-1.5 touch-pan-y"
+            role="tablist"
+            aria-label="Día de la semana"
+            onTouchStart={(e) => setTouchX(e.touches[0]?.clientX ?? null)}
+            onTouchEnd={(e) => {
+              const end = e.changedTouches[0]?.clientX;
+              if (touchX !== null && end !== undefined && Math.abs(end - touchX) > 50) changeWeek(end < touchX ? 1 : -1);
+              setTouchX(null);
+            }}
+          >
             {WEEKDAY_ORDER.map((d) => {
               const active = d === day;
               const hasPlan = (entries ?? []).some((e) => e.weekday === d);
@@ -208,6 +280,53 @@ export default function MealPlanPage() {
               );
             })}
           </div>
+        </StaggerItem>
+
+        <StaggerItem>
+          <section className="rounded-2xl border border-brand/40 bg-brand-soft p-4 space-y-3" aria-label="Planificar con IA">
+            <div className="flex items-center gap-2">
+              <Sparkles className="w-5 h-5 text-brand" aria-hidden="true" />
+              <h2 className="text-base font-bold">Planificar con IA</h2>
+            </div>
+            <p className="text-xs text-muted-foreground">
+              Te propongo desayuno, comida, merienda y cena para cumplir tus calorías y proteínas, con tu dieta y alergias.
+            </p>
+            <div className="grid grid-cols-2 gap-2" role="group" aria-label="Qué planificar">
+              {(["week", "day"] as const).map((v) => (
+                <button
+                  key={v}
+                  type="button"
+                  aria-pressed={aiScope === v}
+                  onClick={() => setAiScope(v)}
+                  className={`h-10 rounded-xl text-xs font-semibold border ${aiScope === v ? "bg-brand text-brand-foreground border-brand" : "bg-card border-border"}`}
+                >
+                  {v === "week" ? "Toda la semana" : `Solo el ${WEEKDAY_SHORT_ES[day].long.toLowerCase()}`}
+                </button>
+              ))}
+            </div>
+            <label className="flex items-center justify-between gap-3 text-sm">
+              <span>Usar lo que tengo en la despensa</span>
+              <input type="checkbox" checked={aiPantry} onChange={(e) => setAiPantry(e.target.checked)} aria-label="Usar la despensa" className="w-5 h-5 accent-[var(--brand)]" />
+            </label>
+            <label className="flex items-center justify-between gap-3 text-sm">
+              <span>
+                Rehacer lo que ya hay
+                <span className="block text-[11px] text-muted-foreground">Si no, solo rellena los huecos vacíos</span>
+              </span>
+              <input type="checkbox" checked={aiReplace} onChange={(e) => setAiReplace(e.target.checked)} aria-label="Rehacer lo que ya hay" className="w-5 h-5 accent-[var(--brand)]" />
+            </label>
+            <button
+              type="button"
+              disabled={Boolean(aiBusy)}
+              onClick={() => void runAiPlan()}
+              className="w-full h-12 rounded-xl liquid-pill-primary text-sm flex items-center justify-center gap-2 disabled:opacity-60"
+            >
+              {aiBusy ? <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" /> : <Sparkles className="w-4 h-4" aria-hidden="true" />}
+              {aiBusy ?? (aiScope === "week" ? `Planificar ${weekLabel.toLowerCase()}` : "Planificar este día")}
+            </button>
+            {aiBusy && <p className="text-[11px] text-muted-foreground">Puede tardar hasta un minuto. No cierres la app.</p>}
+            {aiError && <p className="text-xs text-[var(--neutral-over)]">{aiError}</p>}
+          </section>
         </StaggerItem>
 
         <StaggerItem className="space-y-3">
@@ -248,10 +367,19 @@ export default function MealPlanPage() {
                       <li key={e.id} className="bg-surface-sub rounded-xl p-2.5 space-y-2" data-testid="plan-entry">
                         <div className="flex items-start justify-between gap-2">
                           <div className="min-w-0">
-                            <p className="text-sm font-medium truncate">{e.name}</p>
+                            <p className="text-sm font-medium">
+                              {e.kind === "ai" && <Sparkles className="inline w-3 h-3 mr-1 text-brand align-[-1px]" aria-label="Propuesto por la IA" />}
+                              {e.name}
+                            </p>
                             <p className="text-[11px] text-muted-foreground tabular-nums">
                               {fmtInt(m.calories)} kcal · {fmtInt(m.protein)} g prot · {fmtInt(m.carbs)} g HC · {fmtInt(m.fat)} g grasa
+                              {e.prepMinutes !== undefined ? ` · ${e.prepMinutes} min` : ""}
                             </p>
+                            {e.items && e.items.length > 0 && (
+                              <p className="text-[11px] text-muted-foreground mt-0.5">
+                                {e.items.map((it) => `${it.name} ${fmtInt(it.grams * e.servings)} g`).join(" · ")}
+                              </p>
+                            )}
                           </div>
                           <button
                             type="button"
@@ -284,6 +412,27 @@ export default function MealPlanPage() {
                               <Plus className="w-3.5 h-3.5" aria-hidden="true" />
                             </button>
                           </div>
+                          {e.kind === "ai" && (
+                            <button
+                              type="button"
+                              disabled={regenerating === e.id}
+                              onClick={async () => {
+                                setRegenerating(e.id);
+                                setAiError(null);
+                                try {
+                                  await regenerateMeal(e, date);
+                                } catch (err) {
+                                  setAiError(err instanceof Error ? err.message : String(err));
+                                } finally {
+                                  setRegenerating(null);
+                                }
+                              }}
+                              aria-label={`Otra idea en lugar de ${e.name}`}
+                              className="h-8 w-8 rounded-full liquid-pill-glass flex items-center justify-center disabled:opacity-50"
+                            >
+                              <RefreshCw className={`w-3.5 h-3.5 ${regenerating === e.id ? "animate-spin" : ""}`} aria-hidden="true" />
+                            </button>
+                          )}
                           <button
                             type="button"
                             onClick={() => void logEntry(e)}
@@ -295,6 +444,25 @@ export default function MealPlanPage() {
                             {isLogged ? "Registrado" : "Al diario"}
                           </button>
                         </div>
+                        {e.steps && e.steps.length > 0 && (
+                          <div>
+                            <button
+                              type="button"
+                              onClick={() => setOpenRecipe(openRecipe === e.id ? null : e.id)}
+                              aria-expanded={openRecipe === e.id}
+                              className="text-[11px] font-semibold text-brand"
+                            >
+                              {openRecipe === e.id ? "Ocultar receta" : "Ver receta"}
+                            </button>
+                            {openRecipe === e.id && (
+                              <ol className="list-decimal pl-5 mt-1 space-y-0.5 text-xs">
+                                {e.steps.map((st, i) => (
+                                  <li key={i}>{st}</li>
+                                ))}
+                              </ol>
+                            )}
+                          </div>
+                        )}
                       </li>
                     );
                   })}
@@ -363,7 +531,7 @@ export default function MealPlanPage() {
         onClose={() => setPickerSlot(null)}
         onPick={async (recipeId, servings) => {
           const recipe = await db.customRecipes.get(recipeId);
-          if (recipe && pickerSlot) await addRecipeToPlan({ weekday: day, mealSlot: pickerSlot, recipe, servings });
+          if (recipe && pickerSlot) await addRecipeToPlan({ weekday: day, mealSlot: pickerSlot, recipe, servings, weekStart });
           setPickerSlot(null);
         }}
       />
@@ -375,7 +543,7 @@ export default function MealPlanPage() {
               key={d}
               type="button"
               onClick={async () => {
-                await copyPlanDay(day, d);
+                await copyPlanDay(day, d, weekStart);
                 setCopyOpen(false);
                 setDay(d);
               }}

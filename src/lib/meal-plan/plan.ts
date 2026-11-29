@@ -2,6 +2,8 @@ import { db, generateId } from '@/lib/db/opencalory-db';
 import { logCustomRecipe } from '@/lib/recipes/recipe-builder';
 import { DEFAULT_RDA_MICROS, getWeekdayKey, resolveGoalsForDate } from '@/lib/nutrition/goals';
 import { nextUpdatedAt } from '@/lib/training/repo';
+import { startOfWeekIso } from '@/lib/training/weekdays';
+import { normalizeText as normalizeName } from '@/lib/training/catalog';
 import type {
   CustomRecipe,
   FoodLogEntry,
@@ -69,6 +71,14 @@ export function entryMacros(entry: MealPlanEntry): MacroNutrients {
   return scaleMacros(entry.nutritionPerServing, entry.servings);
 }
 
+/**
+ * Entradas que se ven en una semana: las de esa semana más las "plantilla"
+ * sin semana (planes creados antes de que existieran las semanas).
+ */
+export function entriesForWeek(entries: MealPlanEntry[], weekStart: string): MealPlanEntry[] {
+  return entries.filter((e) => !e.weekStart || e.weekStart === weekStart);
+}
+
 export function plannedTotalsForWeekday(entries: MealPlanEntry[], weekday: WeekdayKey): MacroNutrients {
   return sumMacros(entries.filter((e) => e.weekday === weekday).map(entryMacros));
 }
@@ -86,6 +96,7 @@ export async function addRecipeToPlan(input: {
   mealSlot: string;
   recipe: CustomRecipe;
   servings?: number;
+  weekStart?: string;
 }): Promise<MealPlanEntry> {
   const now = Date.now();
   const entry: MealPlanEntry = {
@@ -97,6 +108,7 @@ export async function addRecipeToPlan(input: {
     name: input.recipe.name,
     servings: clampServings(input.servings ?? 1),
     nutritionPerServing: recipePerServingNutrition(input.recipe),
+    ...(input.weekStart ? { weekStart: input.weekStart } : {}),
     createdAt: now,
     updatedAt: now,
   };
@@ -125,17 +137,90 @@ export async function removePlanEntry(id: string): Promise<void> {
 }
 
 /** Copia todo un día del plan a otro (reemplaza lo que hubiera en el destino). */
-export async function copyPlanDay(from: WeekdayKey, to: WeekdayKey): Promise<number> {
+export async function copyPlanDay(from: WeekdayKey, to: WeekdayKey, weekStart?: string): Promise<number> {
   if (from === to) return 0;
   return db.transaction('rw', db.mealPlanEntries, async () => {
-    const source = await db.mealPlanEntries.where('weekday').equals(from).toArray();
-    const targetIds = await db.mealPlanEntries.where('weekday').equals(to).primaryKeys();
-    await db.mealPlanEntries.bulkDelete(targetIds);
+    const inWeek = (e: MealPlanEntry) => !weekStart || !e.weekStart || e.weekStart === weekStart;
+    const source = (await db.mealPlanEntries.where('weekday').equals(from).toArray()).filter(inWeek);
+    const target = (await db.mealPlanEntries.where('weekday').equals(to).toArray()).filter(
+      (e) => !weekStart || e.weekStart === weekStart || !e.weekStart
+    );
+    await db.mealPlanEntries.bulkDelete(target.map((e) => e.id));
     const now = Date.now();
     await db.mealPlanEntries.bulkPut(
-      source.map((e) => ({ ...e, id: generateId(), weekday: to, createdAt: now, updatedAt: now }))
+      source.map((e) => ({
+        ...e,
+        id: generateId(),
+        weekday: to,
+        ...(weekStart ? { weekStart } : {}),
+        createdAt: now,
+        updatedAt: now,
+      }))
     );
     return source.length;
+  });
+}
+
+/** Nutrición total de un plato de la IA a partir de sus ingredientes. */
+export function aiItemsNutrition(items: NonNullable<MealPlanEntry['items']>): MacroNutrients {
+  return sumMacros(items.map((it) => scaleMacros(it.per100g, it.grams / 100)));
+}
+
+export interface AiMealInput {
+  date: string;
+  slot: string;
+  title: string;
+  summary?: string;
+  prepMinutes?: number;
+  steps?: string[];
+  items: Array<{ name: string; grams: number; per100g: { calories: number; protein: number; carbs: number; fat: number; fiber?: number } }>;
+}
+
+/**
+ * Guarda los platos propuestos por la IA en la semana indicada. Con
+ * `replace`, sustituye lo que hubiera en esas mismas franjas y días.
+ */
+export async function saveAiMeals(meals: AiMealInput[], options: { replace: boolean; now?: number }): Promise<MealPlanEntry[]> {
+  const now = options.now ?? Date.now();
+  return db.transaction('rw', db.mealPlanEntries, async () => {
+    const saved: MealPlanEntry[] = [];
+    for (const m of meals) {
+      const weekday = getWeekdayKey(m.date);
+      const weekStart = startOfWeekIso(m.date);
+      const existing = (await db.mealPlanEntries.where('weekday').equals(weekday).toArray()).filter(
+        (e) => e.mealSlot === m.slot && (e.weekStart === weekStart || !e.weekStart)
+      );
+      if (existing.length > 0) {
+        if (!options.replace) continue;
+        // Las plantillas antiguas sin semana no se borran: solo las de esta semana.
+        await db.mealPlanEntries.bulkDelete(existing.filter((e) => e.weekStart === weekStart).map((e) => e.id));
+      }
+      const items = m.items.map((it) => ({
+        name: it.name,
+        grams: Math.round(it.grams),
+        per100g: { calories: it.per100g.calories, protein: it.per100g.protein, carbs: it.per100g.carbs, fat: it.per100g.fat, fiber: it.per100g.fiber ?? 0 },
+      }));
+      const entry: MealPlanEntry = {
+        id: generateId(),
+        weekday,
+        weekStart,
+        mealSlot: m.slot,
+        kind: 'ai',
+        refId: '',
+        name: m.title,
+        servings: 1,
+        nutritionPerServing: aiItemsNutrition(items),
+        items,
+        ...(m.steps?.length ? { steps: m.steps } : {}),
+        ...(m.summary ? { summary: m.summary } : {}),
+        ...(m.prepMinutes !== undefined ? { prepMinutes: m.prepMinutes } : {}),
+        createdAt: now,
+        updatedAt: now,
+      };
+      await db.mealPlanEntries.put(entry);
+      saved.push(entry);
+    }
+    return saved;
   });
 }
 
@@ -161,6 +246,30 @@ export async function refreshPlanNutrition(): Promise<number> {
  * fecha indicada usando el mismo flujo que el resto de la app.
  */
 export async function logPlanEntry(entry: MealPlanEntry, date: string): Promise<FoodLogEntry> {
+  // Plato de la IA: un registro por ingrediente (gramos × raciones).
+  if (entry.kind === 'ai' && entry.items && entry.items.length > 0) {
+    const now = Date.now();
+    const logs: FoodLogEntry[] = entry.items.map((it, idx) => {
+      const grams = Math.round(it.grams * entry.servings);
+      const m = scaleMacros(it.per100g, grams / 100);
+      return {
+        id: generateId(),
+        date,
+        mealSlot: entry.mealSlot,
+        foodId: `plan-ai:${normalizeName(it.name)}`,
+        name: it.name,
+        source: 'ai_scan',
+        amount: grams,
+        unit: 'g',
+        nutritionSnapshot: { ...m, micros: {} },
+        note: `${entry.name} (plan de comidas)`,
+        createdAt: now + idx,
+      };
+    });
+    await db.foodLogs.bulkPut(logs);
+    return logs[0];
+  }
+
   const recipe = entry.kind === 'recipe' ? await db.customRecipes.get(entry.refId) : undefined;
   if (recipe) {
     return logCustomRecipe(recipe, {

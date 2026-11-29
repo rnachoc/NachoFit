@@ -314,11 +314,18 @@ export const MealPlanEntrySchema = z.object({
   id: z.string().min(1),
   weekday: WeekdayKeySchema,
   mealSlot: z.string(),
-  kind: z.enum(['recipe', 'food']),
+  kind: z.enum(['recipe', 'food', 'ai']),
   refId: z.string(),
   name: z.string(),
   servings: z.number().min(0),
   nutritionPerServing: MacroNutrientsSchema,
+  weekStart: z.string().optional(),
+  items: z
+    .array(z.object({ name: z.string(), grams: z.number().min(0), per100g: MacroNutrientsSchema }))
+    .optional(),
+  steps: z.array(z.string()).optional(),
+  summary: z.string().optional(),
+  prepMinutes: z.number().optional(),
   createdAt: z.number(),
   updatedAt: z.number(),
 });
