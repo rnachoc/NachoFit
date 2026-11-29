@@ -92,7 +92,8 @@ export async function POST(request: Request) {
       err instanceof ZodError || err instanceof SyntaxError ? 400 : 500;
     const message = err instanceof Error ? err.message : String(err);
     // Diagnóstico en los logs del servidor (los errores de libSQL no incluyen el token).
-    console.error(`[sync] POST ${statusCode}: ${err instanceof Error ? err.name : ''} ${message.slice(0, 500)}`);
+    const cause = err instanceof Error && err.cause instanceof Error ? ` | causa: ${err.cause.message.slice(0, 300)}` : '';
+    console.error(`[sync] POST ${statusCode}: ${err instanceof Error ? err.name : ''} ${message.slice(0, 500)}${cause}`);
     return NextResponse.json(
       { ok: false, error: message },
       { status: statusCode, headers: NO_STORE_HEADERS }
