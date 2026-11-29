@@ -6,6 +6,7 @@ import { AppShell } from "@/components/shell/app-shell";
 import { ThemeSwitcher } from "@/components/theme/theme-switcher";
 import { BackupPanel } from "@/components/settings/backup-panel";
 import { GoalsCalculatorForm } from "@/components/settings/goals-calculator-form";
+import { ProfileSummaryCard } from "@/components/settings/profile-summary-card";
 import { AiHealthStatusCard } from "@/components/settings/ai-health-status-card";
 import { CentralDbStatusCard } from "@/components/settings/central-db-status-card";
 import { FoodCatalogCard } from "@/components/settings/food-catalog-card";
@@ -88,6 +89,7 @@ export default function SettingsPage() {
               activeTab === "targets" ? "block" : "hidden lg:block"
             }`}
           >
+            <ProfileSummaryCard />
             <GoalsCalculatorForm />
 
             {/* Compact Principles Footer Disclosure (replaces two heavy manifesto cards) */}

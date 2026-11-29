@@ -176,7 +176,7 @@ export default function MealPlanPage() {
                     setDay(d);
                   }}
                   className={`h-14 rounded-2xl flex flex-col items-center justify-center gap-0.5 ${
-                    active ? "bg-foreground text-background" : "bg-card border border-border/50 text-foreground"
+                    active ? "bg-brand text-brand-foreground" : "bg-card border border-border/50 text-foreground"
                   }`}
                 >
                   <span className="text-xs font-semibold">{WEEKDAY_SHORT_ES[d].letter}</span>

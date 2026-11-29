@@ -17,6 +17,7 @@ vi.mock('next/navigation', () => ({
 
 import MealPlanPage from '../plan/page';
 import TrainingPage from '../entreno/page';
+import OnboardingPage from '../bienvenida/page';
 
 const recipe: CustomRecipe = {
   id: 'r1',
@@ -84,5 +85,30 @@ describe('Páginas de Nacho Fit', () => {
     const [session] = await db.workoutSessions.toArray();
     expect(session).toMatchObject({ routineName: 'Torso', status: 'active' });
     expect(await db.workoutSets.where('sessionId').equals(session.id).count()).toBe(4);
+  });
+
+  it('Cuestionario: recorre los pasos, guarda el perfil, los objetivos y crea la rutina', async () => {
+    localStorage.clear();
+    render(<OnboardingPage />);
+    expect(await screen.findByText(/conocerte/i)).toBeInTheDocument();
+    fireEvent.change(screen.getByPlaceholderText('Nacho'), { target: { value: 'Nacho' } });
+    fireEvent.click(screen.getByRole('button', { name: /empezar/i }));
+    fireEvent.click(await screen.findByText('Perder grasa'));
+    // Avanza hasta el resumen
+    for (let i = 0; i < 8; i++) {
+      fireEvent.click(screen.getByRole('button', { name: /siguiente/i }));
+    }
+    const summary = await screen.findByTestId('onboarding-summary');
+    expect(summary).toHaveTextContent(/Nacho, este es tu plan/);
+    expect(summary).toHaveTextContent(/Torso \/ Pierna/);
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: /empezar con este plan/i }));
+    });
+    await waitFor(async () => {
+      const goals = await db.userGoals.get('active');
+      expect(goals?.athlete).toMatchObject({ name: 'Nacho', goal: 'lose_fat' });
+      expect(goals?.dailyCalories).toBeGreaterThan(1500);
+      expect(await db.workoutRoutines.count()).toBe(4);
+    });
   });
 });

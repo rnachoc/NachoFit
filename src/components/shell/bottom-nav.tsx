@@ -167,7 +167,7 @@ export function BottomNav({ onOpenQuickActions, onDirectAction }: BottomNavProps
                   onClick={() => triggerHaptic(8)}
                   className={`touch-target tactile-press relative flex flex-col items-center justify-center flex-1 min-w-0 min-h-[44px] py-1.5 rounded-full ${
                     active
-                      ? "text-foreground font-semibold"
+                      ? "text-brand font-semibold"
                       : "text-muted-foreground hover:text-foreground"
                   }`}
                   aria-current={active ? "page" : undefined}
@@ -178,7 +178,7 @@ export function BottomNav({ onOpenQuickActions, onDirectAction }: BottomNavProps
                         layoutId="bottom-nav-active-pill"
                         transition={SPRING_PILL}
                         aria-hidden="true"
-                        className="absolute inset-0 rounded-full bg-foreground/14 border border-border-focus liquid-glass-active-pill"
+                        className="absolute inset-0 rounded-full bg-brand-soft"
                       />
                     )}
                     <Icon
@@ -226,7 +226,7 @@ export function BottomNav({ onOpenQuickActions, onDirectAction }: BottomNavProps
                   onClick={() => triggerHaptic(8)}
                   className={`touch-target tactile-press relative flex flex-col items-center justify-center flex-1 min-w-0 min-h-[44px] py-1.5 rounded-full ${
                     active
-                      ? "text-foreground font-semibold"
+                      ? "text-brand font-semibold"
                       : "text-muted-foreground hover:text-foreground"
                   }`}
                   aria-current={active ? "page" : undefined}
@@ -237,7 +237,7 @@ export function BottomNav({ onOpenQuickActions, onDirectAction }: BottomNavProps
                         layoutId="bottom-nav-active-pill"
                         transition={SPRING_PILL}
                         aria-hidden="true"
-                        className="absolute inset-0 rounded-full bg-foreground/14 border border-border-focus liquid-glass-active-pill"
+                        className="absolute inset-0 rounded-full bg-brand-soft"
                       />
                     )}
                     <Icon

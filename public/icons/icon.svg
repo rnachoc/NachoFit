@@ -1,8 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
   <defs>
     <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#1d2128"/>
-      <stop offset="1" stop-color="#0c0e12"/>
+      <stop offset="0" stop-color="#17171a"/>
+      <stop offset="1" stop-color="#0a0a0b"/>
     </linearGradient>
   </defs>
   <rect width="512" height="512" rx="112" fill="url(#bg)"/>
@@ -15,7 +15,7 @@
       <polygon points="290,160 396,160 396,202 290,202"/>
       <polygon points="290,236 376,236 376,274 290,274"/>
     </g>
-    <g fill="#9be564">
+    <g fill="#b8f15b">
       <polygon points="118,384 396,384 396,398 118,398"/>
     </g>
 </svg>

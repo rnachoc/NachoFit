@@ -10,10 +10,10 @@ import fs from 'node:fs';
 import path from 'node:path';
 import sharp from 'sharp';
 
-const BG_TOP = '#1d2128';
-const BG_BOTTOM = '#0c0e12';
+const BG_TOP = '#17171a';
+const BG_BOTTOM = '#0a0a0b';
 const INK = '#f2f4f8';
-const ACCENT = '#9be564';
+const ACCENT = '#b8f15b';
 
 /** Monograma dibujado con polígonos (no depende de fuentes instaladas). */
 function monogram(scale = 1) {

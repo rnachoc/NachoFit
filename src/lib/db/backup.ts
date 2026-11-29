@@ -161,6 +161,28 @@ export const UserProfileSchema = z.object({
   proteinPerKg: z.number(),
 });
 
+export const AthleteProfileSchema = z.object({
+  name: z.string().optional(),
+  goal: z.enum(['lose_fat', 'gain_muscle', 'recomp', 'maintain', 'strength']),
+  pace: z.enum(['slow', 'moderate', 'fast']),
+  sex: z.enum(['male', 'female']),
+  age: z.number(),
+  heightCm: z.number(),
+  weightKg: z.number(),
+  targetWeightKg: z.number().nullable().optional(),
+  dailyActivity: z.enum(['sedentary', 'light', 'active', 'very_active']),
+  experience: z.enum(['beginner', 'intermediate', 'advanced']),
+  trainingDays: z.array(z.enum(['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'])),
+  sessionMinutes: z.number(),
+  equipment: z.enum(['full_gym', 'basic_gym', 'home_dumbbells', 'bodyweight']),
+  limitations: z.array(z.enum(['shoulder', 'knee', 'lower_back', 'wrist', 'elbow'])),
+  limitationsNote: z.string().optional(),
+  dietType: z.enum(['omnivore', 'vegetarian', 'vegan', 'pescatarian']),
+  mealsPerDay: z.number(),
+  allergies: z.array(z.string()),
+  onboardedAt: z.number(),
+});
+
 export const UserGoalsSchema = z.object({
   id: z.string(),
   dailyCalories: z.number(),
@@ -178,6 +200,7 @@ export const UserGoalsSchema = z.object({
   lastCheckInAt: z.number().optional(),
   lastCheckInDismissedAt: z.number().optional(),
   profile: UserProfileSchema.optional(),
+  athlete: AthleteProfileSchema.optional(),
   updatedAt: z.number(),
 });
 

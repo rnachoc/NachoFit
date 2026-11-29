@@ -1,3 +1,5 @@
+import type { AthleteProfile } from './athlete';
+
 export type NutritionBasis = 'per100g' | 'per100ml' | 'perServing';
 
 export interface MacroNutrients {
@@ -203,5 +205,7 @@ export interface UserGoals {
   lastCheckInAt?: number;
   lastCheckInDismissedAt?: number;
   profile?: UserProfile;
+  /** Perfil del cuestionario inicial de Nacho Fit. */
+  athlete?: AthleteProfile;
   updatedAt: number;
 }

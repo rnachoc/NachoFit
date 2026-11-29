@@ -194,7 +194,7 @@ export function DesktopSidebar({
                 aria-current={active ? "page" : undefined}
                 className={`relative tactile-press flex items-center gap-2.5 px-3.5 py-2.5 rounded-full text-sm transition-colors ${
                   active
-                    ? "text-foreground font-semibold"
+                    ? "text-brand font-semibold"
                     : "text-muted-foreground hover:text-foreground hover:bg-surface-sub/55 font-medium"
                 }`}
               >
@@ -203,7 +203,7 @@ export function DesktopSidebar({
                     layoutId="desktop-sidebar-active-pill"
                     transition={SPRING_PILL}
                     aria-hidden="true"
-                    className="absolute inset-0 rounded-full bg-foreground/12 border border-border-focus liquid-glass-active-pill"
+                    className="absolute inset-0 rounded-full bg-brand-soft"
                   />
                 )}
                 <Icon

@@ -1776,3 +1776,288 @@ progress.macro-progress::-moz-progress-bar {
     display: none;
   }
 }
+
+/* ============================================================================
+   NACHO FIT — Tema "deportivo oscuro + lima" (v2)
+   Sustituye el material de cristal heredado por superficies planas, bordes
+   finos, acento de marca lima y macros con colores vivos. Al ir al final del
+   archivo y fuera de capas, tiene prioridad sobre el tema anterior.
+   ========================================================================== */
+@theme inline {
+  --color-brand: var(--brand);
+  --color-brand-foreground: var(--brand-foreground);
+  --color-brand-soft: var(--brand-soft);
+}
+
+:root {
+  --brand: #b8f15b;
+  --brand-strong: #a3e635;
+  --brand-foreground: #0a0a0b;
+  --brand-soft: rgba(184, 241, 91, 0.12);
+
+  --background: #0a0a0b;
+  --foreground: #f5f5f4;
+  --card: #141416;
+  --card-foreground: #f5f5f4;
+  --popover: #18181b;
+  --popover-foreground: #f5f5f4;
+  --primary: #b8f15b;
+  --primary-foreground: #0a0a0b;
+  --secondary: #1c1c1f;
+  --secondary-foreground: #f5f5f4;
+  --muted: #1c1c1f;
+  --muted-foreground: #8e8e93;
+  --accent: #232327;
+  --accent-foreground: #f5f5f4;
+  --border: rgba(255, 255, 255, 0.07);
+  --border-hairline: rgba(255, 255, 255, 0.1);
+  --input: rgba(255, 255, 255, 0.1);
+  --ring: rgba(184, 241, 91, 0.6);
+  --radius: 0.9rem;
+
+  --surface-canvas: #0a0a0b;
+  --surface-card: #141416;
+  --surface-sub: #1c1c1f;
+  --surface-elevated: #17171a;
+  --border-subtle: rgba(255, 255, 255, 0.06);
+  --border-focus: rgba(184, 241, 91, 0.45);
+  --canvas: #0a0a0b;
+  --tile: #141416;
+  --tile-sub: #1c1c1f;
+
+  /* Materiales planos: sin brillos ni relieves */
+  --glass-edge-light: rgba(255, 255, 255, 0.07);
+  --glass-edge-dark: rgba(255, 255, 255, 0.07);
+  --glass-rim-strong: rgba(255, 255, 255, 0.14);
+  --glass-rim-bottom: rgba(255, 255, 255, 0.07);
+  --glass-focus-edge: var(--brand);
+  --glass-focus-glow: rgba(184, 241, 91, 0.18);
+  --glass-sheen: none;
+  --glass-sheen-strong: none;
+  --glass-pill-gradient: none;
+  --glass-primary-gradient: none;
+  --glass-input-well: none;
+  --shadow-glass-card: none;
+  --shadow-glass-pill: none;
+  --shadow-glass-well: none;
+  --shadow-glass-primary: 0 6px 20px -8px rgba(184, 241, 91, 0.55);
+  --shadow-glass-primary-hover: 0 8px 26px -8px rgba(184, 241, 91, 0.7);
+  --shadow-glass-pill-hover: none;
+  --shadow-glass-card-hover: none;
+  --shadow-glass-card-interactive-hover: none;
+  --shadow-ambient: 0 18px 40px -18px rgba(0, 0, 0, 0.9);
+  --shadow-floating: 0 24px 60px -20px rgba(0, 0, 0, 0.95);
+  --canvas-ambient: radial-gradient(900px circle at 50% -220px, rgba(184, 241, 91, 0.09), transparent 60%);
+  --canvas-ambient-secondary: none;
+
+  /* Macros: colores vivos y fáciles de distinguir */
+  --calorie: #b8f15b;
+  --protein: #ff7a59;
+  --carbs: #4cc9f0;
+  --fat: #ffd24d;
+  --fiber: #c08bff;
+  --macro-calories: #b8f15b;
+  --macro-protein: #ff7a59;
+  --macro-carbs: #4cc9f0;
+  --macro-fat: #ffd24d;
+  --macro-fiber: #c08bff;
+  --neutral-over: #ff9f6b;
+
+  --scrollbar-track: #0a0a0b;
+  --scrollbar-thumb: rgba(255, 255, 255, 0.18);
+}
+
+.light {
+  --brand: #4d7c0f;
+  --brand-strong: #3f6212;
+  --brand-foreground: #ffffff;
+  --brand-soft: rgba(77, 124, 15, 0.12);
+  --background: #f4f4f2;
+  --foreground: #0a0a0b;
+  --card: #ffffff;
+  --surface-canvas: #f4f4f2;
+  --surface-card: #ffffff;
+  --surface-sub: #ececea;
+  --surface-elevated: #ffffff;
+  --card-foreground: #0a0a0b;
+  --popover: #ffffff;
+  --popover-foreground: #0a0a0b;
+  --secondary: #ececea;
+  --secondary-foreground: #0a0a0b;
+  --muted: #ececea;
+  --accent: #e4e4e1;
+  --accent-foreground: #0a0a0b;
+  --input: rgba(10, 10, 11, 0.12);
+  --ring: rgba(77, 124, 15, 0.5);
+  --border-subtle: rgba(10, 10, 11, 0.06);
+  --border-focus: rgba(77, 124, 15, 0.5);
+  --glass-focus-edge: var(--brand);
+  --glass-focus-glow: rgba(77, 124, 15, 0.15);
+  --canvas: #f4f4f2;
+  --tile: #ffffff;
+  --tile-sub: #ececea;
+  --neutral-over: #c2410c;
+  --scrollbar-track: #f4f4f2;
+  --scrollbar-thumb: rgba(10, 10, 11, 0.2);
+  --primary: #4d7c0f;
+  --primary-foreground: #ffffff;
+  --muted-foreground: #6b6b70;
+  --border: rgba(10, 10, 11, 0.08);
+  --border-hairline: rgba(10, 10, 11, 0.12);
+  --glass-edge-light: rgba(10, 10, 11, 0.08);
+  --glass-edge-dark: rgba(10, 10, 11, 0.08);
+  --glass-sheen: none;
+  --glass-sheen-strong: none;
+  --glass-pill-gradient: none;
+  --glass-primary-gradient: none;
+  --glass-input-well: none;
+  --shadow-glass-card: 0 1px 2px rgba(10, 10, 11, 0.04);
+  --shadow-glass-pill: none;
+  --shadow-glass-well: none;
+  --shadow-glass-primary: 0 6px 18px -8px rgba(77, 124, 15, 0.45);
+  --canvas-ambient: none;
+  --canvas-ambient-secondary: none;
+  --calorie: #65a30d;
+  --macro-calories: #65a30d;
+  --macro-protein: #ea580c;
+  --macro-carbs: #0284c7;
+  --macro-fat: #ca8a04;
+  --macro-fiber: #9333ea;
+}
+
+body {
+  font-feature-settings: "ss01", "cv11", "tnum" 0;
+  letter-spacing: -0.005em;
+  accent-color: var(--brand);
+}
+
+h1 {
+  letter-spacing: -0.03em;
+}
+
+/* Botón principal: lima sólido con texto negro */
+.liquid-pill-primary {
+  background-color: var(--brand);
+  background-image: none;
+  color: var(--brand-foreground);
+  border: 1px solid transparent;
+  font-weight: 700;
+}
+@media (hover: hover) {
+  .liquid-pill-primary:hover:not(:disabled) {
+    background-color: var(--brand-strong);
+    transform: translateY(-1px);
+    filter: none;
+  }
+}
+.liquid-pill-primary:active:not(:disabled) {
+  transform: scale(0.97);
+  box-shadow: none;
+}
+
+/* Botones secundarios / chips: superficie plana */
+.liquid-pill-glass,
+.surface-glass-pill {
+  background-color: var(--surface-sub);
+  background-image: none;
+  border: 1px solid var(--border);
+  box-shadow: none;
+}
+@media (hover: hover) {
+  .liquid-pill-glass:hover:not(:disabled) {
+    background-color: var(--accent);
+    border-color: var(--border-hairline);
+    transform: none;
+    box-shadow: none;
+  }
+}
+.liquid-pill-glass:active:not(:disabled) {
+  transform: scale(0.97);
+  background-color: var(--accent);
+}
+
+.liquid-glass-active-pill {
+  background-image: none;
+  box-shadow: none;
+}
+
+/* Campos de texto */
+.liquid-input-well {
+  background-color: var(--surface-sub);
+  background-image: none;
+  border: 1px solid var(--border);
+  box-shadow: none;
+}
+.liquid-input-well:focus-within {
+  border-color: var(--border-focus);
+  box-shadow: 0 0 0 3px var(--brand-soft);
+}
+input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="hidden"]):not([type="file"]):not(.bg-transparent),
+textarea:not(.bg-transparent),
+select:not(.bg-transparent) {
+  background-image: none;
+  box-shadow: none;
+  border-color: var(--border-hairline);
+}
+input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="hidden"]):not([type="file"]):not(.bg-transparent):focus,
+textarea:not(.bg-transparent):focus,
+select:not(.bg-transparent):focus {
+  border-color: var(--border-focus);
+  box-shadow: 0 0 0 3px var(--brand-soft);
+}
+input[type="range"]::-webkit-slider-thumb {
+  background: var(--brand);
+  background-image: none;
+  border: 2px solid var(--background);
+}
+
+/* Tarjetas: planas con borde fino */
+.bg-card,
+.bg-surface-card,
+.surface-glass-card {
+  background-image: none;
+  border-color: var(--border);
+  box-shadow: var(--shadow-glass-card);
+}
+.bg-surface-sub {
+  background-image: none;
+  box-shadow: none;
+}
+.bg-surface-elevated {
+  background-image: none;
+}
+@media (hover: hover) {
+  button.bg-card:hover,
+  a.bg-card:hover,
+  .macro-card-interactive:hover {
+    border-color: var(--border-hairline);
+    box-shadow: none;
+  }
+}
+
+/* Barras flotantes y hojas: sólidas con desenfoque suave */
+.surface-floating-bar {
+  background-color: color-mix(in srgb, var(--surface-elevated) 92%, transparent);
+  background-image: none;
+  border: 1px solid var(--border-hairline);
+  box-shadow: var(--shadow-ambient);
+  backdrop-filter: blur(20px) saturate(160%);
+  -webkit-backdrop-filter: blur(20px) saturate(160%);
+}
+.surface-elevated-sheet {
+  background-color: var(--surface-elevated);
+  background-image: none;
+  border: 1px solid var(--border-hairline);
+  box-shadow: var(--shadow-floating);
+}
+
+/* Utilidades de marca */
+.text-brand-gradient {
+  background: linear-gradient(90deg, var(--brand), #e6ff9c);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.ring-brand {
+  box-shadow: 0 0 0 1px var(--brand) inset;
+}

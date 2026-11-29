@@ -11,8 +11,8 @@ export default function manifest(): MetadataRoute.Manifest {
     orientation: 'portrait',
     start_url: '/',
     display: 'standalone',
-    background_color: '#0c0e12',
-    theme_color: '#0c0e12',
+    background_color: '#0a0a0b',
+    theme_color: '#0a0a0b',
     shortcuts: [
       { name: 'Entreno de hoy', short_name: 'Entreno', url: '/entreno' },
       { name: 'Diario de comidas', short_name: 'Diario', url: '/log' },

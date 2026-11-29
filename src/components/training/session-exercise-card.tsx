@@ -144,7 +144,7 @@ export function SessionExerciseCard({
             <div key={set.id} className="space-y-1">
               <div
                 className={`grid grid-cols-[1.5rem_1fr_1fr_4.2rem_2.75rem] gap-1.5 items-center rounded-xl ${
-                  set.completed ? "bg-foreground/[0.07]" : ""
+                  set.completed ? "bg-brand-soft" : ""
                 }`}
                 data-testid="set-row"
               >
@@ -187,7 +187,7 @@ export function SessionExerciseCard({
                   aria-pressed={set.completed}
                   aria-label={`${set.completed ? "Desmarcar" : "Marcar"} serie ${idx + 1} como hecha`}
                   className={`h-11 w-11 rounded-xl flex items-center justify-center transition-colors ${
-                    set.completed ? "bg-foreground text-background" : "liquid-pill-glass text-muted-foreground"
+                    set.completed ? "bg-brand text-brand-foreground" : "liquid-pill-glass text-muted-foreground"
                   }`}
                 >
                   <Check className="w-5 h-5 stroke-[2.5]" aria-hidden="true" />

@@ -23,6 +23,8 @@ import { useLoggerStore } from "@/stores/logger-store";
 import { ensureDefaultUserGoals } from "@/lib/nutrition/goals";
 import { db } from "@/lib/db/opencalory-db";
 import { isCloudSyncEnabled, syncWithCentralDb } from "@/lib/db/cloud-sync";
+import { useLiveQuery } from "dexie-react-hooks";
+import { ONBOARDING_SKIP_KEY } from "@/lib/onboarding/apply";
 import { initClientCatalogIfCached } from "@/lib/foods/client-catalog";
 import { isTestEnvironment, triggerHaptic } from "@/lib/motion";
 import { useFocusTrap } from "@/hooks/use-focus-trap";
@@ -172,6 +174,23 @@ export function AppShell({ children, onQuickAction }: AppShellProps) {
   const setEditingEntry = useLoggerStore((s) => s.setEditingEntry);
   const editingWeight = useLoggerStore((s) => s.editingWeight);
   const syncAuthLocked = useLoggerStore((s) => s.syncAuthLocked);
+  const [dataReady, setDataReady] = useState(false);
+  const goalsForOnboarding = useLiveQuery(() => db.userGoals.get("active").then((g) => g ?? null), []);
+
+  // Primera vez: si no hay perfil (ni en local ni tras sincronizar), cuestionario inicial.
+  useEffect(() => {
+    if (!dataReady || goalsForOnboarding === undefined || isTestEnvironment()) return;
+    if (goalsForOnboarding?.athlete) return;
+    let skipped = false;
+    try {
+      skipped = window.localStorage.getItem(ONBOARDING_SKIP_KEY) === "1";
+    } catch {
+      skipped = false;
+    }
+    if (!skipped && !pathname.startsWith("/bienvenida")) {
+      window.location.replace("/bienvenida");
+    }
+  }, [dataReady, goalsForOnboarding, pathname]);
 
   // Restore & debounced persist per-route scroll position (never writes synchronously inside scroll handler)
   useEffect(() => {
@@ -251,6 +270,7 @@ export function AppShell({ children, onQuickAction }: AppShellProps) {
         await ensureDefaultUserGoals().catch((err) => {
           console.error("Failed to seed default user goals:", err);
         });
+        setDataReady(true);
       }
     }
 

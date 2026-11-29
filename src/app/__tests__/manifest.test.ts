@@ -15,8 +15,8 @@ describe('Task 13: Manifest, Service Worker & PwaRegister', () => {
       expect(m.description).toBe('Nutrición, plan de comidas y entrenamiento de gimnasio. Funciona sin conexión.');
       expect(m.start_url).toBe('/');
       expect(m.display).toBe('standalone');
-      expect(m.background_color).toBe('#0c0e12');
-      expect(m.theme_color).toBe('#0c0e12');
+      expect(m.background_color).toBe('#0a0a0b');
+      expect(m.theme_color).toBe('#0a0a0b');
       expect(m.icons?.length).toBeGreaterThanOrEqual(2);
 
       const icon192 = m.icons?.find((i) => i.sizes === '192x192');
@@ -68,7 +68,7 @@ describe('Task 13: Manifest, Service Worker & PwaRegister', () => {
       const sw = fs.readFileSync(swPath, 'utf-8');
 
       // Version bump
-      expect(sw).toContain("CACHE_NAME = 'nachofit-v1'");
+      expect(sw).toContain("CACHE_NAME = 'nachofit-v2'");
       expect(sw).toContain("'/entreno'");
       expect(sw).toContain("'/data/exercises.json'");
 

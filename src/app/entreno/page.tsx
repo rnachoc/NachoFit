@@ -274,7 +274,7 @@ function RoutineCard({
             <span
               key={d}
               className={`w-7 h-7 rounded-lg text-[11px] font-semibold flex items-center justify-center ${
-                routine.weekdays.includes(d) ? "bg-foreground text-background" : "bg-surface-sub text-muted-foreground"
+                routine.weekdays.includes(d) ? "bg-brand text-brand-foreground" : "bg-surface-sub text-muted-foreground"
               }`}
             >
               {WEEKDAY_SHORT_ES[d].letter}

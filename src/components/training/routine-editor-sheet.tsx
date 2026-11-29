@@ -120,7 +120,7 @@ export function RoutineEditorSheet({ routineId, onClose }: RoutineEditorSheetPro
                         void updateRoutine(routine.id, { weekdays });
                       }}
                       className={`h-10 rounded-xl text-sm font-semibold ${
-                        active ? "bg-foreground text-background" : "liquid-pill-glass text-muted-foreground"
+                        active ? "bg-brand text-brand-foreground" : "liquid-pill-glass text-muted-foreground"
                       }`}
                     >
                       {WEEKDAY_SHORT_ES[day].letter}

@@ -17,6 +17,7 @@ import {
   type LoggedDayDot,
 } from '@/components/dashboard/habits-analytics-grid';
 import { MicronutrientPanel } from '@/components/dashboard/micronutrient-panel';
+import { TodayWorkoutCard } from '@/components/training/today-workout-card';
 import { AppShell } from '@/components/shell/app-shell';
 import { SettingsHeaderLink } from '@/components/shell/settings-header-link';
 import { DatePickerPopover } from '@/components/log/date-picker-popover';
@@ -165,9 +166,7 @@ export default function HomePage() {
   }, []);
 
   const showFirstRunTargetsCard =
-    !targetsPromptDismissed &&
-    userGoals !== undefined &&
-    (!userGoals || !userGoals.updatedAt || userGoals.updatedAt === 0);
+    !targetsPromptDismissed && userGoals !== undefined && !userGoals?.athlete;
 
   const fallbackGoals: UserGoals = useMemo(
     () => ({
@@ -492,7 +491,7 @@ export default function HomePage() {
         </header>
         </StaggerItem>
 
-        {/* First-Run Target Calibration Banner (dismissible, non-blocking) */}
+        {/* Perfil sin completar (cuestionario saltado) */}
         <AnimatePresence>
         {showFirstRunTargetsCard && (
           <motion.div
@@ -502,29 +501,18 @@ export default function HomePage() {
             exit={isTestEnvironment() ? undefined : { opacity: 0, y: -10, scale: 0.96 }}
             transition={SPRING_EXPRESSIVE}
             data-testid="first-run-targets-banner"
-            className="bg-card border border-border rounded-2xl px-4 py-3.5 flex flex-wrap items-center justify-between gap-3"
+            className="rounded-2xl border border-brand/40 bg-brand-soft p-4 space-y-3"
           >
-            <div className="flex items-center gap-3 min-w-0 flex-1">
-              <div className="w-9 h-9 rounded-full liquid-pill-glass flex items-center justify-center text-foreground shrink-0">
-                <SlidersHorizontal className="w-4 h-4" aria-hidden="true" />
+            <div className="flex items-start gap-3">
+              <div className="w-10 h-10 rounded-xl bg-brand text-brand-foreground flex items-center justify-center shrink-0">
+                <SlidersHorizontal className="w-5 h-5" aria-hidden="true" />
               </div>
-              <div className="min-w-0">
-                <p className="text-xs font-bold text-foreground">
-                  Ajusta tus objetivos diarios
-                </p>
-                <p className="text-[11px] text-muted-foreground leading-snug">
-                  Empiezas con 2.000 kcal por defecto. Personaliza tus calorías y macros en 10 segundos.
+              <div className="min-w-0 flex-1">
+                <p className="text-sm font-bold text-foreground">Completa tu perfil</p>
+                <p className="text-xs text-muted-foreground leading-snug mt-0.5">
+                  2 minutos de preguntas y calculamos tus calorías, macros y una rutina a tu medida.
                 </p>
               </div>
-            </div>
-            <div className="flex items-center gap-1.5 shrink-0">
-              <Link
-                href="/settings"
-                onClick={() => triggerHaptic(8)}
-                className="touch-target px-4 py-2 rounded-full liquid-pill-primary text-xs font-semibold"
-              >
-                Configurar objetivos
-              </Link>
               <button
                 type="button"
                 aria-label="Descartar aviso de objetivos"
@@ -537,14 +525,23 @@ export default function HomePage() {
                     // Ignore storage errors
                   }
                 }}
-                className="touch-target tactile-press w-8 h-8 rounded-full flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-surface-sub"
+                className="touch-target tactile-press w-8 h-8 -mt-1 -mr-1 rounded-full flex items-center justify-center text-muted-foreground hover:text-foreground"
               >
                 <X className="w-4 h-4" aria-hidden="true" />
               </button>
             </div>
+            <Link
+              href="/bienvenida"
+              onClick={() => triggerHaptic(8)}
+              className="flex items-center justify-center h-11 rounded-xl liquid-pill-primary text-sm"
+            >
+              Empezar cuestionario
+            </Link>
           </motion.div>
         )}
         </AnimatePresence>
+
+        <TodayWorkoutCard />
 
         <div style={{ viewTransitionName: 'date-stage' }} className="space-y-5 sm:space-y-6">
           {/* Top Responsive Bento Workspace: Hero (left) + Insights & Habits (right on tablet/laptop) */}

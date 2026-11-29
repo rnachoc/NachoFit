@@ -1,5 +1,5 @@
 // Nacho Fit — Service Worker PWA (Zero-dependency, Next.js 16 Turbopack compatible)
-const CACHE_NAME = 'nachofit-v1';
+const CACHE_NAME = 'nachofit-v2';
 
 const PRECACHE_ASSETS = [
   '/',
@@ -7,6 +7,7 @@ const PRECACHE_ASSETS = [
   '/trends',
   '/recipes',
   '/plan',
+  '/bienvenida',
   '/entreno',
   '/entreno/sesion',
   '/entreno/ejercicio',
